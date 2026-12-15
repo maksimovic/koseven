@@ -102,7 +102,7 @@ abstract class Kohana_Image {
 			// Get the image information
 			$info = getimagesize($file);
 		}
-		catch (Exception $e)
+		catch (Throwable $e)
 		{
 			// Ignore all errors while reading the image
 		}
