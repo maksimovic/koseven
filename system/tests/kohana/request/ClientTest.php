@@ -17,6 +17,11 @@
 class Kohana_Request_ClientTest extends Unittest_TestCase
 {
 	protected $_initial_request;
+
+	/**
+	 * @var  integer  Requests counted by test_deep_recursive_callbacks_are_aborted()
+	 */
+	public $requests_executed;
 	protected static $_original_routes;
 
 	// @codingStandardsIgnoreStart - PHPUnit does not follow standards
@@ -415,7 +420,7 @@ class Kohana_Request_ClientTest extends Unittest_TestCase
 	{
 		$uri = $this->_dummy_uri('200', ['x-cb' => '1'], 'body');
 
-		// Temporary property to track requests
+		// Track the requests
 		$this->requests_executed = 0;
 
 		try
