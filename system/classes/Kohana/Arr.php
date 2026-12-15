@@ -127,7 +127,7 @@ class Kohana_Arr {
 		{
 			$key = array_shift($keys);
 
-			if (ctype_digit($key))
+			if (is_string($key) AND ctype_digit($key))
 			{
 				// Make the key an integer
 				$key = (int) $key;
@@ -220,7 +220,7 @@ class Kohana_Arr {
 		{
 			$key = array_shift($keys);
 
-			if (ctype_digit($key))
+			if (is_string($key) AND ctype_digit($key))
 			{
 				// Make the key an integer
 				$key = (int) $key;

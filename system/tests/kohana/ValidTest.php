@@ -74,6 +74,12 @@ class Kohana_ValidTest extends Unittest_TestCase
 			['', FALSE, FALSE],
 			[NULL, FALSE, FALSE],
 			[FALSE, FALSE, FALSE],
+			// Integers as PHP 7.4 checks them: up to 255 as a character code
+			[65, TRUE],
+			[5, FALSE],
+			[300, TRUE],
+			[TRUE, FALSE],
+			[1.5, FALSE],
 		];
 	}
 
@@ -231,6 +237,9 @@ class Kohana_ValidTest extends Unittest_TestCase
 			['abcd1234', FALSE],
 			['-5',       FALSE],
 			[-5,         FALSE],
+			[-200,       FALSE],
+			[50,         TRUE],
+			[1.5,        FALSE],
 			// Empty test
 			['',         FALSE],
 			[NULL,       FALSE],

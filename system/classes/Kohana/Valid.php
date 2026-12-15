@@ -385,7 +385,7 @@ class Kohana_Valid {
 		}
 		else
 		{
-			return ctype_alnum($str);
+			return Valid::ctype('ctype_alnum', $str);
 		}
 	}
 
@@ -425,7 +425,7 @@ class Kohana_Valid {
 		}
 		else
 		{
-			return (is_int($str) AND $str >= 0) OR ctype_digit($str);
+			return (is_int($str) AND $str >= 0) OR Valid::ctype('ctype_digit', $str);
 		}
 	}
 
@@ -526,6 +526,32 @@ class Kohana_Valid {
 	public static function matches($array, $field, $match)
 	{
 		return ($array[$field] === $array[$match]);
+	}
+
+	/**
+	 * Calls a ctype function the way PHP 7.4 does, without the deprecation
+	 * PHP 8.1 raises for arguments that are not strings: an integer from
+	 * -128 to 255 is checked as the character with that code, any other
+	 * integer as its digits, and any other type does not match.
+	 *
+	 *     Valid::ctype('ctype_digit', $value);
+	 *
+	 * @param   string  $function   name of a ctype function, such as ctype_digit
+	 * @param   mixed   $value      value to check
+	 * @return  boolean
+	 */
+	public static function ctype($function, $value)
+	{
+		if (is_int($value))
+		{
+			$value = ($value >= -128 AND $value <= 255) ? chr($value & 255) : (string) $value;
+		}
+		elseif ( ! is_string($value))
+		{
+			return FALSE;
+		}
+
+		return $function($value);
 	}
 
 }
