@@ -379,6 +379,48 @@ class Kohana_DateTest extends Unittest_TestCase
 	}
 
 	/**
+	 * Month names are those strftime() gives in the current locale
+	 *
+	 * @test
+	 */
+	public function test_months_match_strftime_in_every_locale()
+	{
+		$this->ignoreDeprecations('/^Function strftime\(\) is deprecated/');
+
+		$previous = setlocale(LC_TIME, 0);
+		$checked = [];
+
+		try
+		{
+			foreach (['en_US.UTF-8', 'C', 'de_DE.UTF-8', 'fr_FR.UTF-8', 'ru_RU.UTF-8', 'pl_PL.UTF-8', 'ja_JP.UTF-8', 'el_GR.UTF-8'] as $locale)
+			{
+				if ( ! setlocale(LC_TIME, $locale))
+					continue;
+
+				foreach ([Date::MONTHS_LONG, Date::MONTHS_SHORT] as $format)
+				{
+					$expected = [];
+
+					for ($i = 1; $i <= 12; $i++)
+					{
+						$expected[$i] = strftime($format, mktime(0, 0, 0, $i, 1));
+					}
+
+					$this->assertSame($expected, Date::months($format), "$locale $format");
+				}
+
+				$checked[] = $locale;
+			}
+		}
+		finally
+		{
+			setlocale(LC_TIME, $previous);
+		}
+
+		$this->assertNotEmpty($checked);
+	}
+
+	/**
 	 * Provides test data for test_span()
 	 *
 	 * @return array
