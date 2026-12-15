@@ -4,7 +4,7 @@
  * Tests the encrypt class
  *
  * The mcrypt constants are written as their string values, so the data
- * providers still load when the extension is missing.
+ * providers load without the extension.
  *
  * @group kohana
  * @group kohana.core
@@ -607,7 +607,8 @@ class Kohana_EncryptTest extends Unittest_TestCase
 		// prepare expected variables
 		$expected_cipher = $config[$config_group]['cipher'];
 		$expected_mode = $config[$config_group]['mode'];
-		$expected_key_size = mcrypt_get_key_size($expected_cipher, $expected_mode);
+		// PHP deprecates every mcrypt function
+		$expected_key_size = @mcrypt_get_key_size($expected_cipher, $expected_mode);
 		$expected_key = substr($config[$config_group]['key'], 0, $expected_key_size);
 		
 		// assert
@@ -639,6 +640,10 @@ class Kohana_EncryptTest extends Unittest_TestCase
  */
 class Kohana_EncryptTest_IvStubbed extends Encrypt
 {
+	/**
+	 * @var  string  the known IV
+	 */
+	protected $_iv;
 
 	/**
 	 * override constructor to force class use known IVs
