@@ -279,6 +279,9 @@ class Kohana_Arr {
 	 */
 	public static function get($array, $key, $default = NULL)
 	{
+		// A NULL key is the empty string key, which PHP 8.5 wants spelled out
+		$key = $key ?? '';
+
 		if ($array instanceof ArrayObject) {
 			// This is a workaround for inconsistent implementation of isset between PHP and HHVM
 			// See https://github.com/facebook/hhvm/issues/3437
