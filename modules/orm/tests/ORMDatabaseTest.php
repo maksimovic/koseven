@@ -403,7 +403,6 @@ class Kohana_ORMDatabaseTest extends Unittest_TestCase
 	 * current database values rather than the serialized ones.
 	 *
 	 * @test
-	 * @covers ORM::__serialize
 	 * @covers ORM::__unserialize
 	 * @covers ORM::unserialize
 	 * @covers ORM::reload
@@ -432,7 +431,6 @@ class Kohana_ORMDatabaseTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @covers ORM::serialize
-	 * @covers ORM::__serialize
 	 */
 	public function test_serialize_uses_serializable_format_before_php_81()
 	{
@@ -482,7 +480,6 @@ class Kohana_ORMDatabaseTest extends Unittest_TestCase
 	 * PHP versions that use __serialize()
 	 *
 	 * @test
-	 * @covers ORM::__serialize
 	 */
 	public function test_serialize_uses_overridden_serialize_method()
 	{

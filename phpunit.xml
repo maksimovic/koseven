@@ -10,7 +10,7 @@
 		<directory suffix="tests.php">modules/unittest/</directory>
 	</testsuite>
 
-	<coverage processUncoveredFiles="true">
+	<coverage processUncoveredFiles="false">
 		<include>
 			<directory suffix=".php">./application/classes</directory>
 			<directory suffix=".php">./modules/*/classes</directory>
