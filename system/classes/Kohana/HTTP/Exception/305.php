@@ -30,7 +30,7 @@ class Kohana_HTTP_Exception_305 extends HTTP_Exception_Expected {
 	 */
 	public function check()
 	{
-		if ($location = $this->headers('location') === NULL)
+		if (($location = $this->headers('location')) === NULL)
 			throw new Kohana_Exception('A \'location\' must be specified for a redirect');
 
 		if (strpos($location, '://') === FALSE)
