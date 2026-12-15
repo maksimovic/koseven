@@ -35,6 +35,62 @@ class Kohana_Unittest_Helpers {
 	}
 
 	/**
+	 * Returns a database configuration for the MySQL test server named by
+	 * the KOSEVEN_TEST_MYSQL_* environment variables, or NULL when
+	 * KOSEVEN_TEST_MYSQL_HOST is not set
+	 *
+	 *     Unittest_Helpers::mysql_config('PDO');
+	 *     Unittest_Helpers::mysql_config('MySQLi');
+	 *
+	 * Results are strings with either driver: PDO stringifies its values, as
+	 * PHP 8.1 and newer return native integers for MySQL otherwise.
+	 *
+	 * @param   string  $type   driver, PDO or MySQLi
+	 * @return  array|NULL
+	 */
+	public static function mysql_config($type)
+	{
+		if ( ! $host = getenv('KOSEVEN_TEST_MYSQL_HOST'))
+			return NULL;
+
+		$port     = (int) (getenv('KOSEVEN_TEST_MYSQL_PORT') ?: 3306);
+		$database = getenv('KOSEVEN_TEST_MYSQL_DATABASE') ?: 'koseven';
+		$username = getenv('KOSEVEN_TEST_MYSQL_USER') ?: 'root';
+		$password = (string) getenv('KOSEVEN_TEST_MYSQL_PASSWORD');
+
+		if ($type === 'PDO')
+		{
+			$connection = [
+				'dsn'        => "mysql:host=$host;port=$port;dbname=$database",
+				'username'   => $username,
+				'password'   => $password,
+				'persistent' => FALSE,
+				'options'    => [PDO::ATTR_STRINGIFY_FETCHES => TRUE],
+			];
+		}
+		else
+		{
+			$connection = [
+				'hostname'   => $host,
+				'port'       => $port,
+				'database'   => $database,
+				'username'   => $username,
+				'password'   => $password,
+				'persistent' => FALSE,
+			];
+		}
+
+		return [
+			'type'         => $type,
+			'connection'   => $connection,
+			'table_prefix' => '',
+			'charset'      => 'utf8mb4',
+			'caching'      => FALSE,
+			'identifier'   => '`',
+		];
+	}
+
+	/**
 	 * Helper function which replaces the "/" to OS-specific delimiter
 	 * 
 	 * @param string $path
