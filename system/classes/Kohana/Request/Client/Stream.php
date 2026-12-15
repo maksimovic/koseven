@@ -29,9 +29,6 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 	 */
 	public function _send_message(Request $request, Response $response)
 	{
-		// Calculate stream mode
-		$mode = ($request->method() === HTTP_Request::GET) ? 'r' : 'r+';
-
 		// Process cookies
 		if ($cookies = $request->cookie())
 		{
@@ -72,7 +69,7 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 			$uri .= '?'.http_build_query($query, '', '&');
 		}
 
-		$stream = fopen($uri, $mode, FALSE, $context);
+		$stream = fopen($uri, 'r', FALSE, $context);
 
 		$meta_data = stream_get_meta_data($stream);
 
