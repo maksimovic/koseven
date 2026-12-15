@@ -35,6 +35,11 @@ class Kohana_Fragment {
 	protected static $_caches = [];
 
 	/**
+	 * @var  array  list of buffer => cache lifetime
+	 */
+	protected static $_lifetimes = [];
+
+	/**
 	 * Generate the cache key name for a fragment.
 	 *
 	 *     $key = Fragment::_cache_key('footer', TRUE);
@@ -94,8 +99,9 @@ class Kohana_Fragment {
 			// Start the output buffer
 			ob_start();
 
-			// Store the cache key by the buffer level
+			// Store the cache key and lifetime by the buffer level
 			Fragment::$_caches[ob_get_level()] = $cache_key;
+			Fragment::$_lifetimes[ob_get_level()] = $lifetime;
 
 			return FALSE;
 		}
@@ -115,17 +121,18 @@ class Kohana_Fragment {
 
 		if (isset(Fragment::$_caches[$level]))
 		{
-			// Get the cache key based on the level
+			// Get the cache key and lifetime based on the level
 			$cache_key = Fragment::$_caches[$level];
+			$lifetime = Fragment::$_lifetimes[$level];
 
-			// Delete the cache key, we don't need it anymore
-			unset(Fragment::$_caches[$level]);
+			// Delete them, we don't need them anymore
+			unset(Fragment::$_caches[$level], Fragment::$_lifetimes[$level]);
 
 			// Get the output buffer and display it at the same time
 			$fragment = ob_get_flush();
 
 			// Cache the fragment
-			Kohana::cache($cache_key, $fragment);
+			Kohana::cache($cache_key, $fragment, $lifetime);
 		}
 	}
 
