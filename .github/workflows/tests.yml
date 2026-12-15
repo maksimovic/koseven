@@ -7,13 +7,19 @@ on:
 
 jobs:
   phpunit:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }}${{ matrix.optional && ' (allowed to fail)' || '' }}
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.optional }}
 
     strategy:
       fail-fast: false
       matrix:
         php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+        optional: [false]
+        include:
+          # Supporting 8.6 is optional for now: shown, but never blocks
+          - php: '8.6'
+            optional: true
 
     steps:
       - uses: actions/checkout@v7
