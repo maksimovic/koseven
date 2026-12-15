@@ -36,4 +36,28 @@ class Kohana_Database_Driver_SQLiteTest extends Database_DriverTestCase
 	{
 		return 'CREATE TABLE people (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, age INTEGER)';
 	}
+
+	/**
+	 * Provides the methods Database_PDO cannot implement for every database
+	 *
+	 * @return  array
+	 */
+	public function provider_unsupported_methods()
+	{
+		return [
+			['list_tables', []],
+			['list_columns', ['people']],
+		];
+	}
+
+	/**
+	 * @dataProvider provider_unsupported_methods
+	 */
+	public function test_unsupported_methods($method, $args)
+	{
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage('Database method '.$method.' is not supported by Kohana_Database_PDO');
+
+		$this->db->$method(...$args);
+	}
 }

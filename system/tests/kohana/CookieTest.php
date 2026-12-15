@@ -283,6 +283,22 @@ class Kohana_CookieTest extends Unittest_TestCase
 			$_SERVER['HTTP_USER_AGENT'] = $user_agent;
 		}
 	}
+
+	/**
+	 * Cookies are set and deleted through the real setcookie(), which PHP
+	 * refuses once output has started, so this runs in its own process
+	 *
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_set_and_delete_through_setcookie()
+	{
+		Cookie::$salt = 'some-random-salt';
+
+		$this->assertTrue(Cookie::set('name', 'value'));
+		$this->assertTrue(Cookie::delete('name'));
+	}
 }
 
 /**

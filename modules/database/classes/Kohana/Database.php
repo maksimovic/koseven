@@ -62,7 +62,7 @@ abstract class Kohana_Database {
 			if ($config === NULL)
 			{
 				// Load the configuration for this database
-				$config = Kohana::$config->load('database')->$name;
+				$config = Kohana::$config->load('database')->get($name);
 			}
 
 			if ( ! isset($config['type']))
