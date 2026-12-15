@@ -29,7 +29,7 @@ abstract class Request_Client_ServerTestCase extends Unittest_TestCase
 		$null = (DIRECTORY_SEPARATOR === '\\') ? 'NUL' : '/dev/null';
 
 		static::$server = proc_open(
-			[PHP_BINARY, '-n', '-S', $address, realpath(__DIR__.'/../../../test_data/http_server.php')],
+			[PHP_BINARY, '-S', $address,realpath(__DIR__.'/../../../test_data/http_server.php')],
 			[['file', $null, 'r'], ['file', $null, 'w'], ['file', $null, 'w']],
 			$pipes
 		);
