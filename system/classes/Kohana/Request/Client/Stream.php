@@ -44,7 +44,7 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 		}
 
 		// Set the content length
-		$request->headers('content-length', (string) strlen($body));
+		$request->headers('content-length', (string) strlen($body ?? ''));
 
 		list($protocol) = explode('/', $request->protocol());
 
@@ -60,7 +60,14 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 		// Create the context stream
 		$context = stream_context_create($options);
 
-		stream_context_set_option($context, $this->_options);
+		if (PHP_VERSION_ID >= 80300)
+		{
+			stream_context_set_options($context, $this->_options);
+		}
+		else
+		{
+			stream_context_set_option($context, $this->_options);
+		}
 
 		$uri = $request->uri();
 
