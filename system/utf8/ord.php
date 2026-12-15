@@ -10,7 +10,9 @@
  */
 function _ord($chr)
 {
-	$ord0 = ord($chr);
+	// ord() reads the first byte only, and PHP 8.5 deprecates passing a
+	// string of any other length: pass that byte, or get 0 for ''
+	$ord0 = is_string($chr) ? (isset($chr[0]) ? ord($chr[0]) : 0) : ord($chr);
 
 	if ($ord0 >= 0 AND $ord0 <= 127)
 		return $ord0;
