@@ -148,10 +148,13 @@ class Kohana_Request_Client_CacheTest extends Unittest_TestCase {
 
 		$key = $request->client()->cache()->create_cache_key($request);
 
+		// The response is cached under the key, its hit count next to it
 		$cache_mock->expects($this->exactly(2))
 			->method('get')
 			->with($this->stringContains($key))
-			->will($this->returnValue($response));
+			->willReturnCallback(function ($id) use ($key, $response) {
+				return ($id === $key) ? $response : 0;
+			});
 
 		$request->client()->cache()->cache_response($key, $request);
 
