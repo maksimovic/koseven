@@ -58,7 +58,11 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: curl, gd, mbstring, mysqli, pdo_mysql, pdo_sqlite
+          # apcu and mcrypt let the APCu cache and Encrypt tests run. The
+          # APC and Wincache tests stay skipped: those extensions do not
+          # exist for PHP 7 and Linux.
+          extensions: apcu, curl, gd, mbstring, mcrypt, mysqli, pdo_mysql, pdo_sqlite
+          ini-values: apc.enable_cli=1
           coverage: none
 
       # No lock file: each PHP version gets the dependencies that support it
