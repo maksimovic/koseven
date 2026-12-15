@@ -145,7 +145,7 @@ class Kohana_Cache_Apc extends Cache implements Cache_Arithmetic {
 	 */
 	public function increment($id, $step = 1)
 	{
-		return apc_inc($id, $step);
+		return apc_inc($this->_sanitize_id($id), $step);
 	}
 
 	/**
@@ -160,7 +160,7 @@ class Kohana_Cache_Apc extends Cache implements Cache_Arithmetic {
 	 */
 	public function decrement($id, $step = 1)
 	{
-		return apc_dec($id, $step);
+		return apc_dec($this->_sanitize_id($id), $step);
 	}
 
 } // End Kohana_Cache_Apc
