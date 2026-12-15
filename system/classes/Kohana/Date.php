@@ -281,7 +281,10 @@ class Kohana_Date {
 		{
 			for ($i = 1; $i <= 12; ++$i)
 			{
-				$months[$i] = strftime($format, mktime(0, 0, 0, $i, 1));
+				// strftime() gives the month names of the current locale. PHP
+				// 8.1 deprecates it without a replacement that gives the same
+				// names, and it remains until PHP 9, so the notice is silenced.
+				$months[$i] = @strftime($format, mktime(0, 0, 0, $i, 1));
 			}
 		}
 		else

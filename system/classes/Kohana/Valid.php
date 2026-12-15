@@ -110,7 +110,10 @@ class Kohana_Valid {
     {
         if ($strict)
         {
-            return filter_var(filter_var($email, FILTER_SANITIZE_STRING), FILTER_VALIDATE_EMAIL) !== FALSE;
+            // FILTER_SANITIZE_STRING is deprecated since PHP 8.1 and remains
+            // until PHP 9. strip_tags() reads "< b>" differently, so it is
+            // kept and its notice silenced.
+            return filter_var(@filter_var($email, FILTER_SANITIZE_STRING), FILTER_VALIDATE_EMAIL) !== FALSE;
         }
         else
         {
