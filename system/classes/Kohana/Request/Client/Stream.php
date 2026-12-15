@@ -51,9 +51,10 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 		// Create the context
 		$options = [
 			strtolower($protocol) => [
-				'method'     => $request->method(),
-				'header'     => (string) $request->headers(),
-				'content'    => $body
+				'method'        => $request->method(),
+				'header'        => (string) $request->headers(),
+				'content'       => $body,
+				'ignore_errors' => TRUE,
 			]
 		];
 
