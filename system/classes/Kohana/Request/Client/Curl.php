@@ -94,8 +94,12 @@ class Kohana_Request_Client_Curl extends Request_Client_External {
 			$error = curl_error($curl);
 		}
 
-		// Close the connection
-		curl_close($curl);
+		if (PHP_VERSION_ID < 80000)
+		{
+			// Close the connection (PHP 8.0 closes it when the handle is
+			// freed, and PHP 8.5 deprecates the call)
+			curl_close($curl);
+		}
 
 		if (isset($error))
 		{
