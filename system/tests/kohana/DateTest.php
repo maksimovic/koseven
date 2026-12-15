@@ -65,7 +65,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_offset
-	 * @covers Date::offset
 	 * @param integer $expected Expected offset
 	 * @param string  $remote   Remote TZ
 	 * @param string  $local    Local TZ
@@ -121,7 +120,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 * Tests Date::ampm()
 	 *
 	 * @test
-	 * @covers Date::ampm
 	 * @dataProvider provider_am_pm
 	 * @param <type> $hour
 	 * @param <type> $expected
@@ -220,7 +218,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 * Tests Date::days()
 	 *
 	 * @test
-	 * @covers Date::days
 	 * @dataProvider provider_days
 	 * @param integer $month
 	 * @param integer $year
@@ -269,7 +266,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_formatted_time
-	 * @covers Date::formatted_time
 	 * @ticket 3035 3902
 	 * @param string         $expected         Expected output
 	 * @param string|integer $datetime_str     The datetime timestamp / string
@@ -369,7 +365,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_months
-	 * @covers Date::months
 	 */
 	public function test_months($expected, $format)
 	{
@@ -477,7 +472,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 * Tests Date::span()
 	 *
 	 * @test
-	 * @covers Date::span
 	 * @dataProvider provider_span
 	 * @param integer $time1     Time in the past
 	 * @param integer $time2     Time to compare against
@@ -695,10 +689,8 @@ class Kohana_DateTest extends Unittest_TestCase
 	}
 
 	/**
-	 *
 	 * @test
 	 * @dataProvider provider_seconds
-	 * @covers Date::seconds
 	 */
 	public function test_seconds($expected, $step = 1, $start = 0, $end = 60)
 	{
@@ -746,7 +738,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 * and thus returns an array of 5 minute itervals
 	 *
 	 * @test
-	 * @covers Date::minutes
 	 */
 	public function test_minutes_defaults_to_using_step_of5()
 	{
@@ -793,7 +784,6 @@ class Kohana_DateTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_unix2dos
-	 * @covers Date::unix2dos
 	 * @param integer $expected  Expected output
 	 * @param integer $timestamp Input timestamp
 	 */

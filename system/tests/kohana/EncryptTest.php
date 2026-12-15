@@ -213,7 +213,6 @@ class Kohana_EncryptTest extends Unittest_TestCase
 	 * @param string $txt_encoded Known ecrypted text
 	 *
 	 * @dataProvider provider_encode
-	 * @covers Encrypt::encode
 	 */
 	public function test_encode($mode, $cipher, $key, $iv, $txt_plain, $txt_encoded)
 	{
@@ -391,7 +390,6 @@ class Kohana_EncryptTest extends Unittest_TestCase
 	 * @param string $txt_plain Known plain text that is decripted
 	 *
 	 * @dataProvider provider_decode
-	 * @covers Encrypt::decode
 	 */
 	public function test_decode($mode, $cipher, $key, $iv, $txt_encoded, $txt_plain)
 	{
@@ -444,8 +442,6 @@ class Kohana_EncryptTest extends Unittest_TestCase
 	 * @param type $txt_plain Plain text to encode and then decode back
 	 *
 	 * @dataProvider provider_encode_decode
-	 * @covers Encrypt::encode
-	 * @covers Encrypt::decode
 	 */
 	public function test_encode_decode($key, $mode, $cipher, $txt_plain)
 	{
@@ -519,7 +515,6 @@ class Kohana_EncryptTest extends Unittest_TestCase
 	 * @param type $txt_plain Plain text to encode and then decode back
 	 *
 	 * @dataProvider provider_encode_decode
-	 * @covers Encrypt::encode
 	 */
 	public function test_consecutive_encode_produce_different_results($key, $mode, $cipher, $txt_plain)
 	{

@@ -395,7 +395,6 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 	 * Test for HTML::file_anchor()
 	 *
 	 * @test
-	 * @covers HTML::file_anchor
 	 * @dataProvider provider_file_anchor
 	 */
 	public function test_file_anchor($expected, array $attributes, $file, $title = NULL, $protocol = NULL, $index = FALSE)

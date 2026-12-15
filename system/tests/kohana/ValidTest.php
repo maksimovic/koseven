@@ -338,7 +338,6 @@ class Kohana_ValidTest extends Unittest_TestCase
 	 * Tests Valid::credit_card()
 	 *
 	 * @test
-	 * @covers Valid::credit_card
 	 * @dataProvider  provider_credit_card()
 	 * @param string  $number   Credit card number
 	 * @param string  $type	    Credit card type
@@ -377,7 +376,6 @@ class Kohana_ValidTest extends Unittest_TestCase
 	 * Tests Valid::luhn()
 	 *
 	 * @test
-	 * @covers Valid::luhn
 	 * @dataProvider  provider_luhn()
 	 * @param string  $number   Credit card number
 	 * @param boolean $expected

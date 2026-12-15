@@ -29,7 +29,6 @@ class Kohana_SecurityTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_encode_php_tags
-	 * @covers Security::encode_php_tags
 	 */
 	public function test_encode_php_tags($expected, $input)
 	{
@@ -53,7 +52,6 @@ class Kohana_SecurityTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_strip_image_tags
-	 * @covers Security::strip_image_tags
 	 */
 	public function test_strip_image_tags($expected, $input)
 	{
@@ -81,7 +79,6 @@ class Kohana_SecurityTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_csrf_token
-	 * @covers Security::token
 	 */
 	public function test_csrf_token($expected, $input, $iteration)
 	{

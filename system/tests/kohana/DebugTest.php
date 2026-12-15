@@ -37,7 +37,6 @@ class Kohana_DebugTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_vars
-	 * @covers Debug::vars
 	 * @param boolean $thing    The thing to debug
 	 * @param boolean $expected Output for Debug::vars
 	 */
@@ -70,7 +69,6 @@ class Kohana_DebugTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_debug_path
-	 * @covers Debug::path
 	 * @param boolean $path     Input for Debug::path
 	 * @param boolean $expected Output for Debug::path
 	 */
@@ -114,8 +112,6 @@ class Kohana_DebugTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_dump
-	 * @covers Debug::dump
-	 * @covers Debug::_dump
 	 * @param object $exception exception to test
 	 * @param string $expected  expected output
 	 */

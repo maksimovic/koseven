@@ -123,8 +123,6 @@ COMMENT
 	}
 
 	/**
-	 * @covers  Kohana_Kodoc::parse
-	 *
 	 * @dataProvider    provider_parse_basic
 	 *
 	 * @param   string  $comment    Argument to the method
@@ -315,9 +313,6 @@ COMMENT
 	}
 
 	/**
-	 * @covers  Kohana_Kodoc::format_tag
-	 * @covers  Kohana_Kodoc::parse
-	 *
 	 * @dataProvider    provider_parse_tags
 	 *
 	 * @param   string  $comment    Argument to the method

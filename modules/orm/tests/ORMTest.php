@@ -18,7 +18,6 @@ class Kohana_ORMTest extends Unittest_TestCase
 	 * Ensure has() doesn't attempt to count non-countables.
 	 *
 	 * @test
-	 * @covers ORM::has
 	 */
 	public function test_has()
 	{

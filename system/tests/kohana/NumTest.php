@@ -61,7 +61,6 @@ class Kohana_NumTest extends Unittest_TestCase
 	 * Tests Num::bytes()
 	 *
 	 * @test
-	 * @covers Num::bytes
 	 * @dataProvider provider_bytes
 	 * @param integer Expected Value
 	 * @param string  Input value

@@ -20,7 +20,6 @@ class Kohana_ModelTest extends Unittest_TestCase
 	 * Test the model's factory.
 	 *
 	 * @test
-	 * @covers Model::factory
 	 */
 	public function test_create()
 	{

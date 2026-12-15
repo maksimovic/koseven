@@ -267,7 +267,6 @@ class Kohana_RequestTest extends Unittest_TestCase
 	 * Tests Request::accept_type()
 	 *
 	 * @test
-	 * @covers Request::accept_type
 	 */
 	public function test_accept_type()
 	{
@@ -291,7 +290,6 @@ class Kohana_RequestTest extends Unittest_TestCase
 	 * Tests Request::accept_lang()
 	 *
 	 * @test
-	 * @covers Request::accept_lang
 	 * @dataProvider provider_accept_lang
 	 * @param array $params Query string
 	 * @param string $expected Expected result
@@ -342,7 +340,6 @@ class Kohana_RequestTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_url
-	 * @covers Request::url
 	 * @param string $uri the uri to use
 	 * @param string $protocol the protocol to use
 	 * @param array $expected The string we expect

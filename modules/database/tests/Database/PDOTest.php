@@ -174,32 +174,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Query::compile
-	 * @covers Database_Query::param
-	 * @covers Database_Query_Builder::_compile_conditions
-	 * @covers Database_Query_Builder::_compile_set
-	 * @covers Database_Query_Builder::_compile_order_by
-	 * @covers Database_Query_Builder_Where::where
-	 * @covers Database_Query_Builder_Where::and_where
-	 * @covers Database_Query_Builder_Where::or_where
-	 * @covers Database_Query_Builder_Where::where_open
-	 * @covers Database_Query_Builder_Where::and_where_open
-	 * @covers Database_Query_Builder_Where::and_where_close
-	 * @covers Database_Query_Builder_Where::where_close_empty
-	 * @covers Database_Query_Builder_Where::order_by
-	 * @covers Database_Query_Builder_Where::limit
-	 * @covers Database_Query_Builder_Select::from
-	 * @covers Database_Query_Builder_Select::offset
-	 * @covers Database_Query_Builder_Select::compile
-	 * @covers Database_Query_Builder_Insert::values
-	 * @covers Database_Query_Builder_Insert::compile
-	 * @covers Database_Query_Builder_Update::set
-	 * @covers Database_Query_Builder_Update::compile
-	 * @covers Database_Query_Builder_Delete::compile
-	 * @covers Database::quote_column
-	 * @covers Database::quote_table
-	 * @covers Database::quote
-	 * @covers Database_PDO::escape
 	 * @dataProvider provider_compile
 	 */
 	public function test_compile($expected, Closure $build)
@@ -209,12 +183,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database::quote_table
-	 * @covers Database::quote_column
-	 * @covers Database::table_prefix
-	 * @covers Database_Query_Builder::_compile_join
-	 * @covers Database_Query_Builder_Join::on
-	 * @covers Database_Query_Builder_Join::compile
 	 */
 	public function test_compile_adds_table_prefix()
 	{
@@ -250,9 +218,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Query::execute
-	 * @covers Database_PDO::connect
-	 * @covers Database_PDO::query
 	 */
 	public function test_select_returns_matching_rows()
 	{
@@ -271,8 +236,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Query::execute
-	 * @covers Database_PDO::query
 	 */
 	public function test_insert_returns_insert_id_and_affected_rows()
 	{
@@ -285,8 +248,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Query::execute
-	 * @covers Database_PDO::query
 	 */
 	public function test_update_returns_affected_rows()
 	{
@@ -296,9 +257,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Query::execute
-	 * @covers Database_PDO::query
-	 * @covers Database::count_records
 	 */
 	public function test_delete_returns_affected_rows()
 	{
@@ -328,9 +286,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database::quote
-	 * @covers Database_PDO::escape
-	 * @covers Database_Expression::compile
 	 * @dataProvider provider_quote
 	 */
 	public function test_quote($expected, $value)
@@ -340,9 +295,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Query::as_object
-	 * @covers Database_PDO::query
-	 * @covers Database_Result_Cached::current
 	 */
 	public function test_as_object_returns_stdclass()
 	{
@@ -354,10 +306,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Query::as_object
-	 * @covers Database_PDO::query
-	 * @covers Database_Result::as_array
-	 * @covers Database_Result::get
 	 */
 	public function test_as_object_returns_instances_of_class()
 	{
@@ -374,8 +322,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_PDO::begin
-	 * @covers Database_PDO::rollback
 	 */
 	public function test_rollback_discards_changes()
 	{
@@ -392,9 +338,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 	 * is started afterwards: PDO refuses to begin one while another is open.
 	 *
 	 * @test
-	 * @covers Database_PDO::begin
-	 * @covers Database_PDO::commit
-	 * @covers Database_PDO::rollback
 	 */
 	public function test_commit_keeps_changes()
 	{
@@ -410,7 +353,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_PDO::query
 	 */
 	public function test_invalid_sql_throws_database_exception()
 	{
@@ -425,8 +367,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 	 * order_by() is called.
 	 *
 	 * @test
-	 * @covers Database_Query_Builder_Where::order_by
-	 * @covers Database_Query_Builder::_compile_order_by
 	 */
 	public function test_invalid_sort_direction_throws_database_exception()
 	{
@@ -440,7 +380,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Result::as_array
 	 */
 	public function test_result_as_array_with_key_and_value_columns()
 	{
@@ -453,8 +392,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Result::get
-	 * @covers Database_Result::count
 	 */
 	public function test_result_get_and_count()
 	{
@@ -475,7 +412,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 	 * createFunction() and createAggregate() PHP 8.5 does not deprecate
 	 *
 	 * @test
-	 * @covers Database_PDO::connect
 	 */
 	public function test_sqlite_connection_is_driver_specific_on_php_84()
 	{
@@ -492,7 +428,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_PDO::connect
 	 */
 	public function test_connect_converts_pdo_exception_to_database_exception()
 	{
@@ -503,7 +438,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_PDO::create_function
 	 */
 	public function test_create_function_registers_sql_function()
 	{
@@ -518,7 +452,6 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_PDO::create_aggregate
 	 */
 	public function test_create_aggregate_registers_sql_aggregate()
 	{

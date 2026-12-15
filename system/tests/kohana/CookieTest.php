@@ -38,8 +38,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 
 	/**
 	 * Tests that cookies are set with the global path, domain, etc options.
-	 *
-	 * @covers Cookie::set
 	 */
 	public function test_set_creates_cookie_with_configured_cookie_options()
 	{
@@ -79,7 +77,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 * @param int $expect_expiry
 	 *
 	 * @dataProvider provider_set_calculates_expiry_from_lifetime
-	 * @covers Cookie::set
 	 */
 	public function test_set_calculates_expiry_from_lifetime($expiration, $expect_expiry)
 	{
@@ -88,18 +85,12 @@ class Kohana_CookieTest extends Unittest_TestCase
 		$this->assertSetCookieWith(['expire' => $expect_expiry]);
 	}
 
-	/**
-	 * @covers Cookie::get
-	 */
 	public function test_get_returns_default_if_cookie_missing()
 	{
 		unset($_COOKIE['missing_cookie']);
 		$this->assertEquals('default', Cookie::get('missing_cookie', 'default'));
 	}
 
-	/**
-	 * @covers Cookie::get
-	 */
 	public function test_get_returns_value_if_cookie_present_and_signed()
 	{
 		Kohana_CookieTest_TestableCookie::set('cookie', 'value');
@@ -128,7 +119,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 * @param string $unsigned_value
 	 *
 	 * @dataProvider provider_get_returns_default_without_deleting_if_cookie_unsigned
-	 * @covers Cookie::get
 	 */
 	public function test_get_returns_default_without_deleting_if_cookie_unsigned($unsigned_value)
 	{
@@ -140,8 +130,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 
 	/**
 	 * If a cookie looks like a signed cookie but the signature no longer matches, it should be deleted.
-	 *
-	 * @covers Cookie::get
 	 */
 	public function test_get_returns_default_and_deletes_tampered_signed_cookie()
 	{
@@ -150,9 +138,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 		$this->assertDeletedCookie('cookie');
 	}
 
-	/**
-	 * @covers Cookie::delete
-	 */
 	public function test_delete_removes_cookie_from_globals_and_expires_cookie()
 	{
 		$_COOKIE['cookie'] = Cookie::salt('cookie', 'value').'~tampered';
@@ -161,7 +146,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 	}
 
 	/**
-	 * @covers Cookie::delete
 	 * @link    http://dev.kohanaframework.org/issues/3501
 	 * @link    http://dev.kohanaframework.org/issues/3020
 	 */
@@ -172,9 +156,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 		$this->assertDeletedCookie('cookie');
 	}
 
-	/**
-	 * @covers Cookie::salt
-	 */
 	public function test_salt_throws_with_no_configured_salt()
 	{
 		$this->expectException(Kohana_Exception::class);
@@ -182,9 +163,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 		Cookie::salt('key', 'value');
 	}
 
-	/**
-	 * @covers Cookie::salt
-	 */
 	public function test_salt_creates_same_hash_for_same_values_and_state()
 	{
 		$name  = 'cookie';
@@ -213,7 +191,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 	 * @param array $changed_args
 	 *
 	 * @dataProvider provider_salt_creates_different_hash_for_different_data
-	 * @covers Cookie::salt
 	 */
 	public function test_salt_creates_different_hash_for_different_data($first_args, $changed_args)
 	{

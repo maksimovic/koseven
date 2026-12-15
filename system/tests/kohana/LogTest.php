@@ -22,7 +22,6 @@ class Kohana_LogTest extends Unittest_TestCase
 	 * empty
 	 *
 	 * @test
-	 * @covers Log
 	 */
 	public function test_messages_is_initially_empty()
 	{
@@ -36,7 +35,6 @@ class Kohana_LogTest extends Unittest_TestCase
 	 * empty
 	 *
 	 * @test
-	 * @covers Log
 	 */
 	public function test_writers_is_initially_empty()
 	{
@@ -51,7 +49,6 @@ class Kohana_LogTest extends Unittest_TestCase
 	 * @TODO Is this test too specific?
 	 *
 	 * @test
-	 * @covers Log::attach
 	 */
 	public function test_attach_attaches_log_writer_and_returns_this()
 	{
@@ -73,7 +70,6 @@ class Kohana_LogTest extends Unittest_TestCase
 	 * @TODO Is this test too specific?
 	 *
 	 * @test
-	 * @covers Log::attach
 	 */
 	public function test_attach_attaches_log_writer_min_max_and_returns_this()
 	{
@@ -93,7 +89,6 @@ class Kohana_LogTest extends Unittest_TestCase
 	 * When we call detach() we expect the specified log writer to be removed
 	 *
 	 * @test
-	 * @covers Log::detach
 	 */
 	public function test_detach_removes_log_writer_and_returns_this()
 	{
