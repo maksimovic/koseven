@@ -268,8 +268,9 @@ class Kohana_Request implements HTTP_Request {
 				throw new Kohana_Exception('Unable to detect the URI using PATH_INFO, REQUEST_URI, PHP_SELF or REDIRECT_URL');
 			}
 
-			// Get the path from the base URL, including the index file
-			$base_url = parse_url(Kohana::$base_url, PHP_URL_PATH);
+			// Get the path from the base URL, including the index file. A base
+			// URL without a path gives '': strpos() deprecates NULL in PHP 8.1
+			$base_url = (string) parse_url(Kohana::$base_url ?? '', PHP_URL_PATH);
 
 			if (strpos($uri, $base_url) === 0)
 			{
