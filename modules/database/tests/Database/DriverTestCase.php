@@ -50,8 +50,11 @@ abstract class Database_DriverTestCase extends Unittest_TestCase
 	{
 		if ($this->db !== NULL)
 		{
-			$this->db->query(NULL, 'DROP TABLE IF EXISTS people');
-			$this->db->disconnect();
+			// A test may have disconnected: clean up through the registered
+			// instance, or a new one
+			$db = Database::instance('unittest_driver', $this->_config());
+			$db->query(NULL, 'DROP TABLE IF EXISTS people');
+			$db->disconnect();
 			$this->db = NULL;
 		}
 
@@ -186,6 +189,22 @@ abstract class Database_DriverTestCase extends Unittest_TestCase
 		$this->assertSame(['alice', 'bob', 'carol'], $names);
 		$this->assertSame(['alice' => '30', 'bob' => '25', 'carol' => '35'], $result->as_array('name', 'age'));
 		$this->assertSame(['alice', 'bob', 'carol'], $result->as_array(NULL, 'name'));
+	}
+
+	/**
+	 * disconnect() closes the connection and removes the instance, so the
+	 * next Database::instance() connects again
+	 */
+	public function test_disconnect_closes_the_connection()
+	{
+		$this->assertTrue($this->db->disconnect());
+		$this->assertNull(self::readAttribute($this->db, '_connection'));
+		$this->assertArrayNotHasKey('unittest_driver', Database::$instances);
+
+		$db = Database::instance('unittest_driver', $this->_config());
+
+		$this->assertNotSame($this->db, $db);
+		$this->assertSame('1', $db->query(Database::SELECT, 'SELECT 1 AS one')->get('one'));
 	}
 
 	public function test_empty_result()
