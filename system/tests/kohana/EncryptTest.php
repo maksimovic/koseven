@@ -587,7 +587,7 @@ class Kohana_EncryptTest extends Unittest_TestCase
 		// if instance name is NULL the config group should be the default
 		$config_group = $instance_name ? : Encrypt::$default;
 		// if config group does not exists, create
-		if (!array_key_exists($config_group, $config))
+		if ( ! $config->offsetExists($config_group))
 		{
 			$config[$config_group] = [];
 		}
