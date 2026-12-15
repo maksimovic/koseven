@@ -23,7 +23,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 	 * Remove all caches
 	 */
 	// @codingStandardsIgnoreStart
-	public function setUp()
+	public function setUp(): void
 	// @codingStandardsIgnoreEnd
 	{
 		parent::setUp();
@@ -37,7 +37,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 	 * Removes cache files created during tests
 	 */
 	// @codingStandardsIgnoreStart
-	public function tearDown()
+	public function tearDown(): void
 	// @codingStandardsIgnoreEnd
 	{
 		parent::tearDown();
@@ -49,14 +49,14 @@ class Kohana_RouteTest extends Unittest_TestCase
 	 * If Route::get() is asked for a route that does not exist then
 	 * it should throw a Kohana_Exception
 	 *
-	 * Note use of @expectedException
+	 * Note use of expectException()
 	 *
 	 * @test
 	 * @covers Route::get
-	 * @expectedException Kohana_Exception
 	 */
 	public function test_get_throws_exception_if_route_dnx()
 	{
+		$this->expectException(Kohana_Exception::class);
 		Route::get('HAHAHAHAHAHAHAHAHA');
 	}
 
@@ -310,7 +310,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 
 		$matches = $route->matches($request);
 
-		$this->assertInternalType('array', $matches);
+		$this->assertIsArray($matches);
 		$this->assertArrayHasKey('controller', $matches);
 		$this->assertArrayHasKey('action', $matches);
 		$this->assertArrayNotHasKey('id', $matches);
@@ -379,7 +379,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 
 		$matches = $route->matches($request);
 
-		$this->assertInternalType('array', $matches);
+		$this->assertIsArray($matches);
 		$this->assertArrayHasKey('controller', $matches);
 		$this->assertArrayHasKey('action', $matches);
 		$this->assertArrayNotHasKey('id', $matches);
@@ -550,14 +550,14 @@ class Kohana_RouteTest extends Unittest_TestCase
 
 		$matches = $route->matches($request);
 
-		$this->assertInternalType('array', $matches);
+		$this->assertIsArray($matches);
 
 		// Mock a request class that will return route2 uri
 		$request = $this->get_request_mock($matches_route2);
 
 		$matches = $route->matches($request);
 
-		$this->assertInternalType('array', $matches);
+		$this->assertIsArray($matches);
 		// $this->assertSame(5, count($matches));
 		$this->assertArrayHasKey('controller', $matches);
 		$this->assertArrayHasKey('action', $matches);

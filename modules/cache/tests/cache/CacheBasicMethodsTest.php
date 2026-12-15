@@ -27,7 +27,7 @@ abstract class Kohana_CacheBasicMethodsTest extends Unittest_TestCase {
 	 *
 	 * @return  void
 	 */
-	public function setUp()
+	public function setUp(): void
 	{
 		parent::setUp();
 	}
@@ -261,7 +261,7 @@ TESTTEXT;
 
 		$result = $cache->get($id, $default);
 		$this->assertEquals($expected, $result);
-		$this->assertInternalType($type, $result);
+		$this->assertThat($result, new PHPUnit\Framework\Constraint\IsType($type));
 
 		unset($id, $value, $ttl, $wait, $type, $default);
 	}

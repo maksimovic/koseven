@@ -53,7 +53,8 @@ define('DOCROOT', realpath(__DIR__.'/../../').DIRECTORY_SEPARATOR);
  * When using a legacy application, it is recommended to disable deprecated
  * notices. Disable with: E_ALL & ~E_DEPRECATED
  */
-error_reporting(E_ALL & ~E_DEPRECATED);
+// Report deprecations too: the tests must show what newer PHP versions deprecate
+error_reporting(E_ALL);
 
 /**
  * End of standard configuration! Changing any of the code below should only be

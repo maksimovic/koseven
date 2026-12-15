@@ -41,7 +41,7 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	 * 
 	 * @codeCoverageIgnore
 	 */
-	public function setUp()
+	public function setUp(): void
 	{
 		$this->_helpers = new Unittest_Helpers;
 
@@ -56,7 +56,7 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	 * 
 	 * @codeCoverageIgnore
 	 */
-	public function tearDown()
+	public function tearDown(): void
 	{
 		$this->_helpers->restore_environment();
 	}
@@ -177,9 +177,78 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	 */
 	protected static function tag_match($matcher, $actual, $message = '', $isHtml = true)
 	{
-		$dom = PHPUnit\Util\Xml::load($actual, $isHtml);
+		$dom = (new PHPUnit\Util\Xml\Loader)->load($actual, $isHtml);
         $tags = $dom->getElementsByTagName($matcher['tag']);
         
 		return count($tags) > 0 && $tags[0] instanceof DOMNode;
+	}
+
+	/**
+	 * Reads a property of any visibility, a static one when given a class name.
+	 *
+	 * PHPUnit 9 removed readAttribute() and the assertAttribute*() methods
+	 * built on it; these keep their behaviour for existing tests.
+	 *
+	 * @param string|object $class_or_object
+	 * @param string $attribute
+	 * @return mixed
+	 */
+	public static function readAttribute($class_or_object, string $attribute)
+	{
+		$class = new ReflectionClass($class_or_object);
+
+		// Private properties of a parent class are only visible on the parent
+		while ( ! $class->hasProperty($attribute) AND $class->getParentClass())
+		{
+			$class = $class->getParentClass();
+		}
+
+		$property = $class->getProperty($attribute);
+
+		if (PHP_VERSION_ID < 80100)
+		{
+			// Reflection reads any property since PHP 8.1, and 8.5 deprecates this call
+			$property->setAccessible(TRUE);
+		}
+
+		return is_string($class_or_object) ? $property->getValue() : $property->getValue($class_or_object);
+	}
+
+	public static function assertAttributeSame($expected, string $attribute, $class_or_object, string $message = ''): void
+	{
+		static::assertSame($expected, static::readAttribute($class_or_object, $attribute), $message);
+	}
+
+	public static function assertAttributeNotSame($expected, string $attribute, $class_or_object, string $message = ''): void
+	{
+		static::assertNotSame($expected, static::readAttribute($class_or_object, $attribute), $message);
+	}
+
+	public static function assertAttributeContains($needle, string $attribute, $class_or_object, string $message = ''): void
+	{
+		$haystack = static::readAttribute($class_or_object, $attribute);
+
+		if (is_string($haystack))
+		{
+			static::assertStringContainsString((string) $needle, $haystack, $message);
+		}
+		else
+		{
+			static::assertContains($needle, $haystack, $message);
+		}
+	}
+
+	public static function assertAttributeNotContains($needle, string $attribute, $class_or_object, string $message = ''): void
+	{
+		$haystack = static::readAttribute($class_or_object, $attribute);
+
+		if (is_string($haystack))
+		{
+			static::assertStringNotContainsString((string) $needle, $haystack, $message);
+		}
+		else
+		{
+			static::assertNotContains($needle, $haystack, $message);
+		}
 	}
 }

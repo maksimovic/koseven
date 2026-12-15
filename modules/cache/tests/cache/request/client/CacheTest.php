@@ -20,7 +20,7 @@ class Kohana_Request_Client_CacheTest extends Unittest_TestCase {
 	 *
 	 * @return void
 	 */
-	public function setUp()
+	public function setUp(): void
 	{
 		Route::set('welcome', 'welcome/index')
 			->defaults([
@@ -105,14 +105,13 @@ class Kohana_Request_Client_CacheTest extends Unittest_TestCase {
 
 		$key = $request->client()->cache()->create_cache_key($request);
 
-		$cache_mock->expects($this->at(0))
+		$cache_mock->expects($this->exactly(2))
 			->method('set')
-			->with($this->stringEndsWith($key), $this->identicalTo(0));
-
-		$cache_mock->expects($this->at(1))
-			->method('set')
-			->with($this->identicalTo($key), $this->anything(), $this->identicalTo($lifetime))
-			->will($this->returnValue(TRUE));
+			->withConsecutive(
+				[$this->stringEndsWith($key), $this->identicalTo(0)],
+				[$this->identicalTo($key), $this->anything(), $this->identicalTo($lifetime)]
+			)
+			->willReturnOnConsecutiveCalls(NULL, TRUE);
 
 		$this->assertTrue(
 			$request->client()->cache()
