@@ -61,7 +61,7 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 		parent::__construct($key_config, $mode, $cipher);
 
 		// Find the max length of the key, based on cipher and mode
-		$size = mcrypt_get_key_size($this->_cipher, $this->_mode);
+		$size = static::_mcrypt('mcrypt_get_key_size', $this->_cipher, $this->_mode);
 
 		if (isset($this->_key[$size]))
 		{
@@ -83,7 +83,7 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 		}
 
 		// Store the IV size
-		$this->_iv_size = mcrypt_get_iv_size($this->_cipher, $this->_mode);
+		$this->_iv_size = static::_mcrypt('mcrypt_get_iv_size', $this->_cipher, $this->_mode);
 	}
 
 	/**
@@ -101,7 +101,7 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 	public function encrypt($data, $iv)
 	{
 		// Encrypt the data using the configured options and generated iv
-		$data = mcrypt_encrypt($this->_cipher, $this->_key, $data, $this->_mode, $iv);
+		$data = static::_mcrypt('mcrypt_encrypt', $this->_cipher, $this->_key, $data, $this->_mode, $iv);
 
 		// Use base64 encoding to convert to a string
 		return base64_encode($iv.$data);
@@ -140,7 +140,7 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 		$data = substr($data, $this->_iv_size);
 
 		// Return the decrypted data, trimming the \0 padding bytes from the end of the data
-		return rtrim(mcrypt_decrypt($this->_cipher, $this->_key, $data, $this->_mode, $iv), "\0");
+		return rtrim(static::_mcrypt('mcrypt_decrypt', $this->_cipher, $this->_key, $data, $this->_mode, $iv), "\0");
 	}
 
 	/**
@@ -151,7 +151,7 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 	public function create_iv()
 	{
 		// Create a random initialization vector of the proper size for the current cipher
-		return mcrypt_create_iv($this->_iv_size, Encrypt_Engine_Mcrypt::$_rand);
+		return static::_mcrypt('mcrypt_create_iv', $this->_iv_size, Encrypt_Engine_Mcrypt::$_rand);
 	}
 
 	/**
@@ -167,10 +167,10 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 	protected function _normalize_key($key, $cipher, $mode)
 	{
 		// open the cipher
-		$td = mcrypt_module_open($cipher, '', $mode, '');
+		$td = static::_mcrypt('mcrypt_module_open', $cipher, '', $mode, '');
 
 		// loop through the supported key sizes
-		foreach (mcrypt_enc_get_supported_key_sizes($td) as $supported) {
+		foreach (static::_mcrypt('mcrypt_enc_get_supported_key_sizes', $td) as $supported) {
 			// if key is short, needs padding
 			if (strlen($key) <= $supported)
 			{
@@ -179,7 +179,29 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 		}
 
 		// at this point key must be greater than max supported size, shorten it
-		return substr($key, 0, mcrypt_get_key_size($cipher, $mode));
+		return substr($key, 0, static::_mcrypt('mcrypt_get_key_size', $cipher, $mode));
 	}
 
+	/**
+	 * Calls an mcrypt function without its deprecation notice. PHP 7.1
+	 * deprecated the whole extension, and the PECL package keeps every
+	 * function deprecated. Other errors are still reported.
+	 *
+	 * @param   string  $function   mcrypt function
+	 * @param   mixed   ...$args    its arguments
+	 * @return  mixed
+	 */
+	protected static function _mcrypt($function, ...$args)
+	{
+		$reporting = error_reporting(error_reporting() & ~E_DEPRECATED);
+
+		try
+		{
+			return $function(...$args);
+		}
+		finally
+		{
+			error_reporting($reporting);
+		}
+	}
 }
