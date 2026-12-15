@@ -207,6 +207,38 @@ abstract class Database_DriverTestCase extends Unittest_TestCase
 		$this->assertSame('1', $db->query(Database::SELECT, 'SELECT 1 AS one')->get('one'));
 	}
 
+	/**
+	 * A cached query is answered from the cache until its lifetime is 0
+	 *
+	 * @test
+	 */
+	public function test_cached_query()
+	{
+		$this->configureFileCache();
+
+		// A unique condition, so no cache entry of an earlier run answers it
+		$marker = uniqid();
+
+		$query = function ($lifetime) use ($marker)
+		{
+			return DB::select('age')
+				->from('people')
+				->where('name', '=', 'bob')
+				->where('name', '!=', $marker)
+				->cached($lifetime)
+				->execute($this->db)
+				->get('age');
+		};
+
+		$this->assertSame('25', $query(60));
+
+		DB::update('people')->set(['age' => 26])->where('name', '=', 'bob')->execute($this->db);
+
+		$this->assertSame('25', $query(60));
+		$this->assertSame('26', $query(0));
+		$this->assertSame('26', $query(60));
+	}
+
 	public function test_empty_result()
 	{
 		$result = DB::select()->from('people')->where('age', '>', 100)->execute($this->db);
