@@ -15,6 +15,9 @@
  */
 class Kohana_ORM extends Model implements serializable {
 
+	// __serialize() on PHP 8.1 and newer
+	use Kohana_ORM_Serialize;
+
 	/**
 	 * Stores column information for ORM models
 	 * @var array
@@ -614,6 +617,19 @@ class Kohana_ORM extends Model implements serializable {
 			// Reload the object
 			$this->reload();
 		}
+	}
+
+	/**
+	 * Restores a model serialized by __serialize(), which PHP 8.1 and newer
+	 * use. Declared on every version, so models serialized by a newer PHP
+	 * can be read by an older one.
+	 *
+	 * @param   array  $data  What __serialize() returned
+	 * @return  void
+	 */
+	public function __unserialize(array $data)
+	{
+		$this->unserialize($data[0]);
 	}
 
 	/**

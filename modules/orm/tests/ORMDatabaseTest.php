@@ -405,7 +405,7 @@ class Kohana_ORMDatabaseTest extends Unittest_TestCase
 	 * @test
 	 * @covers ORM::__serialize
 	 * @covers ORM::__unserialize
-	 * @covers ORM::__wakeup
+	 * @covers ORM::unserialize
 	 * @covers ORM::reload
 	 */
 	public function test_unserialize_reloads_current_row()
@@ -424,6 +424,73 @@ class Kohana_ORMDatabaseTest extends Unittest_TestCase
 		$this->assertEquals(2, $user->pk());
 		$this->assertSame('bob', $user->username);
 		$this->assertSame('changed@example.com', $user->email);
+	}
+
+	/**
+	 * PHP 7.4 and 8.0 keep the Serializable format of Kohana 3.3.10. PHP 8.1
+	 * deprecates it, so models use __serialize() there.
+	 *
+	 * @test
+	 * @covers ORM::serialize
+	 * @covers ORM::__serialize
+	 */
+	public function test_serialize_uses_serializable_format_before_php_81()
+	{
+		$serialized = serialize(ORM::factory('ORMTest_User', 2));
+
+		$this->assertSame(PHP_VERSION_ID < 80100 ? 'C' : 'O', $serialized[0]);
+	}
+
+	/**
+	 * Provides models serialized in both formats, as every PHP version must
+	 * read both: Serializable from older versions, __serialize() from newer
+	 *
+	 * @return array
+	 */
+	public function provider_unserialize_reads_both_formats()
+	{
+		return [
+			['serializable'],
+			['__serialize'],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider provider_unserialize_reads_both_formats
+	 * @covers ORM::unserialize
+	 * @covers ORM::__unserialize
+	 */
+	public function test_unserialize_reads_both_formats($format)
+	{
+		$class = 'Model_ORMTest_User';
+		$data = ORM::factory('ORMTest_User', 2)->serialize();
+
+		$serialized = ($format === 'serializable')
+			? sprintf('C:%d:"%s":%d:{%s}', strlen($class), $class, strlen($data), $data)
+			: sprintf('O:%d:"%s":1:{i:0;%s}', strlen($class), $class, serialize($data));
+
+		$user = unserialize($serialized);
+
+		$this->assertInstanceOf($class, $user);
+		$this->assertTrue($user->loaded());
+		$this->assertSame('bob', $user->username);
+	}
+
+	/**
+	 * A model that overrides serialize() must still be serialized by it on
+	 * PHP versions that use __serialize()
+	 *
+	 * @test
+	 * @covers ORM::__serialize
+	 */
+	public function test_serialize_uses_overridden_serialize_method()
+	{
+		Model_ORMTest_Serialized_User::$serialize_calls = 0;
+
+		serialize(ORM::factory('ORMTest_Serialized_User', 2));
+
+		$this->assertSame(1, Model_ORMTest_Serialized_User::$serialize_calls);
 	}
 }
 
@@ -466,6 +533,20 @@ class Model_ORMTest_User extends ORM_SQLite_Example
 				['not_empty'],
 			],
 		];
+	}
+}
+
+class Model_ORMTest_Serialized_User extends Model_ORMTest_User
+{
+	public static $serialize_calls = 0;
+
+	protected $_table_name = 'ormtest_users';
+
+	public function serialize()
+	{
+		static::$serialize_calls++;
+
+		return parent::serialize();
 	}
 }
 
