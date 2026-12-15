@@ -57,6 +57,9 @@ class Kohana_CoreTest extends Unittest_TestCase
 			['foo', 'foo'],
 			["foo\r\nbar", "foo\nbar"],
 			["foo\rbar", "foo\nbar"],
+			[["a" => "foo\r\nbar", "b" => ["c" => "baz\r"]], ["a" => "foo\nbar", "b" => ["c" => "baz\n"]]],
+			[123, 123],
+			[NULL, NULL],
 		];
 	}
 
@@ -149,6 +152,8 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 */
 	public function test_cache($key, $value, $lifetime)
 	{
+		$this->configure_file_cache();
+
 		Kohana::cache($key, $value, $lifetime);
 		$this->assertEquals($value, Kohana::cache($key));
 	}
@@ -381,6 +386,219 @@ class Kohana_CoreTest extends Unittest_TestCase
 		foreach ($modules as $module)
 		{
 			$this->assertContains($module, $include_paths);
+		}
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::sanitize
+	 */
+	public function test_sanitize_array_object()
+	{
+		$value = Kohana::sanitize(new ArrayObject(['a' => "foo\r\nbar"]));
+
+		$this->assertSame(['a' => "foo\nbar"], $value->getArrayCopy());
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::auto_load
+	 */
+	public function test_auto_load_finds_namespaced_class()
+	{
+		$this->assertTrue(Kohana::auto_load('\\Koseven\\Fixture_Autoloaded', 'tests/test_data'));
+		$this->assertTrue(class_exists('Koseven\\Fixture_Autoloaded', FALSE));
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::auto_load
+	 * @covers Kohana::auto_load_lowercase
+	 */
+	public function test_auto_load_returns_false_for_missing_class()
+	{
+		$this->assertFalse(Kohana::auto_load('Koseven_No_Such_Class'));
+		$this->assertFalse(Kohana::auto_load_lowercase('Koseven_No_Such_Class'));
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::auto_load_lowercase
+	 */
+	public function test_auto_load_lowercase()
+	{
+		$this->assertTrue(Kohana::auto_load_lowercase('Fixture_Lowercase', 'tests/test_data'));
+		$this->assertTrue(class_exists('Fixture_Lowercase', FALSE));
+	}
+
+	/**
+	 * A directory found in several include paths lists the files of all
+	 *
+	 * @test
+	 * @covers Kohana::list_files
+	 */
+	public function test_list_files_merges_directories_of_all_paths()
+	{
+		$files = Kohana::list_files('classes', [SYSPATH, MODPATH.'database'.DIRECTORY_SEPARATOR]);
+
+		$kohana = 'classes'.DIRECTORY_SEPARATOR.'Kohana';
+
+		$this->assertArrayHasKey($kohana.DIRECTORY_SEPARATOR.'Arr.php', $files[$kohana]);
+		$this->assertArrayHasKey($kohana.DIRECTORY_SEPARATOR.'Database.php', $files[$kohana]);
+	}
+
+	/**
+	 * Kohana::cache() with a lifetime of 0 deletes the entry
+	 *
+	 * @test
+	 * @covers Kohana::cache
+	 */
+	public function test_cache_deletes_with_lifetime_zero()
+	{
+		$this->configure_file_cache();
+
+		Kohana::cache('kohana_core_test_delete', 'value', 60);
+		Kohana::cache('kohana_core_test_delete', NULL, 0);
+
+		$this->assertNull(Kohana::cache('kohana_core_test_delete'));
+	}
+
+	/**
+	 * Kohana::cache() uses the cache module's default group, file, which the
+	 * module does not configure
+	 */
+	protected function configure_file_cache()
+	{
+		if ( ! Kohana::$config->load('cache.file'))
+		{
+			Kohana::$config->load('cache')->set('file', [
+				'driver'         => 'file',
+				'cache_dir'      => APPPATH.'cache',
+				'default_expire' => 3600,
+			]);
+		}
+	}
+
+	/**
+	 * Returns the cache file Kohana::file_cache() uses for a name
+	 *
+	 * @param   string  $name
+	 * @return  string
+	 */
+	protected function file_cache_path($name)
+	{
+		$file = sha1($name).'.txt';
+
+		return Kohana::$cache_dir.DIRECTORY_SEPARATOR.$file[0].$file[1].DIRECTORY_SEPARATOR.$file;
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::file_cache
+	 */
+	public function test_file_cache_writes_and_reads()
+	{
+		$name = 'kohana_core_test_'.uniqid();
+		$path = $this->file_cache_path($name);
+
+		try
+		{
+			$this->assertNull(Kohana::file_cache($name));
+			$this->assertTrue(Kohana::file_cache($name, ['some' => 'data']));
+			$this->assertFileExists($path);
+			$this->assertSame(['some' => 'data'], Kohana::file_cache($name));
+			$this->assertSame(['some' => 'data'], Kohana::file_cache($name, NULL, 60));
+		}
+		finally
+		{
+			@unlink($path);
+		}
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::file_cache
+	 */
+	public function test_file_cache_deletes_expired_entries()
+	{
+		$name = 'kohana_core_test_'.uniqid();
+		$path = $this->file_cache_path($name);
+
+		Kohana::file_cache($name, 'data');
+		touch($path, time() - 120);
+
+		$this->assertNull(Kohana::file_cache($name, NULL, 60));
+		$this->assertFileDoesNotExist($path);
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::file_cache
+	 */
+	public function test_file_cache_ignores_corrupt_entries()
+	{
+		$name = 'kohana_core_test_'.uniqid();
+		$path = $this->file_cache_path($name);
+
+		Kohana::file_cache($name, 'data');
+		file_put_contents($path, 'not serialized');
+
+		try
+		{
+			$this->assertNull(Kohana::file_cache($name));
+		}
+		finally
+		{
+			@unlink($path);
+		}
+	}
+
+	/**
+	 * @test
+	 * @covers Kohana::file_cache
+	 */
+	public function test_file_cache_returns_false_when_it_cannot_write()
+	{
+		$name = 'kohana_core_test_'.uniqid();
+		$path = $this->file_cache_path($name);
+		$dir = dirname($path);
+
+		Kohana::file_cache($name, 'data');
+		unlink($path);
+		chmod($dir, 0555);
+
+		try
+		{
+			if (is_writable($dir))
+			{
+				$this->markTestSkipped('The cache directory stays writable, as for root.');
+			}
+
+			$this->assertFalse(Kohana::file_cache($name, 'data'));
+		}
+		finally
+		{
+			chmod($dir, 0777);
+		}
+	}
+
+	/**
+	 * Errors that error_reporting leaves out are ignored
+	 *
+	 * @test
+	 * @covers Kohana::error_handler
+	 */
+	public function test_error_handler_ignores_unreported_errors()
+	{
+		$reporting = error_reporting(E_ALL & ~E_USER_NOTICE);
+
+		try
+		{
+			$this->assertTrue(Kohana::error_handler(E_USER_NOTICE, 'ignored', __FILE__, __LINE__));
+		}
+		finally
+		{
+			error_reporting($reporting);
 		}
 	}
 }
