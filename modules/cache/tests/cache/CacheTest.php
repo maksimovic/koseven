@@ -200,4 +200,18 @@ class Kohana_CacheTest extends Unittest_TestCase {
 
 		$this->assertSame($expected, $sanitize_id->invoke($cache, $id));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_sanitize_id_starts_with_the_prefix_of_the_group()
+	{
+		$cache = $this->getMockForAbstractClass('Cache', [], '', FALSE);
+		$cache->config('prefix', 'unittest_');
+
+		$sanitize_id = new ReflectionMethod('Cache', '_sanitize_id');
+		PHP_VERSION_ID < 80100 AND $sanitize_id->setAccessible(TRUE);
+
+		$this->assertSame('unittest_'.sha1('foo'), $sanitize_id->invoke($cache, 'foo'));
+	}
 } // End Kohana_CacheTest
