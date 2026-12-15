@@ -238,8 +238,9 @@ class Kohana_Database_Query {
 			// Set the cache key based on the database instance name and SQL
 			$cache_key = 'Database::query("'.$db.'", "'.$sql.'")';
 
-			// Read the cache first to delete a possible hit with lifetime <= 0
-			if (($result = Kohana::cache($cache_key, NULL, $this->_lifetime)) !== NULL
+			// Read the cache first to delete a possible hit with lifetime <= 0.
+			// A hit is the array stored below: deleting returns a boolean.
+			if (is_array($result = Kohana::cache($cache_key, NULL, $this->_lifetime))
 				AND ! $this->_force_execute)
 			{
 				// Return a cached result

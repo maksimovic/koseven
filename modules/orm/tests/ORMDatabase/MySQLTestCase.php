@@ -40,6 +40,7 @@ abstract class ORMDatabase_MySQLTestCase extends ORMDatabaseTestCase
 			"CREATE TABLE ormtest_posts (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT, title VARCHAR(100)) $options",
 			"CREATE TABLE ormtest_tags (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100)) $options",
 			"CREATE TABLE ormtest_posts_tags (post_id INT, tag_id INT) $options",
+			"CREATE TABLE ormtest_profiles (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT, bio VARCHAR(100), settings VARCHAR(255), score DOUBLE, created INT, updated INT) $options",
 		];
 	}
 }

@@ -909,8 +909,9 @@ class Kohana_ORM extends Model implements serializable {
 	{
 		$value = $this->get($column);
 		
-		if ($value === NULL)
-			return NULL;
+		// A serialized column holds whatever was stored, not its column type
+		if ($value === NULL OR in_array($column, $this->_serialize_columns))
+			return $value;
 
 		// Call __get for any user processing
 		switch($this->table_column_type($column))
