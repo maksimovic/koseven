@@ -28,24 +28,7 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 	{
 		parent::setUp();
 
-		if ( ! Kohana::$config->load('cache.file'))
-		{
-			Kohana::$config->load('cache')
-				->set(
-					'file',
-					[
-						'driver'             => 'file',
-						'cache_dir'          => APPPATH.'cache',
-						'default_expire'     => 3600,
-						'ignore_on_delete'   => [
-							'file_we_want_to_keep.cache',
-							'.gitignore',
-							'.git',
-							'.svn'
-						]
-					]
-			    );
-		}
+		$this->configureFileCache();
 
 		$this->cache(Cache::instance('file'));
 	}
@@ -140,6 +123,47 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 	 * @param string $id cache id
 	 * @return boolean TRUE if file exists FALSE otherwise
 	 */
+	/**
+	 * Writing over an expired entry gives a fresh one. PHP 7.4 kept the old
+	 * file time in its stat cache, so reading right after wrote a value
+	 * that counted as expired.
+	 *
+	 * @test
+	 */
+	public function test_set_over_expired_entry()
+	{
+		$cache = $this->cache();
+		$id = 'file_test_'.uniqid();
+
+		$cache->set($id, 'old', 10);
+		touch($this->path($id), time() - 3600);
+
+		$this->assertTrue($cache->set($id, 'new', 10));
+		$this->assertSame('new', $cache->get($id));
+	}
+
+	/**
+	 * Returns the path of the file holding a cache entry
+	 *
+	 * @param   string  $id  cache id
+	 * @return  string
+	 */
+	protected function path($id)
+	{
+		$cache = $this->cache();
+
+		$method_sanitize_id = new ReflectionMethod($cache, '_sanitize_id');
+		PHP_VERSION_ID < 80100 AND $method_sanitize_id->setAccessible(TRUE);
+		$method_filename = new ReflectionMethod($cache, 'filename');
+		PHP_VERSION_ID < 80100 AND $method_filename->setAccessible(TRUE);
+		$method_resolve_directory = new ReflectionMethod($cache, '_resolve_directory');
+		PHP_VERSION_ID < 80100 AND $method_resolve_directory->setAccessible(TRUE);
+
+		$filename = $method_filename->invoke(NULL, $method_sanitize_id->invoke($cache, $id));
+
+		return $method_resolve_directory->invoke($cache, $filename).$filename;
+	}
+
 	protected function is_file($id)
 	{
 		$cache = $this->cache();

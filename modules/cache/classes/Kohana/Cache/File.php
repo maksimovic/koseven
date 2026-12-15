@@ -472,6 +472,9 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 	 */
 	protected function _is_expired(SplFileInfo $file)
 	{
+		// The file may have been written since PHP last read its time
+		clearstatcache(TRUE, $file->getPathname());
+
 		// Open the file and parse data
 		$created = $file->getMTime();
 		$data = $file->openFile("r");
