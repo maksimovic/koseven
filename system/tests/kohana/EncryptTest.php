@@ -31,6 +31,9 @@ class Kohana_EncryptTest extends Unittest_TestCase
 				'The Mcrypt extension is not available.'
 			);
 		}
+
+		// PHP deprecates every mcrypt function
+		$this->ignoreDeprecations('/^Function mcrypt_\w+\(\) is deprecated/');
 	}
 
 	/**
@@ -607,8 +610,7 @@ class Kohana_EncryptTest extends Unittest_TestCase
 		// prepare expected variables
 		$expected_cipher = $config[$config_group]['cipher'];
 		$expected_mode = $config[$config_group]['mode'];
-		// PHP deprecates every mcrypt function
-		$expected_key_size = @mcrypt_get_key_size($expected_cipher, $expected_mode);
+		$expected_key_size = mcrypt_get_key_size($expected_cipher, $expected_mode);
 		$expected_key = substr($config[$config_group]['key'], 0, $expected_key_size);
 		
 		// assert

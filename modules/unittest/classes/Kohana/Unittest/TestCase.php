@@ -34,6 +34,12 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	protected $environmentDefault = [];
 
 	/**
+	 * Number of error handlers ignoreDeprecations() installed for this test
+	 * @var integer
+	 */
+	protected $_deprecation_handlers = 0;
+
+	/**
 	 * Creates a predefined environment using the default environment
 	 *
 	 * Extending classes that have their own setUp() should call
@@ -59,6 +65,35 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	public function tearDown(): void
 	{
 		$this->_helpers->restore_environment();
+
+		while ($this->_deprecation_handlers > 0)
+		{
+			restore_error_handler();
+			$this->_deprecation_handlers--;
+		}
+	}
+
+	/**
+	 * Ignores deprecation notices whose message matches a pattern, until the
+	 * test ends. Every other error goes to the error handler that was active
+	 * before.
+	 *
+	 *     $this->ignoreDeprecations('/^Function mcrypt_\w+\(\) is deprecated/');
+	 *
+	 * @param  string  $pattern  regular expression matching the messages to ignore
+	 */
+	public function ignoreDeprecations($pattern)
+	{
+		$previous = NULL;
+
+		$previous = set_error_handler(function ($code, $message, $file = '', $line = 0) use ($pattern, & $previous) {
+			if (($code === E_DEPRECATED OR $code === E_USER_DEPRECATED) AND preg_match($pattern, $message))
+				return TRUE;
+
+			return $previous ? call_user_func($previous, $code, $message, $file, $line) : FALSE;
+		});
+
+		$this->_deprecation_handlers++;
 	}
 
 	/**

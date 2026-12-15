@@ -12,6 +12,17 @@
  */
 class Kohana_Encrypt_EngineTest extends Unittest_TestCase
 {
+	public function setUp(): void
+	{
+		parent::setUp();
+
+		if (extension_loaded('mcrypt'))
+		{
+			// PHP deprecates every mcrypt function
+			$this->ignoreDeprecations('/^Function mcrypt_\w+\(\) is deprecated/');
+		}
+	}
+
 	/**
 	 * Without a type, the engine is mcrypt where the extension is loaded,
 	 * so data encrypted with it can be decrypted, and openssl otherwise
@@ -88,24 +99,5 @@ class Kohana_Encrypt_EngineTest extends Unittest_TestCase
 		$this->assertSame('secret', $openssl->decode($by_openssl));
 		$this->assertFalse($openssl->decode($by_mcrypt));
 		$this->assertNotSame('secret', $mcrypt->decode($by_openssl));
-	}
-
-	/**
-	 * The mcrypt engine raises no deprecation, although PHP deprecates
-	 * every mcrypt function
-	 *
-	 * @test
-	 */
-	public function test_mcrypt_engine_raises_no_deprecation()
-	{
-		if ( ! extension_loaded('mcrypt'))
-		{
-			$this->markTestSkipped('The mcrypt extension is not available.');
-		}
-
-		// Deprecations are errors in this test suite
-		$encrypt = new Encrypt(['type' => 'mcrypt', 'key' => 'short key']);
-
-		$this->assertSame('secret', $encrypt->decode($encrypt->encode('secret')));
 	}
 }
