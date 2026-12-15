@@ -1,13 +1,13 @@
 {
-  "name": "koseven/koseven",
-  "description": "Koseven Framework - PHP-7 compatible replacement for Kohana",
+  "name": "maksimovic/koseven",
+  "description": "Koseven 3.3 kept running on PHP 7.4 to 8.5",
   "license": "BSD-3-Clause",
   "keywords": [
     "kohana",
     "kohana-php7",
     "koseven"
   ],
-  "homepage": "https://koseven.ga/",
+  "homepage": "https://github.com/maksimovic/koseven",
   "authors": [
     {
       "name": "Koseven Team",
@@ -22,11 +22,11 @@
     }
   ],
   "support": {
-    "forum": "https://telegram.me/koseven",
-    "issues": "https://github.com/koseven/koseven/issues"
+    "issues": "https://github.com/maksimovic/koseven/issues",
+    "source": "https://github.com/maksimovic/koseven"
   },
   "require": {
-    "php": ">=7.0"
+    "php": ">=7.4"
   },
   "require-dev": {
     "phpunit/phpunit": "^6.0|^7.0",
@@ -34,10 +34,8 @@
     "phpunit/phpcov": "^4.0",
     "php-coveralls/php-coveralls": "^2.0"
   },
-  "conflict": {
-    "kohana/core": "3.3.*"
-  },
   "replace": {
-    "kohana/core": "3.3.*"
+    "kohana/core": "3.3.*",
+    "koseven/koseven": "3.3.*"
   }
 }
