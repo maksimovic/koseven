@@ -1,0 +1,47 @@
+<?php
+/**
+ * Tests the user guide's additions to Markdown
+ *
+ * @package    Kohana/Userguide
+ * @group      kohana
+ * @group      kohana.userguide
+ * @category   Test
+ * @author     Koseven Team
+ * @license    https://koseven.ga/LICENSE.md
+ */
+class Userguide_MarkdownTest extends Unittest_TestCase
+{
+	/**
+	 * @test
+	 */
+	public function test_underlined_headers_get_ids()
+	{
+		$html = Kodoc_Markdown::markdown("Main Title\n==========\n\nSub Title\n---------\n\nChosen Id {#chosen}\n---------\n");
+
+		$this->assertStringContainsString('<h1 id="main-title">Main Title</h1>', $html);
+		$this->assertStringContainsString('<h2 id="sub-title">Sub Title</h2>', $html);
+		$this->assertStringContainsString('<h2 id="chosen">Chosen Id</h2>', $html);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_views_are_included()
+	{
+		$html = Kodoc_Markdown::markdown("{{userguide/examples/hello_world_error}}\n\n{{unittest/no/such/view}}");
+
+		$this->assertStringContainsString('#kohana_error { background: #ddd;', $html);
+		$this->assertStringContainsString('{{unittest/no/such/view}}', $html);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_views_that_fail_show_the_error()
+	{
+		$html = Kodoc_Markdown::markdown('{{userguide/examples/error}}');
+
+		$this->assertStringContainsString('ErrorException', $html);
+		$this->assertStringContainsString('var_does_not_exist', $html);
+	}
+}

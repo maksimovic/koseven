@@ -990,4 +990,16 @@ class Kohana_RouteTest extends Unittest_TestCase
 			$routes->setValue(NULL, $saved);
 		}
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_uri_leaves_out_null_parameters()
+	{
+		$route = new Route('items(/<page>)', ['page' => '\d+']);
+		$route->defaults(['controller' => 'items']);
+
+		$this->assertSame('items', $route->uri(['page' => NULL]));
+		$this->assertSame('items/2', $route->uri(['page' => 2]));
+	}
 }

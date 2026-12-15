@@ -185,4 +185,240 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 		//var_dump($cache->_is_expired($file));
 		return $file->isFile();
 	}
+
+	/**
+	 * @var  array  directories the test made, removed after it
+	 */
+	protected $_directories = [];
+
+	/**
+	 * @var  boolean  whether the test set Kohana's error handler
+	 */
+	protected $_kohana_error_handler = FALSE;
+
+	public function tearDown(): void
+	{
+		if ($this->_kohana_error_handler)
+		{
+			restore_error_handler();
+		}
+
+		foreach ($this->_directories as $directory)
+		{
+			$this->_remove($directory);
+		}
+
+		parent::tearDown();
+	}
+
+	/**
+	 * Turns PHP errors into ErrorExceptions for this test, as Kohana does
+	 * for applications: the test suite runs with PHPUnit's error handler
+	 */
+	protected function _use_kohana_error_handler()
+	{
+		set_error_handler(['Kohana', 'error_handler']);
+
+		$this->_kohana_error_handler = TRUE;
+	}
+
+	/**
+	 * Removes a file or a directory with everything in it
+	 *
+	 * @param  string  $path
+	 */
+	protected function _remove($path)
+	{
+		if (is_dir($path))
+		{
+			chmod($path, 0777);
+
+			foreach (array_diff(scandir($path), ['.', '..']) as $name)
+			{
+				$this->_remove($path.DIRECTORY_SEPARATOR.$name);
+			}
+
+			rmdir($path);
+		}
+		elseif (file_exists($path))
+		{
+			unlink($path);
+		}
+	}
+
+	/**
+	 * @return  string  path of a new, empty directory
+	 */
+	protected function _temporary_directory()
+	{
+		$directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'koseven_cache_'.uniqid();
+		mkdir($directory);
+
+		return $this->_directories[] = realpath($directory);
+	}
+
+	/**
+	 * Returns a file cache of its own that keeps its entries in this directory
+	 *
+	 * @param   string  $directory
+	 * @return  Cache_File
+	 */
+	protected function _file_cache($directory)
+	{
+		$group = 'unittest_file_'.uniqid();
+
+		$this->setEnvironment([
+			'Cache::$instances' => Cache::$instances,
+			'cache.'.$group     => [
+				'driver'           => 'file',
+				'cache_dir'        => $directory,
+				'ignore_on_delete' => ['kept.cache'],
+			],
+		]);
+
+		return Cache::instance($group);
+	}
+
+	/**
+	 * @return  string  path of the only entry in this cache directory
+	 */
+	protected function _entry_file($directory)
+	{
+		$files = glob($directory.DIRECTORY_SEPARATOR.'*'.DIRECTORY_SEPARATOR.'*');
+		$this->assertCount(1, $files);
+
+		return $files[0];
+	}
+
+	protected function _skip_without_permissions()
+	{
+		if (Kohana::$is_windows OR (function_exists('posix_geteuid') AND posix_geteuid() === 0))
+		{
+			$this->markTestSkipped('File permissions do not limit this user');
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_cache_directory_that_is_a_file()
+	{
+		$file = $this->_temporary_directory().DIRECTORY_SEPARATOR.'file';
+		touch($file);
+
+		$this->expectException(Cache_Exception::class);
+		$this->expectExceptionMessage('Unable to create cache directory as a file already exists : '.$file);
+
+		$this->_file_cache($file)->get('id');
+	}
+
+	/**
+	 * @return  array
+	 */
+	public function provider_cache_directory_permissions()
+	{
+		return [
+			'not readable' => [0300, 'Unable to read from the cache directory '],
+			'not writable' => [0500, 'Unable to write to the cache directory '],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider provider_cache_directory_permissions
+	 */
+	public function test_cache_directory_permissions($mode, $message)
+	{
+		$this->_skip_without_permissions();
+
+		$directory = $this->_temporary_directory();
+		chmod($directory, $mode);
+
+		$this->expectException(Cache_Exception::class);
+		$this->expectExceptionMessage($message.$directory);
+
+		$this->_file_cache($directory)->get('id');
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_entry_that_cannot_be_unserialized()
+	{
+		$this->_use_kohana_error_handler();
+		$directory = $this->_temporary_directory();
+		$cache = $this->_file_cache($directory);
+
+		$cache->set('id', 'data');
+		file_put_contents($this->_entry_file($directory), "3600\ngarbage");
+
+		$this->expectException(Cache_Exception::class);
+		$this->expectExceptionMessage('Kohana_Cache_File::get failed to unserialize cached object with message : unserialize(): Error at offset 0 of 7 bytes');
+
+		$cache->get('id');
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_data_that_cannot_be_serialized()
+	{
+		$this->_use_kohana_error_handler();
+		$cache = $this->_file_cache($this->_temporary_directory());
+
+		$this->expectException(Cache_Exception::class);
+		$this->expectExceptionMessage('Kohana_Cache_File::set failed to serialize data for caching with message : serialize(): "missing" returned as member variable from __sleep() but does not exist');
+
+		$cache->set('id', new Kohana_Cache_FileTest_Unserializable);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_entry_without_data_is_corrupted()
+	{
+		$directory = $this->_temporary_directory();
+		$cache = $this->_file_cache($directory);
+
+		$cache->set('id', 'data');
+		file_put_contents($this->_entry_file($directory), '3600');
+
+		$this->expectException(Cache_Exception::class);
+		$this->expectExceptionMessage('Kohana_Cache_File::_is_expired corrupted cache file!');
+
+		$cache->get('id');
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_entry_that_cannot_be_deleted()
+	{
+		$this->_skip_without_permissions();
+		$this->_use_kohana_error_handler();
+
+		$directory = $this->_temporary_directory();
+		$cache = $this->_file_cache($directory);
+
+		$cache->set('id', 'data');
+		$file = $this->_entry_file($directory);
+		chmod(dirname($file), 0500);
+
+		$this->assertFalse($cache->delete('id'));
+
+		$this->expectException(Cache_Exception::class);
+		$this->expectExceptionMessage('Kohana_Cache_File::_delete_file failed to delete file : '.$file);
+
+		$cache->delete_all();
+	}
 } // End Kohana_SqliteTest
+
+class Kohana_Cache_FileTest_Unserializable
+{
+	public $value = 'value';
+
+	public function __sleep()
+	{
+		return ['missing'];
+	}
+}
