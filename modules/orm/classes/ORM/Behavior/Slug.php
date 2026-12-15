@@ -41,7 +41,7 @@ class ORM_Behavior_Slug extends ORM_Behavior {
 	 */
 	public function on_construct($model, $id)
 	{
-		if (($id !== NULL) AND ! is_array($id) AND ! Valid::ctype('ctype_digit', $id))
+		if (($id !== NULL) AND ! is_array($id) AND ! Valid::digit($id))
     {
       $model->where($this->_slug_column, '=', $id)->find();
 
@@ -131,7 +131,7 @@ class ORM_Behavior_Slug extends ORM_Behavior {
     $text = $this->remove_accents($text);
     
     // replace non letter or digits by -
-    $text = preg_replace('~[^\\pL\d.]+~u', '-', $text);
+    $text = preg_replace('~[^\\pL\d.]+~u', '-', $text) ?? '';
 
     // trim
     $text = trim($text, '-');

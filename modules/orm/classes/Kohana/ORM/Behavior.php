@@ -24,7 +24,7 @@ class Kohana_ORM_Behavior {
 	 */
 	public static function factory($behavior, $config = NULL)
 	{
-		if ( ! is_string($behavior) AND is_array($config))
+		if ( ! is_string($behavior) AND (is_array($config) OR $config instanceof Closure))
 		{
 			if ( ! is_callable($config))
 				throw new Kohana_Exception('Behavior cannot be created: function does not exists');

@@ -938,6 +938,124 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 		$this->assertCount(2, $posts->find_all());
 		$this->assertCount(3, $posts->find_all());
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_values_of_related_models()
+	{
+		$post = ORM::factory('ORMTest_Post', 1)->values([
+			'title'  => 'Changed',
+			'author' => ['username' => 'alicia', 'email' => 'alicia@example.com'],
+		], ['title', 'author' => ['username']]);
+
+		$this->assertSame('Changed', $post->title);
+		$this->assertSame('alicia', $post->author->username);
+		$this->assertSame('alice@example.com', $post->author->email);
+
+		$post->values(['title' => 'Again'], ['title', 'author' => ['username']]);
+
+		$this->assertSame('Again', $post->title);
+		$this->assertSame('alicia', $post->author->username);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_or_where()
+	{
+		$posts = ORM::factory('ORMTest_Post')
+			->where('title', '=', 'First')
+			->or_where('title', '=', 'Third')
+			->order_by('id')
+			->find_all();
+
+		$this->assertSame(['First', 'Third'], $posts->as_array(NULL, 'title'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_with_joins_the_parent_of_a_path_first()
+	{
+		$post = ORM::factory('ORMTest_Post')
+			->with('author:ormtest_profile')
+			->where('ormtest_post.id', '=', 1)
+			->find();
+
+		$this->assertSame('alice', $post->author->username);
+		$this->assertSame('Writes things', $post->author->ormtest_profile->bio);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_find_all_loads_related_models_with_them()
+	{
+		$posts = ORM::factory('ORMTest_Eager_Post')->order_by('ormtest_eager_post.id')->find_all();
+
+		$this->assertSame(['alice', 'alice', 'bob'], array_map(function ($post) {
+			return $post->author->username;
+		}, $posts->as_array()));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_create_with_a_primary_key()
+	{
+		$user = ORM::factory('ORMTest_User');
+		$user->id = 10;
+		$user->username = 'carol';
+		$user->save();
+
+		$this->assertEquals(10, $user->pk());
+		$this->assertSame('carol', ORM::factory('ORMTest_User', 10)->username);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_update_changes_the_primary_key()
+	{
+		$user = ORM::factory('ORMTest_User', 2);
+		$user->id = 20;
+		$user->save();
+
+		$this->assertEquals(20, $user->pk());
+		$this->assertFalse(ORM::factory('ORMTest_User', 2)->loaded());
+		$this->assertSame('bob', ORM::factory('ORMTest_User', 20)->username);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_build_update_and_delete_queries()
+	{
+		ORM::factory('ORMTest_Built_Post')
+			->where('id', '=', 1)
+			->builder(Database::UPDATE)
+			->set(['title' => 'Changed'])
+			->execute($this->db);
+
+		ORM::factory('ORMTest_Built_Post')
+			->where('user_id', '=', 2)
+			->builder(Database::DELETE)
+			->execute($this->db);
+
+		$this->assertSame(['Changed', 'Second'], ORM::factory('ORMTest_Post')->order_by('id')->find_all()->as_array(NULL, 'title'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_belongs_to_model_comes_from_the_alias()
+	{
+		$post = ORM::factory('ORMTest_Owned_Post', 3);
+
+		$this->assertSame('Ormtest_User', $post->belongs_to()['ormtest_user']['model']);
+		$this->assertSame('bob', $post->ormtest_user->username);
+	}
 }
 
 /**
@@ -1140,4 +1258,33 @@ class Model_ORMTest_Tagged_Post extends Model_ORMTest_Post
 			'update'      => TRUE,
 		],
 	];
+}
+
+/**
+ * Posts whose author model comes from the alias
+ */
+class Model_ORMTest_Owned_Post extends Model_ORMTest_Post
+{
+	protected $_table_name = 'ormtest_posts';
+
+	protected $_belongs_to = [
+		'ormtest_user' => ['foreign_key' => 'user_id'],
+	];
+}
+
+/**
+ * Posts that hand out the query builder of their pending conditions
+ */
+class Model_ORMTest_Built_Post extends Model_ORMTest_Post
+{
+	protected $_table_name = 'ormtest_posts';
+
+	/**
+	 * @param   integer  $type  Database::UPDATE or Database::DELETE
+	 * @return  Database_Query_Builder
+	 */
+	public function builder($type)
+	{
+		return $this->_build($type)->_db_builder;
+	}
 }
