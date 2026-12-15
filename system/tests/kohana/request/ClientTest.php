@@ -31,17 +31,15 @@ class Kohana_Request_ClientTest extends Unittest_TestCase
 
 		// Set a new Route to the ClientTest controller as the first route
 		// This requires reflection as the API for editing defined routes is limited
-		$route_class = new ReflectionClass('Route');
-		$routes_prop = $route_class->getProperty('_routes');
-		$routes_prop->setAccessible(TRUE);
+		$routes_prop = self::_routes_property();
 
-		self::$_original_routes = $routes_prop->getValue('Route');
+		self::$_original_routes = $routes_prop->getValue();
 
 		$routes = [
 			'ko_request_clienttest' => new Route('<controller>/<action>/<data>',['data'=>'.+'])
 		] + self::$_original_routes;
 
-		$routes_prop->setValue('Route',$routes);
+		$routes_prop->setValue(NULL, $routes);
 
 	}
 
@@ -53,12 +51,27 @@ class Kohana_Request_ClientTest extends Unittest_TestCase
 	{
 		// @codingStandardsIgnoreEnd
 		// Reset routes
-		$route_class = new ReflectionClass('Route');
-		$routes_prop = $route_class->getProperty('_routes');
-		$routes_prop->setAccessible(TRUE);
-		$routes_prop->setValue('Route',self::$_original_routes);
+		self::_routes_property()->setValue(NULL, self::$_original_routes);
 
 		parent::tearDownAfterClass();
+	}
+
+	/**
+	 * Returns Route::$_routes made readable and writable
+	 *
+	 * @return ReflectionProperty
+	 */
+	protected static function _routes_property()
+	{
+		$property = new ReflectionProperty('Route', '_routes');
+
+		if (PHP_VERSION_ID < 80100)
+		{
+			// Reflection reads any property since PHP 8.1, and 8.5 deprecates this call
+			$property->setAccessible(TRUE);
+		}
+
+		return $property;
 	}
 
 	// @codingStandardsIgnoreStart - PHPUnit does not follow standards

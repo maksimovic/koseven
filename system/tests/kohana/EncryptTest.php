@@ -627,7 +627,7 @@ class Kohana_EncryptTest extends Unittest_TestCase
 	{
 		$refl = new ReflectionClass($object);
 		$property = $refl->getProperty($name);
-		$property->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $property->setAccessible(TRUE);
 		$this->assertSame($expect, $property->getValue($object));
 	}
 
@@ -691,18 +691,18 @@ class Kohana_EncryptTest_KeyNormalized extends Kohana_EncryptTest_IvStubbed
 		// to update the key value in the engine class.
 		$refl = new ReflectionClass($this->_engine);
 		$method = $refl->getMethod('_normalize_key');
-		$method->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $method->setAccessible(TRUE);
 
 		$key_property = $refl->getProperty('_key');
-		$key_property->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $key_property->setAccessible(TRUE);
 		$_key = $key_property->getValue($this->_engine);
 		
 		$cipher_property = $refl->getProperty('_cipher');
-		$cipher_property->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $cipher_property->setAccessible(TRUE);
 		$_cipher = $cipher_property->getValue($this->_engine);
 
 		$mode_property = $refl->getProperty('_mode');
-		$mode_property->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $mode_property->setAccessible(TRUE);
 		$_mode = $mode_property->getValue($this->_engine);
 
 		$key_property->setValue($this->_engine, $method->invoke($this->_engine, $_key, $_cipher, $_mode));
