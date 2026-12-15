@@ -545,11 +545,16 @@ class Kohana_Validation implements ArrayAccess {
 						continue;
 					}
 
+					// The key PHP uses for the value: '' for NULL and an integer for
+					// a float. PHP 8.1 deprecates fractional floats as keys and 8.5
+					// deprecates NULL, so convert them the same way first.
+					$label_key = ($value === NULL) ? '' : (is_float($value) ? (int) $value : $value);
+
 					// Check if a label for this parameter exists
-					if (isset($this->_labels[$value]))
+					if (isset($this->_labels[$label_key]))
 					{
 						// Use the label as the value, eg: related field name for "matches"
-						$value = $this->_labels[$value];
+						$value = $this->_labels[$label_key];
 
 						if ($translate)
 						{
