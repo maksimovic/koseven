@@ -117,7 +117,8 @@ class Kohana_NumTest extends Unittest_TestCase
 	}
 
 	/**
-	 * @todo test locales
+	 * Tests Num::format() in the locale the bootstrap sets (en_US)
+	 *
 	 * @test
 	 * @dataProvider provider_format
 	 * @param integer $number
