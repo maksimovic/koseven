@@ -42,8 +42,6 @@ class Kohana_Encrypt_Engine_Openssl extends Kohana_Encrypt_Engine {
 
 		parent::__construct($key_config, $mode, $cipher);
 
-		$this->_iv_size = openssl_cipher_iv_length($this->_cipher);
-
 		$length = mb_strlen($this->_key, '8bit');
 
 		// Validate configuration
@@ -70,6 +68,9 @@ class Kohana_Encrypt_Engine_Openssl extends Kohana_Encrypt_Engine {
 			// No valid encryption cipher is provided!
 			throw new Kohana_Exception('No valid encryption cipher is defined in the encryption configuration.');
 		}
+
+		// Only after the cipher is validated: an unknown one makes this warn
+		$this->_iv_size = openssl_cipher_iv_length($this->_cipher);
 	}
 
 	/**
