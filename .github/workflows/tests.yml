@@ -11,6 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.optional }}
 
+    # The coverage job comments on pull requests and sets a commit status
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+
     services:
       # The Memcache cache tests need a server when the extension is loaded,
       # which it is on GitHub's runners
@@ -83,13 +89,44 @@ jobs:
       - name: Coverage summary
         if: matrix.coverage
         run: |
-          {
-            echo '## Code coverage (PHP ${{ matrix.php }})'
-            echo '```'
-            sed -n '/Summary:/,/^$/p' build/coverage.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          sed -n '/Summary:/,/^$/p' build/coverage.txt
+          php .github/coverage-summary.php build/clover.xml build/coverage.md build/coverage-total.txt
+          cat build/coverage.md >> "$GITHUB_STEP_SUMMARY"
+          cat build/coverage.md
+
+      # One comment per pull request, updated on every push
+      - name: Coverage comment
+        if: matrix.coverage && github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- koseven-coverage -->';
+            const body = marker + '\n' + fs.readFileSync('build/coverage.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find(comment => comment.body.startsWith(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      # Shows the total in the list of checks, on pull requests and commits
+      - name: Coverage status
+        if: matrix.coverage
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            await github.rest.repos.createCommitStatus({
+              ...context.repo,
+              sha: context.payload.pull_request ? context.payload.pull_request.head.sha : context.sha,
+              state: 'success',
+              context: 'coverage',
+              description: fs.readFileSync('build/coverage-total.txt', 'utf8').trim(),
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            });
 
       - uses: actions/upload-artifact@v7
         if: matrix.coverage
