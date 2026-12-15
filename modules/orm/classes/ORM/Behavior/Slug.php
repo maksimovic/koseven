@@ -131,7 +131,7 @@ class ORM_Behavior_Slug extends ORM_Behavior {
     $text = $this->remove_accents($text);
     
     // replace non letter or digits by -
-    $text = preg_replace('~[^\\pL\d.]+~u', '-', $text);
+    $text = preg_replace('~[^\\pL\d.]+~u', '-', $text) ?? '';
 
     // trim
     $text = trim($text, '-');
