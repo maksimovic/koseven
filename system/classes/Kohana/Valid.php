@@ -177,7 +177,7 @@ class Kohana_Valid {
 			# path (optional)
 			(?:/.*)?
 
-			$~iDx', $url, $matches))
+			$~iDx', $url ?? '', $matches))
 			return FALSE;
 
 		// We matched an IP address
@@ -227,7 +227,7 @@ class Kohana_Valid {
 	public static function credit_card($number, $type = NULL)
 	{
 		// Remove all non-digit characters from the number
-		if (($number = preg_replace('/\D+/', '', $number)) === '')
+		if (($number = preg_replace('/\D+/', '', $number ?? '')) === '')
 			return FALSE;
 
 		if ($type == NULL)
@@ -332,7 +332,7 @@ class Kohana_Valid {
 		}
 
 		// Remove all non-digit characters from the number
-		$number = preg_replace('/\D+/', '', $number);
+		$number = preg_replace('/\D+/', '', $number ?? '');
 
 		// Check if the number is within range
 		return in_array(strlen($number), $lengths);
@@ -346,7 +346,7 @@ class Kohana_Valid {
 	 */
 	public static function date($str)
 	{
-		return (strtotime($str) !== FALSE);
+		return (strtotime($str ?? '') !== FALSE);
 	}
 
 	/**
@@ -381,7 +381,7 @@ class Kohana_Valid {
 	{
 		if ($utf8 === TRUE)
 		{
-			return (bool) preg_match('/^[\pL\pN]++$/uD', $str);
+			return (bool) preg_match('/^[\pL\pN]++$/uD', $str ?? '');
 		}
 		else
 		{
@@ -407,7 +407,7 @@ class Kohana_Valid {
 			$regex = '/^[-a-z0-9_]++$/iD';
 		}
 
-		return (bool) preg_match($regex, $str);
+		return (bool) preg_match($regex, $str ?? '');
 	}
 
 	/**
@@ -421,7 +421,7 @@ class Kohana_Valid {
 	{
 		if ($utf8 === TRUE)
 		{
-			return (bool) preg_match('/^\pN++$/uD', $str);
+			return (bool) preg_match('/^\pN++$/uD', $str ?? '');
 		}
 		else
 		{
@@ -499,7 +499,7 @@ class Kohana_Valid {
 		// Get the decimal point for the current locale
 		list($decimal) = array_values(localeconv());
 
-		return (bool) preg_match('/^[+-]?[0-9]'.$digits.preg_quote($decimal).'[0-9]{'.( (int) $places).'}$/D', $str);
+		return (bool) preg_match('/^[+-]?[0-9]'.$digits.preg_quote($decimal).'[0-9]{'.( (int) $places).'}$/D', $str ?? '');
 	}
 
 	/**
@@ -512,7 +512,7 @@ class Kohana_Valid {
 	 */
 	public static function color($str)
 	{
-		return (bool) preg_match('/^#?+[0-9a-f]{3}(?:[0-9a-f]{3})?$/iD', $str);
+		return (bool) preg_match('/^#?+[0-9a-f]{3}(?:[0-9a-f]{3})?$/iD', $str ?? '');
 	}
 
 	/**

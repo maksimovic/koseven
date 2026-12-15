@@ -68,8 +68,8 @@ class Kohana_Date {
 		$zone_local  = new DateTimeZone($local);
 
 		// Create date objects from timezones
-		$time_remote = new DateTime($now, $zone_remote);
-		$time_local  = new DateTime($now, $zone_local);
+		$time_remote = new DateTime($now ?? 'now', $zone_remote);
+		$time_local  = new DateTime($now ?? 'now', $zone_local);
 
 		// Find the offset
 		$offset = $zone_remote->getOffset($time_remote) - $zone_local->getOffset($time_local);

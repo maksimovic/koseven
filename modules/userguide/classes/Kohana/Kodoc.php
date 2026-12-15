@@ -334,7 +334,7 @@ class Kohana_Kodoc {
 			}
 		}
 
-		$comment = trim($comment, "\n");
+		$comment = trim($comment ?? '', "\n");
 
 		if ($comment AND $html)
 		{
