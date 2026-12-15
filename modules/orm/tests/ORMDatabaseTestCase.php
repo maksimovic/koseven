@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Tests Kohana_ORM against an in-memory SQLite database
+ * Tests Kohana_ORM against a real database. Each test case supplies its
+ * connection and the schema of the ormtest_* tables.
  *
  * Taken from Konine (https://github.com/hospicedev/konine).
  *
@@ -14,43 +15,53 @@
  * @license    https://github.com/hospicedev/konine/blob/master/LICENSE.md
  */
 
-class Kohana_ORMDatabaseTest extends Unittest_TestCase
+abstract class ORMDatabaseTestCase extends Unittest_TestCase
 {
 	/**
 	 * @var Database
 	 */
 	protected $db;
 
+	/**
+	 * Returns the configuration of the connection to test. Marks the test
+	 * skipped when that database is not available.
+	 *
+	 * @return  array
+	 */
+	abstract protected function _config();
+
+	/**
+	 * Returns the statements creating the ormtest_* tables
+	 *
+	 * @return  array
+	 */
+	abstract protected function _schema();
+
+	/**
+	 * Drops the ormtest_* tables, which outlive the connection on a server
+	 */
+	protected function _drop_tables()
+	{
+		foreach (['ormtest_posts_tags', 'ormtest_tags', 'ormtest_posts', 'ormtest_users'] as $table)
+		{
+			$this->db->query(NULL, 'DROP TABLE IF EXISTS '.$table);
+		}
+	}
+
 	public function setUp(): void
 	{
 		parent::setUp();
 
-		if ( ! extension_loaded('pdo_sqlite'))
-		{
-			$this->markTestSkipped('The pdo_sqlite extension is not available');
-		}
+		$this->db = Database::instance('unittest_orm', $this->_config());
 
-		// No charset: Database_PDO sends SET NAMES, which SQLite does not support
-		$this->db = Database::instance('unittest_orm', [
-			'type'         => 'PDO',
-			'connection'   => [
-				'dsn'        => 'sqlite::memory:',
-				'persistent' => FALSE,
-			],
-			'table_prefix' => '',
-			'caching'      => FALSE,
-		]);
+		$this->_drop_tables();
 
-		$statements = [
-			'CREATE TABLE ormtest_users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, email TEXT)',
-			'CREATE TABLE ormtest_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, title TEXT)',
-			'CREATE TABLE ormtest_tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)',
-			'CREATE TABLE ormtest_posts_tags (post_id INTEGER, tag_id INTEGER)',
+		$statements = array_merge($this->_schema(), [
 			"INSERT INTO ormtest_users (username, email) VALUES ('alice', 'alice@example.com'), ('bob', 'bob@example.com')",
 			"INSERT INTO ormtest_posts (user_id, title) VALUES (1, 'First'), (1, 'Second'), (2, 'Third')",
 			"INSERT INTO ormtest_tags (name) VALUES ('php'), ('sqlite'), ('orm')",
 			'INSERT INTO ormtest_posts_tags (post_id, tag_id) VALUES (1, 1), (1, 2)',
-		];
+		]);
 
 		foreach ($statements as $sql)
 		{
@@ -62,6 +73,7 @@ class Kohana_ORMDatabaseTest extends Unittest_TestCase
 	{
 		if ($this->db)
 		{
+			$this->_drop_tables();
 			$this->db->disconnect();
 			$this->db = NULL;
 		}
