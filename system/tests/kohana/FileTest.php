@@ -75,4 +75,35 @@ class Kohana_FileTest extends Unittest_TestCase
 			unlink($file);
 		}
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_mime_of_a_file_that_is_not_an_image()
+	{
+		$file = tempnam(sys_get_temp_dir(), 'koseven').'.pdf';
+		file_put_contents($file, "%PDF-1.4\n%unittest\n");
+
+		try
+		{
+			$this->assertSame('application/pdf', File::mime($file));
+		}
+		finally
+		{
+			unlink($file);
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_mimes_and_extensions()
+	{
+		$this->assertSame(['image/png', 'image/x-png'], File::mimes_by_ext('png'));
+		$this->assertSame([], File::mimes_by_ext('unittest'));
+		$this->assertContains('jpg', File::exts_by_mime('image/jpeg'));
+		$this->assertSame('png', File::ext_by_mime('image/png'));
+		$this->assertFalse(File::exts_by_mime('application/x-unittest'));
+		$this->assertFalse(File::ext_by_mime('application/x-unittest'));
+	}
 }

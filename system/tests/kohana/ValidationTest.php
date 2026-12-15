@@ -696,4 +696,34 @@ class Kohana_ValidationTest extends Unittest_TestCase
 
 		$this->assertSame($errors, $expected);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_closure_rules_add_their_own_errors()
+	{
+		$validation = Validation::factory(['code' => 'abc'])
+			->rule('code', function (Validation $validation, $field, $value) {
+				if ($value !== 'xyz')
+				{
+					$validation->error($field, 'not_xyz');
+				}
+			}, [':validation', ':field', ':value']);
+
+		$this->assertFalse($validation->check());
+		$this->assertSame(['code' => ['not_xyz', NULL]], $validation->errors());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_validation_exception_keeps_the_validation()
+	{
+		$validation = Validation::factory([]);
+		$e = new Validation_Exception($validation, 'Failed :what', [':what' => 'validation'], 5);
+
+		$this->assertSame($validation, $e->array);
+		$this->assertSame('Failed validation', $e->getMessage());
+		$this->assertSame(5, $e->getCode());
+	}
 }

@@ -217,4 +217,16 @@ class Kohana_UploadTest extends Unittest_TestCase
 
 		$this->assertFalse(Upload::type($_FILES['unit_test'], ['docx']));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_files_that_were_not_uploaded()
+	{
+		$file = ['name' => 'source.php', 'type' => 'text/plain', 'tmp_name' => __FILE__, 'error' => UPLOAD_ERR_OK, 'size' => filesize(__FILE__)];
+
+		$this->assertFalse(Upload::save($file));
+		$this->assertFalse(Upload::image($file));
+		$this->assertTrue(Upload::type(['error' => UPLOAD_ERR_NO_FILE] + $file, ['jpg']));
+	}
 }

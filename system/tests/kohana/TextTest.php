@@ -837,4 +837,32 @@ class Kohana_TextTest extends Unittest_TestCase
 
 	}
 
+	/**
+	 * @test
+	 */
+	public function test_random_alnum_has_a_letter_and_a_digit()
+	{
+		mt_srand(1);
+
+		try
+		{
+			for ($i = 0; $i < 200; $i++)
+			{
+				$this->assertMatchesRegularExpression('/^(?=.*[0-9])(?=.*[a-zA-Z])[0-9a-zA-Z]{2}$/', Text::random(NULL, 2));
+			}
+		}
+		finally
+		{
+			mt_srand();
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_user_agent_without_a_version()
+	{
+		$this->assertSame('Firefox', Text::user_agent('Firefox', 'browser'));
+		$this->assertFalse(Text::user_agent('Firefox', 'version'));
+	}
 }

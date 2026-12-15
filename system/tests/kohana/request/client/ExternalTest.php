@@ -154,4 +154,54 @@ class Kohana_Request_Client_ExternalTest extends Unittest_TestCase {
 			]
 		];
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_factory_needs_an_external_client()
+	{
+		$this->expectException(Request_Exception::class);
+		$this->expectExceptionMessage('Selected client is not a Request_Client_External object.');
+
+		Request_Client_External::factory([], 'Request_Client_Internal');
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_failed_request_restores_the_current_request()
+	{
+		$parent = Request::factory('parent');
+		$this->setEnvironment([
+			'Kohana::$profiling' => TRUE,
+			'Request::$initial'  => $parent,
+			'Request::$current'  => $parent,
+		]);
+
+		$request = Request::factory('http://unittest.example/page');
+
+		try
+		{
+			(new Kohana_Request_Client_ExternalTest_Unreachable)->execute_request($request, Response::factory());
+			$this->fail('Request_Exception not thrown');
+		}
+		catch (Request_Exception $e)
+		{
+			$this->assertSame('Unreachable', $e->getMessage());
+		}
+
+		$this->assertSame($parent, Request::$current);
+		$this->assertArrayNotHasKey('"http://unittest.example/page" « "parent"', Profiler::groups()['requests'] ?? []);
+	}
+}
+
+/**
+ * Fails every request
+ */
+class Kohana_Request_Client_ExternalTest_Unreachable extends Request_Client_External
+{
+	protected function _send_message(Request $request, Response $response)
+	{
+		throw new Request_Exception('Unreachable');
+	}
 }

@@ -30,6 +30,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 
 		Kohana::$config->load('url')->set('trusted_hosts', ['kohanaframework\.org']);
 
+		$this->configureFileCache();
 		$this->cleanCacheDir();
 	}
 
@@ -934,4 +935,59 @@ class Kohana_RouteTest extends Unittest_TestCase
 		return $request;
 	}
 
+	/**
+	 * @test
+	 */
+	public function test_url_of_an_external_route()
+	{
+		$routes = new ReflectionProperty('Kohana_Route', '_routes');
+		PHP_VERSION_ID < 80100 AND $routes->setAccessible(TRUE);
+		$saved = $routes->getValue();
+
+		try
+		{
+			Route::set('unittest_external', 'page/<name>')->defaults(['host' => 'kohanaframework.org']);
+
+			$this->assertSame('http://kohanaframework.org/page/about', Route::url('unittest_external', ['name' => 'about']));
+		}
+		finally
+		{
+			$routes->setValue(NULL, $saved);
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_filter_must_be_callable()
+	{
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage('Invalid Route::callback specified');
+
+		(new Route('page'))->filter('unittest_missing_function');
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_cache_refuses_routes_with_closures()
+	{
+		$routes = new ReflectionProperty('Kohana_Route', '_routes');
+		PHP_VERSION_ID < 80100 AND $routes->setAccessible(TRUE);
+		$saved = $routes->getValue();
+
+		try
+		{
+			Route::set('unittest_closure', 'page')->filter(function () {});
+
+			$this->expectException(Kohana_Exception::class);
+			$this->expectExceptionMessage('One or more routes could not be cached');
+
+			Route::cache(TRUE);
+		}
+		finally
+		{
+			$routes->setValue(NULL, $saved);
+		}
+	}
 }

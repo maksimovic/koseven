@@ -1027,4 +1027,24 @@ class Kohana_ValidTest extends Unittest_TestCase
 			Valid::matches($data, $field, $match)
 		);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_credit_card_of_several_or_unknown_types()
+	{
+		$this->assertTrue(Valid::credit_card('4222222222222', ['mastercard', 'visa']));
+		$this->assertFalse(Valid::credit_card('4222222222222', ['mastercard', 'american express']));
+		$this->assertFalse(Valid::credit_card('4222222222222', 'unknown'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_credit_card_of_a_type_without_luhn_check()
+	{
+		$this->setEnvironment(['credit_cards.unittest' => ['length' => '4', 'prefix' => '9', 'luhn' => FALSE]]);
+
+		$this->assertTrue(Valid::credit_card('9999', 'unittest'));
+	}
 }

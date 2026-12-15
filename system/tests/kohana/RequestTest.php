@@ -1202,6 +1202,14 @@ class Kohana_RequestTest extends Unittest_TestCase
 		$this->assertSame('value', $request->post('form.field'));
 		$this->assertSame(['form' => ['field' => 'value']], $request->post());
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_content_length_without_a_body()
+	{
+		$this->assertSame(0, Request::factory('page')->content_length());
+	}
 } // End Kohana_RequestTest
 
 /**

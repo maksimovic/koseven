@@ -473,4 +473,122 @@ class Kohana_SessionTest extends Unittest_TestCase
 
 		$this->assertSame('maybe', $session->get_once('foo', 'maybe'));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_instance_of_the_default_type()
+	{
+		$this->setEnvironment(['Session::$default' => 'cookie']);
+
+		$this->assertInstanceOf('Session_Cookie', Session::instance());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_id_and_name()
+	{
+		$session = $this->getMockSession(['name' => 'unittest']);
+
+		$this->assertNull($session->id());
+		$this->assertSame('unittest', $session->name());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_encrypted_data_is_read_back()
+	{
+		$this->setEnvironment(['encrypt.unittest_session' => ['type' => 'openssl', 'key' => 'synthetic unittest key, 32 bytes']]);
+
+		$session = $this->getMockSession(['encrypted' => 'unittest_session']);
+		$session->set('name', 'plain text');
+		$stored = (string) $session;
+
+		$this->assertStringNotContainsString('plain text', base64_decode($stored));
+
+		$reader = $this->getMockSession(['encrypted' => 'unittest_session']);
+		$reader->method('_read')->willReturn($stored);
+		$reader->read();
+
+		$this->assertSame('plain text', $reader->get('name'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_corrupt_data_cannot_be_read()
+	{
+		$session = $this->getMockSession();
+		$session->method('_read')->willReturn('corrupt');
+
+		$this->expectException(Session_Exception::class);
+		$this->expectExceptionCode(Session_Exception::SESSION_CORRUPT);
+
+		$session->read();
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_destroyed_session_is_not_written()
+	{
+		$session = $this->getMockSession();
+		$session->method('_destroy')->willReturn(TRUE);
+		$session->expects($this->never())->method('_write');
+
+		$session->destroy();
+
+		$this->assertFalse($session->write());
+	}
+
+	/**
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_write_logs_a_failing_driver()
+	{
+		$log = new Log;
+		$writer = new Kohana_SessionTest_Writer;
+		$log->attach($writer);
+		$this->setEnvironment(['Kohana::$log' => $log]);
+
+		$session = $this->getMockSession();
+		$session->method('_write')->willThrowException(new Exception('Disk full'));
+
+		$this->assertFalse($session->write());
+		$this->assertStringContainsString('Disk full', $writer->messages[0]['body']);
+	}
+
+	/**
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_cookie_session_writes_and_restarts()
+	{
+		$this->setEnvironment(['Cookie::$salt' => 'unittest salt']);
+
+		$session = new Session_Cookie(['name' => 'unittest']);
+		$session->set('name', 'value');
+
+		$this->assertTrue($session->write());
+		$this->assertTrue($session->restart());
+		$this->assertSame([], $session->as_array());
+	}
+}
+
+/**
+ * Keeps the messages it is given
+ */
+class Kohana_SessionTest_Writer extends Log_Writer
+{
+	public $messages = [];
+
+	public function write(array $messages)
+	{
+		$this->messages = array_merge($this->messages, $messages);
+	}
 }

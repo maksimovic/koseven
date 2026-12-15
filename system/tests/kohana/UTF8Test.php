@@ -671,4 +671,41 @@ class Kohana_UTF8Test extends Unittest_TestCase
 	{
 		$this->assertSame($expected, UTF8::ord($input));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_fallbacks_without_mbstring_give_the_same_results()
+	{
+		$text = 'Cocoñùт ÀÉÎ Cocoñùт';
+
+		$expected = [
+			UTF8::strlen($text),
+			UTF8::strpos($text, 'ù', 2),
+			UTF8::strrpos($text, 'ñ'),
+			UTF8::substr($text, 4, 3),
+			UTF8::strtolower($text),
+			UTF8::strtoupper($text),
+		];
+
+		$this->setEnvironment(['UTF8::$server_utf8' => FALSE]);
+
+		$this->assertSame($expected, [
+			UTF8::strlen($text),
+			UTF8::strpos($text, 'ù', 2),
+			UTF8::strrpos($text, 'ñ'),
+			UTF8::substr($text, 4, 3),
+			UTF8::strtolower($text),
+			UTF8::strtoupper($text),
+		]);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_unicode_code_points()
+	{
+		$this->assertSame([67, 241, 1090, 128512], UTF8::to_unicode('Cñт😀'));
+		$this->assertSame('Cñт😀', UTF8::from_unicode([67, 241, 1090, 128512]));
+	}
 }

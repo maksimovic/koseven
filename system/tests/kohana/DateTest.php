@@ -823,4 +823,21 @@ class Kohana_DateTest extends Unittest_TestCase
 	{
 		$this->assertEquals($expected, Date::dos2unix($timestamp));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_offset_from_the_default_timezone_at_a_timestamp()
+	{
+		$this->assertSame(32400, Date::offset('Asia/Tokyo', 'UTC', 0));
+		$this->assertSame(Date::offset('Asia/Tokyo', date_default_timezone_get(), 0), Date::offset('Asia/Tokyo', NULL, 0));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_unix2dos_before_1980_is_the_dos_epoch()
+	{
+		$this->assertSame(1 << 21 | 1 << 16, Date::unix2dos(0));
+	}
 }

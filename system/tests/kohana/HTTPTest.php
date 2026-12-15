@@ -177,4 +177,84 @@ class Kohana_HTTPTest extends Unittest_TestCase {
 		// revert the super-global to its previous state
 		$_SERVER = $tmp_server;
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_redirect_needs_a_redirect_code()
+	{
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage("Invalid redirect code '404'");
+
+		HTTP::redirect('/page', 404);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_check_cache_sets_the_etag()
+	{
+		$response = Response::factory()->body('content');
+		$etag = $response->generate_etag();
+
+		$this->assertSame($response, HTTP::check_cache(Request::factory('/'), $response));
+		$this->assertSame($etag, $response->headers('etag'));
+		$this->assertSame('must-revalidate', $response->headers('cache-control'));
+
+		$response = Response::factory()->headers('cache-control', 'max-age=60');
+		HTTP::check_cache(Request::factory('/'), $response, '"given"');
+
+		$this->assertSame('"given"', $response->headers('etag'));
+		$this->assertSame('max-age=60, must-revalidate', $response->headers('cache-control'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_check_cache_answers_a_matching_etag_with_not_modified()
+	{
+		$request = Request::factory('/')->headers('if-none-match', '"given"');
+
+		$this->assertInstanceOf('Response', HTTP::check_cache(Request::factory('/')->headers('if-none-match', '"other"'), Response::factory(), '"given"'));
+
+		try
+		{
+			HTTP::check_cache($request, Response::factory(), '"given"');
+			$this->fail('HTTP_Exception_304 not thrown');
+		}
+		catch (HTTP_Exception_304 $e)
+		{
+			$this->assertSame('"given"', $e->get_response()->headers('etag'));
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_parse_header_string()
+	{
+		if (extension_loaded('http'))
+		{
+			$this->markTestSkipped('The http extension parses the headers.');
+		}
+
+		$headers = HTTP::parse_header_string("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nSet-Cookie: a=1\r\nSet-Cookie: b=2\r\nSet-Cookie: c=3\r\nX-Folded: one\r\n two\r\n\r\n");
+
+		$this->assertInstanceOf('HTTP_Header', $headers);
+		$this->assertSame([
+			'content-type' => 'text/html',
+			'set-cookie'   => ['a=1', 'b=2', 'c=3'],
+			'x-folded'     => "one\r\n two",
+		], $headers->getArrayCopy());
+		$this->assertSame([], HTTP::parse_header_string('')->getArrayCopy());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_www_form_urlencode()
+	{
+		$this->assertNull(HTTP::www_form_urlencode());
+		$this->assertSame('a=b%20c&d=%C3%A9&e=1&f=', HTTP::www_form_urlencode(['a' => 'b c', 'd' => 'é', 'e' => 1, 'f' => NULL]));
+	}
 }

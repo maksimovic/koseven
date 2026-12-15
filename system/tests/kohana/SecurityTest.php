@@ -88,4 +88,34 @@ class Kohana_SecurityTest extends Unittest_TestCase
 		$this->assertSame($expected, Security::token(FALSE));
 		Session::instance()->delete(Security::$token_name);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_token_is_made_once_and_checked()
+	{
+		$this->setEnvironment([
+			'Session::$default'     => 'cookie',
+			'Security::$token_name' => 'unittest_token',
+		]);
+
+		try
+		{
+			$token = Security::token();
+
+			$this->assertMatchesRegularExpression('/^[0-9a-f]{48}$/', $token);
+			$this->assertSame($token, Security::token());
+			$this->assertTrue(Security::check($token));
+
+			$new = Security::token(TRUE);
+
+			$this->assertNotSame($token, $new);
+			$this->assertFalse(Security::check($token));
+			$this->assertTrue(Security::check($new));
+		}
+		finally
+		{
+			Session::instance('cookie')->delete('unittest_token');
+		}
+	}
 }

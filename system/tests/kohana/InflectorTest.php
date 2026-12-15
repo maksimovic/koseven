@@ -183,4 +183,37 @@ class Kohana_InflectorTest extends Unittest_TestCase
 	{
 		$this->assertSame($expected, Inflector::decamelize($input, $glue));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_irregular_words_and_endings()
+	{
+		$cache = new ReflectionProperty('Kohana_Inflector', 'cache');
+		$irregular = new ReflectionProperty('Kohana_Inflector', 'irregular');
+		PHP_VERSION_ID < 80100 AND $cache->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $irregular->setAccessible(TRUE);
+		$saved = [$cache->getValue(), $irregular->getValue()];
+
+		try
+		{
+			$cache->setValue(NULL, []);
+			$irregular->setValue(NULL, NULL);
+			$this->assertSame('child', Inflector::singular('children'));
+
+			$cache->setValue(NULL, []);
+			$irregular->setValue(NULL, NULL);
+			$this->assertSame('children', Inflector::plural('child'));
+
+			$this->assertSame('puppy', Inflector::singular('puppies'));
+			$this->assertSame('waxes', Inflector::plural('wax'));
+			$this->assertSame('ponies', Inflector::plural('pony'));
+			$this->assertSame('ponies', Inflector::plural('pony'));
+		}
+		finally
+		{
+			$cache->setValue(NULL, $saved[0]);
+			$irregular->setValue(NULL, $saved[1]);
+		}
+	}
 }

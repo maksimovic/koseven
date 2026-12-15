@@ -409,4 +409,11 @@ class Kohana_FormTest extends Unittest_TestCase {
 		$this->assertSame($expected, Form::label($for, $text, $attributes));
 	}
 
+	/**
+	 * @test
+	 */
+	public function test_open_to_the_uri_of_a_request()
+	{
+		$this->assertSame('<form action="/page/one" method="post" accept-charset="utf-8">', Form::open(Request::factory('page/one')));
+	}
 }

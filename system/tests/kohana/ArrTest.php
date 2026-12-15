@@ -720,4 +720,86 @@ class Kohana_ArrTest extends Unittest_TestCase
 			Arr::flatten($source)
 		);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_set_path_makes_digit_keys_integers_on_the_way()
+	{
+		$array = [];
+		Arr::set_path($array, 'items.0.name', 'first');
+
+		$this->assertSame(['items' => [0 => ['name' => 'first']]], $array);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_range_needs_a_positive_step()
+	{
+		$this->assertSame([], Arr::range(0));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_merge_more_than_two_arrays()
+	{
+		$this->assertSame(
+			['name' => 'mary', 'children' => ['fred', 'paul', 'sally', 'jane'], 'age' => 40],
+			Arr::merge(
+				['name' => 'john', 'children' => ['fred', 'paul']],
+				['name' => 'mary', 'children' => ['sally']],
+				['children' => ['jane', 'fred'], 'age' => 40]
+			)
+		);
+
+		$this->assertSame(['a', 'b', 'c', 'd'], Arr::merge(['a'], ['b'], ['c', 'a', 'd']));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_path_reads_public_properties_of_other_traversable_objects()
+	{
+		$this->assertSame('value', Arr::path(new Kohana_ArrTest_Traversable, 'key'));
+	}
+}
+
+/**
+ * A traversable object with array access, which is not an ArrayObject
+ */
+class Kohana_ArrTest_Traversable implements IteratorAggregate, ArrayAccess
+{
+	public $key = 'value';
+
+	#[\ReturnTypeWillChange]
+	public function getIterator()
+	{
+		return new ArrayIterator(['key' => $this->key]);
+	}
+
+	#[\ReturnTypeWillChange]
+	public function offsetExists($offset)
+	{
+		return isset($this->$offset);
+	}
+
+	#[\ReturnTypeWillChange]
+	public function offsetGet($offset)
+	{
+		return $this->$offset;
+	}
+
+	#[\ReturnTypeWillChange]
+	public function offsetSet($offset, $value)
+	{
+		$this->$offset = $value;
+	}
+
+	#[\ReturnTypeWillChange]
+	public function offsetUnset($offset)
+	{
+		unset($this->$offset);
+	}
 }

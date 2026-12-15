@@ -94,4 +94,34 @@ class Kohana_Request_Client_InternalTest extends Unittest_TestCase
 
 		$this->assertSame($expected, $response->status());
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_http_exception_of_a_controller_answers_the_request()
+	{
+		$parent = Request::factory('parent');
+		$this->setEnvironment([
+			'Kohana::$profiling' => TRUE,
+			'Request::$initial'  => $parent,
+			'Request::$current'  => $parent,
+		]);
+
+		$response = Request::factory('unittestforbidden', [], FALSE, [new Route('<controller>')])->execute();
+
+		$this->assertSame(403, $response->status());
+		$this->assertSame($parent, Request::$current);
+		$this->assertArrayHasKey('"unittestforbidden" « "parent"', Profiler::groups()['requests']);
+	}
+}
+
+/**
+ * Refuses every request
+ */
+class Controller_UnittestForbidden extends Controller
+{
+	public function action_index()
+	{
+		throw HTTP_Exception::factory(403, 'Forbidden');
+	}
 }
