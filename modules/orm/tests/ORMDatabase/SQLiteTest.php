@@ -26,6 +26,7 @@ class Kohana_ORMDatabase_SQLiteTest extends ORMDatabaseTestCase
 				'persistent' => FALSE,
 			],
 			'table_prefix' => '',
+			'identifier'   => '"',
 			'caching'      => FALSE,
 		];
 	}
@@ -37,6 +38,7 @@ class Kohana_ORMDatabase_SQLiteTest extends ORMDatabaseTestCase
 			'CREATE TABLE ormtest_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, title TEXT)',
 			'CREATE TABLE ormtest_tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)',
 			'CREATE TABLE ormtest_posts_tags (post_id INTEGER, tag_id INTEGER)',
+			'CREATE TABLE ormtest_profiles (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, bio TEXT, settings TEXT, score REAL, created INTEGER, updated INTEGER)',
 		];
 	}
 }
