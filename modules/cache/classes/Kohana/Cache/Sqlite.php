@@ -103,8 +103,8 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 		// Otherwise return cached object
 		else
 		{
-			// Disable notices for unserializing
-			$ER = error_reporting(~E_NOTICE);
+			// Disable notices and warnings (PHP 8.3+) for unserializing
+			$ER = error_reporting(~(E_NOTICE | E_WARNING));
 
 			// Return the valid cache data
 			$data = unserialize($result->cache);
@@ -277,8 +277,8 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 
 		while ($row = $statement->fetchObject())
 		{
-			// Disable notices for unserializing
-			$ER = error_reporting(~E_NOTICE);
+			// Disable notices and warnings (PHP 8.3+) for unserializing
+			$ER = error_reporting(~(E_NOTICE | E_WARNING));
 
 			$result[$row->id] = unserialize($row->cache);
 
