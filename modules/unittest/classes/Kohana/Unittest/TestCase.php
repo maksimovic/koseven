@@ -97,6 +97,29 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	}
 
 	/**
+	 * Configures the cache module's default group, file, unless it is set.
+	 * Kohana::cache() and cached queries use it, and the cache module does
+	 * not configure it.
+	 */
+	public function configureFileCache()
+	{
+		if ( ! Kohana::$config->load('cache.file'))
+		{
+			Kohana::$config->load('cache')->set('file', [
+				'driver'           => 'file',
+				'cache_dir'        => APPPATH.'cache',
+				'default_expire'   => 3600,
+				'ignore_on_delete' => [
+					'file_we_want_to_keep.cache',
+					'.gitignore',
+					'.git',
+					'.svn',
+				],
+			]);
+		}
+	}
+
+	/**
 	 * Removes all kohana related cache files in the cache directory
 	 */
 	public function cleanCacheDir()

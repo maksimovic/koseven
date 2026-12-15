@@ -152,7 +152,7 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 */
 	public function test_cache($key, $value, $lifetime)
 	{
-		$this->configure_file_cache();
+		$this->configureFileCache();
 
 		Kohana::cache($key, $value, $lifetime);
 		$this->assertEquals($value, Kohana::cache($key));
@@ -455,28 +455,12 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 */
 	public function test_cache_deletes_with_lifetime_zero()
 	{
-		$this->configure_file_cache();
+		$this->configureFileCache();
 
 		Kohana::cache('kohana_core_test_delete', 'value', 60);
 		Kohana::cache('kohana_core_test_delete', NULL, 0);
 
 		$this->assertNull(Kohana::cache('kohana_core_test_delete'));
-	}
-
-	/**
-	 * Kohana::cache() uses the cache module's default group, file, which the
-	 * module does not configure
-	 */
-	protected function configure_file_cache()
-	{
-		if ( ! Kohana::$config->load('cache.file'))
-		{
-			Kohana::$config->load('cache')->set('file', [
-				'driver'         => 'file',
-				'cache_dir'      => APPPATH.'cache',
-				'default_expire' => 3600,
-			]);
-		}
 	}
 
 	/**
