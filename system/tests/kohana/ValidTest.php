@@ -435,6 +435,47 @@ class Kohana_ValidTest extends Unittest_TestCase
 	}
 
 	/**
+	 * Strict email validation gives what FILTER_SANITIZE_STRING followed by
+	 * FILTER_VALIDATE_EMAIL gives, without using the deprecated filter
+	 *
+	 * @test
+	 */
+	public function test_strict_email_matches_filter_sanitize_string()
+	{
+		$this->ignoreDeprecations('/^Constant FILTER_SANITIZE_STRING is deprecated/');
+
+		$cases = [
+			'a@b.co', "o'neil@example.com", '"quoted"@example.com', 'a< b>@example.com',
+			'<foo>bar@example.com', '<!-- x -->a@b.co', '<?php echo 1; ?>a@b.co', "a\0b@c.de",
+			'<a <b> c> d@e.fg', "<a href='x>y'>z</a>@b.co", 'x@<b>y</b>.com', '< b@c.de',
+			'', NULL, TRUE, 123, [],
+		];
+
+		// Random strings from the characters that matter to the filter
+		mt_srand(1215);
+		$alphabet = ['<', '>', ' ', "\t", "\n", '!', '?', '-', '/', "'", '"', '=', 'a', 'b', '@', '.', "\0", '<!--', '-->', '<?'];
+
+		for ($n = 0; $n < 2000; $n++)
+		{
+			$case = 'x';
+
+			for ($k = mt_rand(0, 10); $k > 0; $k--)
+			{
+				$case .= $alphabet[mt_rand(0, count($alphabet) - 1)];
+			}
+
+			$cases[] = $case.'@example.com';
+		}
+
+		foreach ($cases as $email)
+		{
+			$expected = filter_var(filter_var($email, FILTER_SANITIZE_STRING), FILTER_VALIDATE_EMAIL) !== FALSE;
+
+			$this->assertSame($expected, Valid::email($email, TRUE), json_encode($email));
+		}
+	}
+
+	/**
 	 * Returns test data for test_email_domain()
 	 *
 	 * @return array

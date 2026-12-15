@@ -110,10 +110,7 @@ class Kohana_Valid {
     {
         if ($strict)
         {
-            // FILTER_SANITIZE_STRING is deprecated since PHP 8.1 and remains
-            // until PHP 9. strip_tags() reads "< b>" differently, so the
-            // filter is used, with its notice silenced.
-            return filter_var(@filter_var($email, FILTER_SANITIZE_STRING), FILTER_VALIDATE_EMAIL) !== FALSE;
+            return filter_var(Valid::_sanitize_string($email), FILTER_VALIDATE_EMAIL) !== FALSE;
         }
         else
         {
@@ -529,6 +526,26 @@ class Kohana_Valid {
 	public static function matches($array, $field, $match)
 	{
 		return ($array[$field] === $array[$match]);
+	}
+
+	/**
+	 * Does what filter_var($value, FILTER_SANITIZE_STRING) does, without the
+	 * deprecation of that filter in PHP 8.1: quotes are encoded and tags are
+	 * stripped, where "<" followed by whitespace also starts a tag.
+	 *
+	 * @param   mixed   $value
+	 * @return  string|FALSE  FALSE for arrays and objects without __toString()
+	 */
+	protected static function _sanitize_string($value)
+	{
+		if (is_array($value) OR (is_object($value) AND ! method_exists($value, '__toString')))
+			return FALSE;
+
+		$value = str_replace(["'", '"'], ['&#39;', '&#34;'], (string) $value);
+
+		// strip_tags() keeps "<" followed by whitespace, so a non-space
+		// character goes between them: the tag it starts is removed with it
+		return strip_tags(preg_replace('/<(?=[\x09-\x0D\x20])/', "<\x01", $value));
 	}
 
 	/**
