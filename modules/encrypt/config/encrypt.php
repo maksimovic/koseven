@@ -11,8 +11,11 @@ return [
 		 * integer  mode    encryption mode, one of MCRYPT_MODE_*
 		 * integer  cipher  encryption cipher, one of the Mcrpyt cipher constants
 		 */
-		'cipher' => MCRYPT_RIJNDAEL_128,
-		'mode' => MCRYPT_MODE_NOFB,
+		// The values of MCRYPT_RIJNDAEL_128 and MCRYPT_MODE_NOFB: the constants
+		// only exist with the mcrypt extension, PHP 8 stops on undefined ones,
+		// and every encrypt config file in the cascade is loaded
+		'cipher' => 'rijndael-128',
+		'mode' => 'nofb',
 	],
 
 ];
