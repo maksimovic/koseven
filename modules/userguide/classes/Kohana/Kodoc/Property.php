@@ -66,17 +66,25 @@ class Kohana_Kodoc_Property extends Kodoc {
 		// Show the value of static properties
 		if ($property->isStatic())
 		{
-			// Force the property to be accessible
-			$property->setAccessible(TRUE);
+			if (PHP_VERSION_ID < 80100)
+			{
+				// Force the property to be accessible (always possible since
+				// PHP 8.1, and 8.5 deprecates the call)
+				$property->setAccessible(TRUE);
+			}
+
+			// A static property is read without an object: PHP 8 rejects the
+			// class name, which older versions ignored
+			$value = $property->getValue();
 
 			// Don't debug the entire object, just say what kind of object it is
-			if (is_object($property->getValue($class)))
+			if (is_object($value))
 			{
-				$this->value = '<pre>object '.get_class($property->getValue($class)).'()</pre>';
+				$this->value = '<pre>object '.get_class($value).'()</pre>';
 			}
 			else
 			{
-				$this->value = Debug::vars($property->getValue($class));
+				$this->value = Debug::vars($value);
 			}
 		}
 
