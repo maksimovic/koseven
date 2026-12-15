@@ -829,7 +829,7 @@ class Kohana_HTTP_Header extends ArrayObject {
 	protected static function _parse_language_header_as_list($language = NULL)
 	{
 		$languages = [];
-		$language  = explode(',', strtolower($language));
+		$language  = explode(',', strtolower($language ?? ''));
 
 		foreach ($language as $lang)
 		{
