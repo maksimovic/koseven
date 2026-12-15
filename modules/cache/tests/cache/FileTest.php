@@ -152,7 +152,8 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 		PHP_VERSION_ID < 80100 AND $method_resolve_directory->setAccessible(TRUE);
 
 		$sanitized_id = $method_sanitize_id->invoke($cache, $id);
-		$filename = $method_filename->invoke($cache, $sanitized_id);
+		// filename() is static: PHP 8.6 deprecates passing an object for it
+		$filename = $method_filename->invoke(NULL, $sanitized_id);
 		$directory = $method_resolve_directory->invoke($cache, $filename);
 
 		$file = new SplFileInfo($directory.$filename);
