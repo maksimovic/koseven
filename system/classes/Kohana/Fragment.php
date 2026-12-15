@@ -141,7 +141,7 @@ class Kohana_Fragment {
 	public static function delete($name, $i18n = NULL)
 	{
 		// Invalid the cache
-		Kohana::cache(Fragment::_cache_key($name, $i18n), NULL, -3600);
+		Kohana::cache(Fragment::_cache_key($name, $i18n), NULL, 0);
 	}
 
 }
