@@ -86,7 +86,9 @@ class Kohana_Database_PDO extends Database {
 	{
 		$this->_connection or $this->connect();
 
-		return $this->_connection->sqliteCreateAggregate(
+		// PHP 8.5 deprecates this method in favour of Pdo\Sqlite, which needs
+		// PHP 8.4. It remains until PHP 9, so its notice is silenced.
+		return @$this->_connection->sqliteCreateAggregate(
 			$name, $step, $final, $arguments
 		);
 	}
@@ -108,7 +110,9 @@ class Kohana_Database_PDO extends Database {
 	{
 		$this->_connection or $this->connect();
 
-		return $this->_connection->sqliteCreateFunction(
+		// PHP 8.5 deprecates this method in favour of Pdo\Sqlite, which needs
+		// PHP 8.4. It remains until PHP 9, so its notice is silenced.
+		return @$this->_connection->sqliteCreateFunction(
 			$name, $callback, $arguments
 		);
 	}
