@@ -860,6 +860,351 @@ class Kohana_RequestTest extends Unittest_TestCase
 		$this->assertEquals(strlen($request->body()), $headers['content-length']);
 	}
 
+	/**
+	 * A POST over HTTPS with cookies, as the initial request
+	 *
+	 * @test
+	 */
+	public function test_initial_post_request_with_cookies()
+	{
+		$this->setEnvironment([
+			'Request::$initial' => NULL,
+			'Request::$client_ip' => NULL,
+			'Request::$user_agent' => NULL,
+			'Cookie::$salt' => 'test salt',
+			'_SERVER' => [
+				'HTTPS' => 'on',
+				'PATH_INFO' => '/welcome/index',
+				'REMOTE_ADDR' => '127.0.0.1',
+				'REQUEST_METHOD' => 'POST',
+			],
+			'_GET' => [],
+			'_POST' => ['field' => 'value'],
+		]);
+
+		$cookies = $_COOKIE;
+		$_COOKIE = ['session' => Cookie::salt('session', 'abc').'~abc'];
+
+		try
+		{
+			$request = Request::factory();
+		}
+		finally
+		{
+			$_COOKIE = $cookies;
+		}
+
+		$this->assertTrue($request->secure());
+		$this->assertSame(HTTP_Request::POST, $request->method());
+		$this->assertSame('', $request->body());
+		$this->assertSame(['session' => 'abc'], $request->cookie());
+		$this->assertSame('value', $request->post('field'));
+		$this->assertSame('welcome/index', $request->uri());
+	}
+
+	/**
+	 * Provides server variables and the URI detect_uri() finds in them
+	 *
+	 * @return array
+	 */
+	public function provider_detect_uri()
+	{
+		return [
+			[['PATH_INFO' => '/path/info'], '/path/info'],
+			[['REQUEST_URI' => '/some%20page?x=1'], 'some page'],
+			[['REQUEST_URI' => '/index.php/controller/action'], '/controller/action'],
+			[['PHP_SELF' => '/index.php/self'], '/self'],
+			[['REDIRECT_URL' => '/redirected'], 'redirected'],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider provider_detect_uri
+	 */
+	public function test_detect_uri($server, $expected)
+	{
+		$this->setEnvironment([
+			'Kohana::$base_url' => '/',
+			'Kohana::$index_file' => 'index.php',
+			'_SERVER' => $server,
+		]);
+
+		$this->assertSame($expected, Request::detect_uri());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_detect_uri_without_server_variables()
+	{
+		$this->setEnvironment(['_SERVER' => []]);
+
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage('Unable to detect the URI');
+
+		Request::detect_uri();
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_current_and_initial()
+	{
+		$this->assertSame(Request::$initial, Request::initial());
+
+		$current = Request::$current;
+		Request::$current = $request = Request::factory('current');
+
+		try
+		{
+			$this->assertSame($request, Request::current());
+		}
+		finally
+		{
+			Request::$current = $current;
+		}
+	}
+
+	/**
+	 * The parser of Accept headers sorts by quality and skips parameters
+	 * that are not key=value
+	 *
+	 * @test
+	 */
+	public function test_parse_accept()
+	{
+		$method = new ReflectionMethod('Request', '_parse_accept');
+		PHP_VERSION_ID < 80100 AND $method->setAccessible(TRUE);
+
+		$header = 'text/plain;q=0.5, text/html;level, application/json;q=0.9';
+
+		$this->assertSame(['text/html' => 1.0, 'application/json' => 0.9, 'text/plain' => 0.5], $method->invokeArgs(NULL, [ & $header]));
+
+		$empty = NULL;
+
+		$this->assertSame(['*/*' => 1.0], $method->invokeArgs(NULL, [ & $empty, ['*/*' => 1.0]]));
+	}
+
+	/**
+	 * accept_type() keeps what it parsed, so this runs in its own process
+	 *
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_accept_type_reads_the_server_header()
+	{
+		$_SERVER['HTTP_ACCEPT'] = 'text/html, application/xml;q=0.9, */*;q=0.8';
+
+		$this->assertSame(['text/html' => 1.0, 'application/xml' => 0.9, '*/*' => 0.8], Request::accept_type());
+		$this->assertSame(0.9, Request::accept_type('application/xml'));
+		$this->assertSame(0.8, Request::accept_type('image/png'));
+	}
+
+	/**
+	 * accept_encoding() keeps what it parsed, so this runs in its own process
+	 *
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_accept_encoding()
+	{
+		$_SERVER['HTTP_ACCEPT_ENCODING'] = 'gzip, deflate;q=0.5';
+
+		$this->assertSame(['gzip' => 1.0, 'deflate' => 0.5], Request::accept_encoding());
+		$this->assertSame(0.5, Request::accept_encoding('deflate'));
+		$this->assertFalse(Request::accept_encoding('br'));
+	}
+
+	/**
+	 * accept_lang() keeps what it parsed, so this runs in its own process
+	 *
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_accept_lang_without_language()
+	{
+		$_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'en-us, de;q=0.5';
+
+		$this->assertSame(['en-us' => 1.0, 'de' => 0.5], Request::accept_lang());
+	}
+
+	/**
+	 * Only a POST can exceed post_max_size
+	 *
+	 * @test
+	 */
+	public function test_post_max_size_not_exceeded_without_post()
+	{
+		$this->setEnvironment(['CONTENT_LENGTH' => Num::bytes(ini_get('post_max_size')) + 1]);
+
+		$this->assertFalse(Request::post_max_size_exceeded());
+	}
+
+	/**
+	 * process() skips external routes and finds nothing without a match
+	 *
+	 * @test
+	 */
+	public function test_process_skips_external_routes()
+	{
+		$external = (new Route('<controller>'))->defaults(['host' => 'example.com']);
+		$internal = new Route('only/this');
+
+		$this->assertNull(Request::process(new Request('welcome', [], TRUE, []), [$external, $internal]));
+		$this->assertSame($internal, Request::process(new Request('only/this', [], TRUE, []), [$external, $internal])['route']);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_execute_without_matching_route_is_404()
+	{
+		// An empty list of routes would mean the application's routes
+		$response = (new Request('no/route/here', [], TRUE, [new Route('only/this')]))->execute();
+
+		$this->assertSame(404, $response->status());
+		$this->assertStringContainsString('Unable to find a route to match the URI: no/route/here', $response->body());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_user_agent()
+	{
+		$this->setEnvironment([
+			'Request::$user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+		]);
+
+		$this->assertSame('Chrome', Request::user_agent('browser'));
+		$this->assertSame('Windows 10', Request::user_agent('platform'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_execute_without_client_throws()
+	{
+		$route = (new Route('only/this'))->defaults(['controller' => 'welcome']);
+		$request = new Request('only/this', [], TRUE, [$route]);
+
+		$client = new ReflectionProperty('Request', '_client');
+		PHP_VERSION_ID < 80100 AND $client->setAccessible(TRUE);
+		$client->setValue($request, NULL);
+
+		$this->expectException(Request_Exception::class);
+		$this->expectExceptionMessage('Unable to execute only/this without a Kohana_Request_Client');
+
+		$request->execute();
+	}
+
+	/**
+	 * A route's directory is used, and a route without an action uses the
+	 * default one
+	 *
+	 * @test
+	 */
+	public function test_execute_takes_directory_and_default_action_from_the_route()
+	{
+		$route = (new Route('admin/<controller>'))->defaults(['directory' => 'Admin']);
+		$request = new Request('admin/missing', [], TRUE, [$route]);
+
+		$request->execute();
+
+		$this->assertSame('Admin', $request->directory());
+		$this->assertSame('Missing', $request->controller());
+		$this->assertSame(Route::$default_action, $request->action());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_setters()
+	{
+		$route = new Route('somewhere');
+		$request = Request::factory('first')
+			->uri('second')
+			->route($route)
+			->directory('Admin')
+			->controller('Welcome')
+			->action('index');
+
+		$this->assertSame('second', $request->uri());
+		$this->assertSame($route, $request->route());
+		$this->assertSame('Admin', $request->directory());
+		$this->assertSame('Welcome', $request->controller());
+		$this->assertSame('index', $request->action());
+		$this->assertFalse($request->is_ajax());
+		$this->assertTrue($request->requested_with('XMLHttpRequest')->is_ajax());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_headers_and_cookies()
+	{
+		$request = Request::factory('somewhere');
+		$headers = new HTTP_Header(['x-test' => 'yes']);
+
+		$this->assertSame($headers, $request->headers($headers)->headers());
+		$this->assertSame('yes', $request->headers('x-test'));
+
+		$request->cookie(['a' => '1']);
+		$request->cookie('b', 2);
+
+		$this->assertSame(['a' => '1', 'b' => '2'], $request->cookie());
+		$this->assertSame('2', $request->cookie('b'));
+		$this->assertNull($request->cookie('missing'));
+	}
+
+	/**
+	 * The initial request reads its headers from the server
+	 *
+	 * @test
+	 */
+	public function test_initial_request_reads_headers_from_the_server()
+	{
+		$this->setEnvironment(['HTTP_X_TEST_HEADER' => 'from server']);
+
+		$this->assertSame('from server', Request::$initial->headers('x-test-header'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_render_with_body_and_cookies()
+	{
+		$this->setEnvironment(['Kohana::$expose' => FALSE]);
+
+		$request = Request::factory('somewhere')
+			->method(HTTP_Request::PUT)
+			->body('payload')
+			->cookie(['a' => '1', 'b' => '2']);
+
+		$output = (string) $request;
+
+		$this->assertStringStartsWith('PUT somewhere HTTP/1.1', $output);
+		$this->assertStringEndsWith("\r\n\r\npayload", $output);
+		$this->assertSame('a=1; b=2', $request->headers('cookie'));
+		$this->assertSame('7', $request->headers('content-length'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_query_and_post_by_path()
+	{
+		$request = Request::factory('somewhere')
+			->query(['filter' => ['name' => 'bob']])
+			->post('form', ['field' => 'value']);
+
+		$this->assertSame('bob', $request->query('filter.name'));
+		$this->assertSame('value', $request->post('form.field'));
+		$this->assertSame(['form' => ['field' => 'value']], $request->post());
+	}
 } // End Kohana_RequestTest
 
 /**
