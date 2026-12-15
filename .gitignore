@@ -21,3 +21,6 @@ composer.lock
 
 # Created by the cache module's SqliteTest
 /memory
+
+# Coverage reports written by CI
+/build/
