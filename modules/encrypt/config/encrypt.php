@@ -12,8 +12,8 @@ return [
 	 * string   cipher  encryption cipher (optional, see the engine)
 	 * string   mode    encryption mode (mcrypt only, optional)
 	 *
-	 * The default engine is mcrypt where the mcrypt extension is loaded, as
-	 * before, so data it encrypted still decrypts. Elsewhere it is openssl.
+	 * The default engine is mcrypt where the mcrypt extension is loaded, so
+	 * data encrypted with it can be decrypted, and openssl elsewhere.
 	 * The mcrypt cipher and mode are written as the values of
 	 * MCRYPT_RIJNDAEL_128 and MCRYPT_MODE_NOFB: the constants only exist with
 	 * the extension, and every encrypt config file in the cascade is loaded.

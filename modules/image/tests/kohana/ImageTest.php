@@ -34,9 +34,8 @@ class Kohana_ImageTest extends Unittest_TestCase {
 	}
 
 	/**
-	 * Each operation must work on the result of the one before. PHP 8 made
-	 * GD images objects, and a check for a resource made every operation
-	 * start again from the original file.
+	 * Each operation must work on the result of the one before it, also on
+	 * PHP 8, where GD images are objects instead of resources.
 	 *
 	 * @test
 	 */

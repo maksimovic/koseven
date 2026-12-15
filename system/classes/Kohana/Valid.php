@@ -111,8 +111,8 @@ class Kohana_Valid {
         if ($strict)
         {
             // FILTER_SANITIZE_STRING is deprecated since PHP 8.1 and remains
-            // until PHP 9. strip_tags() reads "< b>" differently, so it is
-            // kept and its notice silenced.
+            // until PHP 9. strip_tags() reads "< b>" differently, so the
+            // filter is used, with its notice silenced.
             return filter_var(@filter_var($email, FILTER_SANITIZE_STRING), FILTER_VALIDATE_EMAIL) !== FALSE;
         }
         else
@@ -532,10 +532,10 @@ class Kohana_Valid {
 	}
 
 	/**
-	 * Calls a ctype function the way PHP 7.4 does, without the deprecation
-	 * PHP 8.1 raises for arguments that are not strings: an integer from
-	 * -128 to 255 is checked as the character with that code, any other
-	 * integer as its digits, and any other type does not match.
+	 * Calls a ctype function without the deprecation PHP 8.1 raises for
+	 * arguments that are not strings, with the same results: an integer
+	 * from -128 to 255 is checked as the character with that code, any
+	 * other integer as its digits, and any other type does not match.
 	 *
 	 *     Valid::ctype('ctype_digit', $value);
 	 *

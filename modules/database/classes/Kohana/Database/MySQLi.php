@@ -105,8 +105,6 @@ class Kohana_Database_MySQLi extends Database {
 			// Database is assumed disconnected
 			$status = TRUE;
 
-			// A mysqli connection is an object: is_resource() was left from the
-			// mysql driver, so disconnect() never closed anything
 			if ($this->_connection instanceof mysqli)
 			{
 				if ($status = $this->_connection->close())
@@ -405,11 +403,11 @@ class Kohana_Database_MySQLi extends Database {
 	}
 
 	/**
-	 * Calls a method of the connection the way mysqli worked by default
-	 * before PHP 8.1: a failure returns FALSE and leaves the error on the
-	 * connection. PHP 8.1 turned on exceptions by default, which skipped
-	 * the Database_Exception this driver throws. Exceptions an application
-	 * turned on itself, with any other report mode, are still thrown.
+	 * Calls a method of the connection and returns FALSE when it fails,
+	 * leaving the error on the connection for Database_Exception. By default
+	 * mysqli reports errors that way on PHP 7.4 and 8.0, and throws
+	 * mysqli_sql_exception from PHP 8.1. An exception is passed on when the
+	 * application set another report mode.
 	 *
 	 * @param   string  $method     method of the mysqli connection
 	 * @param   mixed   ...$args    its arguments

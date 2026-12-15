@@ -73,8 +73,8 @@ class Kohana_Kodoc_Property extends Kodoc {
 				$property->setAccessible(TRUE);
 			}
 
-			// A static property is read without an object: PHP 8 rejects the
-			// class name, which older versions ignored
+			// A static property is read without an object: PHP 8 rejects a
+			// class name there
 			$value = $property->getValue();
 
 			// Don't debug the entire object, just say what kind of object it is

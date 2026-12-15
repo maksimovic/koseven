@@ -629,10 +629,11 @@ class Kohana_Arr {
 	}
 
 	/**
-	 * Checks if a key exists the way array_key_exists() did before PHP 8,
-	 * which deprecates objects as its second argument in 7.4 and rejects
-	 * them in 8.0. For ArrayObject and ArrayIterator it checked their
-	 * storage, for any other object its public properties.
+	 * Checks if a key exists in an array or a Traversable object: in the
+	 * storage of an ArrayObject or ArrayIterator, and in the public
+	 * properties of any other object. A key holding NULL exists.
+	 * array_key_exists() deprecates objects in PHP 7.4 and rejects them in
+	 * PHP 8.
 	 *
 	 * @param   mixed               $key
 	 * @param   array|Traversable   $array

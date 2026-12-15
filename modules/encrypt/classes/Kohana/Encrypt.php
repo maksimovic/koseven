@@ -84,8 +84,8 @@ class Kohana_Encrypt {
 		{
 			if ( ! isset($key_config['type']))
 			{
-				// mcrypt stays the default where it is installed, so existing
-				// data still decrypts. Elsewhere it never worked.
+				// mcrypt where the extension is loaded, so data encrypted with
+				// it can be decrypted
 				$key_config['type'] = extension_loaded('mcrypt') ? 'mcrypt' : 'openssl';
 			}
 

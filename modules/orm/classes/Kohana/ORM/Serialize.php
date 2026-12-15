@@ -3,10 +3,10 @@
  * Gives ORM models a __serialize() method on PHP 8.1 and newer.
  *
  * PHP 8.1 deprecates implementing Serializable without __serialize() and
- * __unserialize(). PHP 7.4 already prefers __serialize() when a class has
- * one, so declaring it there would change how models are serialized on
- * older versions too. It is declared only where PHP needs it, and it uses
- * ORM::serialize(), so models that override that method keep working.
+ * __unserialize(). PHP 7.4 and 8.0 also use __serialize() when a class has
+ * one, so it is declared only where PHP needs it, and those versions write
+ * the Serializable format. It uses ORM::serialize(), so models that
+ * override that method are serialized by it.
  *
  * @package    Kohana/ORM
  * @author     Kohana Team

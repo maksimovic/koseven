@@ -183,9 +183,9 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 	}
 
 	/**
-	 * Calls an mcrypt function without its deprecation notice. PHP 7.1
-	 * deprecated the whole extension, and the PECL package keeps every
-	 * function deprecated. Other errors are still reported.
+	 * Calls an mcrypt function without its deprecation notice: PHP
+	 * deprecates every function of the extension. Other errors are
+	 * reported.
 	 *
 	 * @param   string  $function   mcrypt function
 	 * @param   mixed   ...$args    its arguments

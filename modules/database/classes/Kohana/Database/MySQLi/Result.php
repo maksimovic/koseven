@@ -22,8 +22,6 @@ class Kohana_Database_MySQLi_Result extends Database_Result {
 
 	public function __destruct()
 	{
-		// A mysqli result is an object: is_resource() was left from the mysql
-		// driver, so results were never freed here
 		if ($this->_result instanceof mysqli_result)
 		{
 			$this->_result->free();
@@ -63,8 +61,8 @@ class Kohana_Database_MySQLi_Result extends Database_Result {
 		elseif (is_string($this->_as_object))
 		{
 			// Return an object of given class name
-			// The constructor gets the parameters in order. PHP 8 would pass
-			// string keys as named arguments, which 7.4 ignored.
+			// The constructor gets the parameters in order: PHP 8 would pass
+			// string keys as named arguments
 			return $this->_result->fetch_object($this->_as_object, array_values((array) $this->_object_params));
 		}
 		else

@@ -360,8 +360,8 @@ class Kohana_UTF8Test extends Unittest_TestCase
 	 */
 	public function test_strcasecmp($input, $input2, $expected)
 	{
-		// Only the sign is defined: PHP 8.2 made strcmp() return -1, 0 or 1
-		// instead of a difference
+		// Only the sign is defined: strcmp() returns a difference on PHP 7.4
+		// to 8.1, and -1, 0 or 1 from 8.2
 		$this->assertSame($expected <=> 0, UTF8::strcasecmp($input, $input2) <=> 0);
 	}
 

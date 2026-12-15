@@ -150,8 +150,8 @@ abstract class Database_DriverTestCase extends Unittest_TestCase
 	}
 
 	/**
-	 * Constructor parameters are passed in order: PHP 7.4 ignored their keys,
-	 * and PHP 8 would pass them as named arguments
+	 * Constructor parameters are passed in order, whatever their keys: PHP 8
+	 * would pass string keys as named arguments
 	 */
 	public function test_as_object_passes_constructor_parameters_in_order()
 	{

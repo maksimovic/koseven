@@ -14,7 +14,7 @@ class Kohana_Encrypt_EngineTest extends Unittest_TestCase
 {
 	/**
 	 * Without a type, the engine is mcrypt where the extension is loaded,
-	 * so data encrypted before still decrypts, and openssl otherwise
+	 * so data encrypted with it can be decrypted, and openssl otherwise
 	 *
 	 * @test
 	 */

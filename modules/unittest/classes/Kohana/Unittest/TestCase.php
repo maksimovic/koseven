@@ -186,8 +186,8 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	/**
 	 * Reads a property of any visibility, a static one when given a class name.
 	 *
-	 * PHPUnit 9 removed readAttribute() and the assertAttribute*() methods
-	 * built on it; these keep their behaviour for existing tests.
+	 * PHPUnit 9 has no readAttribute() or assertAttribute*() methods. These
+	 * provide them for the tests that use them.
 	 *
 	 * @param string|object $class_or_object
 	 * @param string $attribute

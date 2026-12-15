@@ -438,8 +438,8 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	}
 
 	/**
-	 * PHP 7.4 and 8.0 keep the Serializable format of Kohana 3.3.10. PHP 8.1
-	 * deprecates it, so models use __serialize() there.
+	 * PHP 7.4 and 8.0 write the Serializable format. PHP 8.1 deprecates it,
+	 * so models use __serialize() there.
 	 *
 	 * @test
 	 * @covers ORM::serialize
@@ -453,7 +453,7 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * Provides models serialized in both formats, as every PHP version must
-	 * read both: Serializable from older versions, __serialize() from newer
+	 * read both: Serializable from 7.4 and 8.0, __serialize() from 8.1 on
 	 *
 	 * @return array
 	 */
@@ -488,8 +488,8 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	}
 
 	/**
-	 * A model that overrides serialize() must still be serialized by it on
-	 * PHP versions that use __serialize()
+	 * A model that overrides serialize() is serialized by it also on PHP
+	 * versions that use __serialize()
 	 *
 	 * @test
 	 */
