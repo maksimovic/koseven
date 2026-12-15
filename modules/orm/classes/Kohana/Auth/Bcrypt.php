@@ -19,6 +19,55 @@ class Kohana_Auth_Bcrypt extends Auth {
     }
 
     /**
+     * Checks if a session is active.
+     *
+     * @param   mixed    $role Role name string, role ORM object, or array with role names
+     * @return  boolean
+     */
+    public function logged_in($role = NULL)
+    {
+        if ( ! $role)
+        {
+            return parent::logged_in();
+        }
+
+        $user = $this->get_user();
+
+        if ( ! $user instanceof Model_User OR ! $user->loaded())
+        {
+            return FALSE;
+        }
+
+        if (is_array($role))
+        {
+            $roles = ORM::factory('Role')
+                ->where('name', 'IN', $role)
+                ->find_all()
+                ->as_array(NULL, 'id');
+
+            if (count($roles) !== count($role))
+            {
+                return FALSE;
+            }
+        }
+        elseif ( ! is_object($role))
+        {
+            $roles = ORM::factory('Role', ['name' => $role]);
+
+            if ( ! $roles->loaded())
+            {
+                return FALSE;
+            }
+        }
+        else
+        {
+            $roles = $role;
+        }
+
+        return $user->has('roles', $roles);
+    }
+
+    /**
      * Logs a user in, based on the authautologin cookie.
      *
      * @return  mixed
