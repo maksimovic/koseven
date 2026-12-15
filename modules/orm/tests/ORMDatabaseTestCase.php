@@ -86,11 +86,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::__construct
-	 * @covers ORM::find
-	 * @covers ORM::_load_values
-	 * @covers ORM::loaded
-	 * @covers ORM::pk
 	 */
 	public function test_loads_record_by_primary_key()
 	{
@@ -104,10 +99,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::__construct
-	 * @covers ORM::find
-	 * @covers ORM::clear
-	 * @covers ORM::loaded
 	 */
 	public function test_missing_primary_key_is_not_loaded()
 	{
@@ -120,10 +111,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::where
-	 * @covers ORM::find
-	 * @covers ORM::_load_result
-	 * @covers ORM::_load_values
 	 */
 	public function test_find_loads_first_matching_row()
 	{
@@ -137,11 +124,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::where
-	 * @covers ORM::order_by
-	 * @covers ORM::find_all
-	 * @covers ORM::_load_result
-	 * @covers ORM::__construct
 	 */
 	public function test_find_all_returns_models_for_matching_rows()
 	{
@@ -158,12 +140,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::set
-	 * @covers ORM::save
-	 * @covers ORM::create
-	 * @covers ORM::check
-	 * @covers ORM::saved
-	 * @covers ORM::changed
 	 */
 	public function test_save_creates_record_and_sets_primary_key()
 	{
@@ -183,11 +159,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	 * $expected must be ignored.
 	 *
 	 * @test
-	 * @covers ORM::values
-	 * @covers ORM::set
-	 * @covers ORM::changed
-	 * @covers ORM::save
-	 * @covers ORM::create
 	 */
 	public function test_values_ignores_keys_not_expected()
 	{
@@ -208,11 +179,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	 * ->values($_POST) cannot choose the id of a new record.
 	 *
 	 * @test
-	 * @covers ORM::values
-	 * @covers ORM::set
-	 * @covers ORM::changed
-	 * @covers ORM::save
-	 * @covers ORM::create
 	 */
 	public function test_values_without_expected_skips_primary_key_on_create()
 	{
@@ -232,10 +198,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	 * update onto another record.
 	 *
 	 * @test
-	 * @covers ORM::values
-	 * @covers ORM::set
-	 * @covers ORM::save
-	 * @covers ORM::update
 	 */
 	public function test_values_without_expected_skips_primary_key_on_update()
 	{
@@ -253,10 +215,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	 * update() writes nothing but the changed column.
 	 *
 	 * @test
-	 * @covers ORM::set
-	 * @covers ORM::changed
-	 * @covers ORM::save
-	 * @covers ORM::update
 	 */
 	public function test_update_writes_only_changed_columns()
 	{
@@ -287,9 +245,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::delete
-	 * @covers ORM::clear
-	 * @covers ORM::count_all
 	 */
 	public function test_delete_removes_record_and_clears_model()
 	{
@@ -304,8 +259,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::get
-	 * @covers ORM::_related
 	 */
 	public function test_belongs_to_loads_parent()
 	{
@@ -318,9 +271,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::get
-	 * @covers ORM::find_all
-	 * @covers ORM::count_all
 	 */
 	public function test_has_many_finds_children()
 	{
@@ -334,10 +284,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::get
-	 * @covers ORM::join
-	 * @covers ORM::on
-	 * @covers ORM::find_all
 	 */
 	public function test_has_many_through_finds_related()
 	{
@@ -350,10 +296,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::add
-	 * @covers ORM::remove
-	 * @covers ORM::has
-	 * @covers ORM::count_relations
 	 */
 	public function test_add_and_remove_has_many_through()
 	{
@@ -381,11 +323,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers ORM::save
-	 * @covers ORM::create
-	 * @covers ORM::check
-	 * @covers ORM::_validation
-	 * @covers ORM_Validation_Exception::errors
 	 */
 	public function test_failed_rules_throw_validation_exception()
 	{
@@ -416,9 +353,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	 * current database values rather than the serialized ones.
 	 *
 	 * @test
-	 * @covers ORM::__unserialize
-	 * @covers ORM::unserialize
-	 * @covers ORM::reload
 	 */
 	public function test_unserialize_reloads_current_row()
 	{
@@ -443,7 +377,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	 * so models use __serialize() there.
 	 *
 	 * @test
-	 * @covers ORM::serialize
 	 */
 	public function test_serialize_uses_serializable_format_before_php_81()
 	{
@@ -469,8 +402,6 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	/**
 	 * @test
 	 * @dataProvider provider_unserialize_reads_both_formats
-	 * @covers ORM::unserialize
-	 * @covers ORM::__unserialize
 	 */
 	public function test_unserialize_reads_both_formats($format)
 	{

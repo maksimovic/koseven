@@ -73,7 +73,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_constructor_uses_settings_from_config_and_casts
-	 * @covers Session::__construct
 	 */
 	public function test_constructor_uses_settings_from_config_and_casts($expected, $config)
 	{
@@ -90,8 +89,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * witha session id
 	 *
 	 * @test
-	 * @covers Session::__construct
-	 * @covers Session::read
 	 */
 	public function test_constructor_loads_session_with_session_id()
 	{
@@ -117,7 +114,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * to a session variable
 	 *
 	 * @test
-	 * @covers Session::bind
 	 * @ticket 3164
 	 */
 	public function test_bind_actually_binds_variable()
@@ -139,8 +135,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 *
 	 *
 	 * @test
-	 * @covers Session::__construct
-	 * @covers Session::set
 	 */
 	public function test_initially_session_has_no_data()
 	{
@@ -154,7 +148,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * driver does not set one) is 'session'
 	 *
 	 * @test
-	 * @covers Session::__construct
 	 */
 	public function test_default_session_name_is_set()
 	{
@@ -167,7 +160,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * By default sessions are unencrypted
 	 *
 	 * @test
-	 * @covers Session::__construct
 	 */
 	public function test_default_session_is_unencrypted()
 	{
@@ -180,7 +172,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * A new session should not be classed as destroyed
 	 *
 	 * @test
-	 * @covers Session::__construct
 	 */
 	public function test_default_session_is_not_classed_as_destroyed()
 	{
@@ -209,7 +200,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_get_returns_default_if_var_dnx
-	 * @covers Session::get
 	 */
 	public function test_get_returns_default_if_var_dnx($var, $default)
 	{
@@ -222,7 +212,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * By default get() should be using null as the var DNX return value
 	 *
 	 * @test
-	 * @covers Session::get
 	 */
 	public function test_get_uses_null_as_default_return_value()
 	{
@@ -236,7 +225,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * as isset will return FALSE if the value is NULL
 	 *
 	 * @test
-	 * @covers Session::get
 	 */
 	public function test_get_returns_value_if_it_equals_null()
 	{
@@ -253,7 +241,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * i.e. if we modify the returned data, the session data also changes
 	 *
 	 * @test
-	 * @covers Session::as_array
 	 */
 	public function test_as_array_returns_data_by_ref_or_copy()
 	{
@@ -278,7 +265,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * Also makes sure that set() returns $this
 	 *
 	 * @test
-	 * @covers Session::set
 	 */
 	public function test_set_adds_and_modifies_to_session_data()
 	{
@@ -305,7 +291,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * This tests that delete() removes specified session data
 	 *
 	 * @test
-	 * @covers Session::delete
 	 */
 	public function test_delete_removes_select_session_data()
 	{
@@ -380,7 +365,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_read_loads_session_data
-	 * @covers Session::read
 	 */
 	public function test_read_loads_session_data($expected_data, $session_id, $driver_data, array $config = [])
 	{
@@ -399,7 +383,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * regenerate() should tell the driver to regenerate its id
 	 *
 	 * @test
-	 * @covers Session::regenerate
 	 */
 	public function test_regenerate_tells_driver_to_regenerate()
 	{
@@ -420,7 +403,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * removed
 	 *
 	 * @test
-	 * @covers Session::destroy
 	 */
 	public function test_destroy_deletes_data_if_driver_destroys_session()
 	{
@@ -446,7 +428,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * that the session was destroyed ok
 	 *
 	 * @test
-	 * @covers Session::destroy
 	 */
 	public function test_destroy_only_deletes_data_if_driver_destroys_session()
 	{
@@ -475,7 +456,6 @@ class Kohana_SessionTest extends Unittest_TestCase
 	 * If the variable does not exist then it should return the default
 	 *
 	 * @test
-	 * @covers Session::get_once
 	 */
 	public function test_get_once_gets_once_or_returns_default()
 	{
@@ -492,5 +472,123 @@ class Kohana_SessionTest extends Unittest_TestCase
 		$this->assertAttributeSame([], '_data', $session);
 
 		$this->assertSame('maybe', $session->get_once('foo', 'maybe'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_instance_of_the_default_type()
+	{
+		$this->setEnvironment(['Session::$default' => 'cookie']);
+
+		$this->assertInstanceOf('Session_Cookie', Session::instance());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_id_and_name()
+	{
+		$session = $this->getMockSession(['name' => 'unittest']);
+
+		$this->assertNull($session->id());
+		$this->assertSame('unittest', $session->name());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_encrypted_data_is_read_back()
+	{
+		$this->setEnvironment(['encrypt.unittest_session' => ['type' => 'openssl', 'key' => 'synthetic unittest key, 32 bytes']]);
+
+		$session = $this->getMockSession(['encrypted' => 'unittest_session']);
+		$session->set('name', 'plain text');
+		$stored = (string) $session;
+
+		$this->assertStringNotContainsString('plain text', base64_decode($stored));
+
+		$reader = $this->getMockSession(['encrypted' => 'unittest_session']);
+		$reader->method('_read')->willReturn($stored);
+		$reader->read();
+
+		$this->assertSame('plain text', $reader->get('name'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_corrupt_data_cannot_be_read()
+	{
+		$session = $this->getMockSession();
+		$session->method('_read')->willReturn('corrupt');
+
+		$this->expectException(Session_Exception::class);
+		$this->expectExceptionCode(Session_Exception::SESSION_CORRUPT);
+
+		$session->read();
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_destroyed_session_is_not_written()
+	{
+		$session = $this->getMockSession();
+		$session->method('_destroy')->willReturn(TRUE);
+		$session->expects($this->never())->method('_write');
+
+		$session->destroy();
+
+		$this->assertFalse($session->write());
+	}
+
+	/**
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_write_logs_a_failing_driver()
+	{
+		$log = new Log;
+		$writer = new Kohana_SessionTest_Writer;
+		$log->attach($writer);
+		$this->setEnvironment(['Kohana::$log' => $log]);
+
+		$session = $this->getMockSession();
+		$session->method('_write')->willThrowException(new Exception('Disk full'));
+
+		$this->assertFalse($session->write());
+		$this->assertStringContainsString('Disk full', $writer->messages[0]['body']);
+	}
+
+	/**
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_cookie_session_writes_and_restarts()
+	{
+		$this->setEnvironment(['Cookie::$salt' => 'unittest salt']);
+
+		$session = new Session_Cookie(['name' => 'unittest']);
+		$session->set('name', 'value');
+
+		$this->assertTrue($session->write());
+		$this->assertTrue($session->restart());
+		$this->assertSame([], $session->as_array());
+	}
+}
+
+/**
+ * Keeps the messages it is given
+ */
+class Kohana_SessionTest_Writer extends Log_Writer
+{
+	public $messages = [];
+
+	public function write(array $messages)
+	{
+		$this->messages = array_merge($this->messages, $messages);
 	}
 }

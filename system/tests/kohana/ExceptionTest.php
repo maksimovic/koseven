@@ -48,7 +48,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_constructor
-	 * @covers Kohana_Kohana_Exception::__construct
 	 * @param array             $arguments          Arguments
 	 * @param string            $expected_message   Value from getMessage()
 	 * @param integer|string    $expected_code      Value from getCode()
@@ -88,7 +87,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_text
-	 * @covers Kohana_Exception::text
 	 * @param object $exception exception to test
 	 * @param string $expected  expected output
 	 */
@@ -99,7 +97,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana_Exception::__toString
 	 */
 	public function test_to_string_is_the_text()
 	{
@@ -112,8 +109,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 	 * text() and response() accept errors as well as exceptions
 	 *
 	 * @test
-	 * @covers Kohana_Exception::text
-	 * @covers Kohana_Exception::response
 	 */
 	public function test_errors_are_accepted()
 	{
@@ -141,8 +136,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 	/**
 	 * @test
 	 * @dataProvider provider_not_throwable
-	 * @covers Kohana_Exception::text
-	 * @covers Kohana_Exception::response
 	 */
 	public function test_not_throwable_is_rejected($method, $value, $type)
 	{
@@ -154,7 +147,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana_Exception::response
 	 */
 	public function test_response_renders_the_error_view()
 	{
@@ -170,7 +162,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 	 * view shows where factory() was called
 	 *
 	 * @test
-	 * @covers Kohana_Exception::response
 	 */
 	public function test_response_of_http_exception_from_factory()
 	{
@@ -189,7 +180,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 	 * Kohana::error_handler() passes as the exception code
 	 *
 	 * @test
-	 * @covers Kohana_Exception::response
 	 */
 	public function test_response_names_php_error_levels()
 	{
@@ -204,7 +194,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 	 * exception that happened then
 	 *
 	 * @test
-	 * @covers Kohana_Exception::response
 	 */
 	public function test_response_falls_back_to_text()
 	{
@@ -227,8 +216,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana_Exception::log
-	 * @covers Kohana_Exception::_handler
 	 */
 	public function test_handler_logs_and_returns_the_response()
 	{
@@ -258,7 +245,6 @@ class Kohana_ExceptionTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana_Exception::log
 	 */
 	public function test_log_without_a_log_does_nothing()
 	{

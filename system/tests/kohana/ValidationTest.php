@@ -48,7 +48,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * same as the array we pass to copy()
 	 *
 	 * @test
-	 * @covers Validation::copy
 	 */
 	public function test_copy_copies_all_attributes_except_data()
 	{
@@ -96,7 +95,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * In both cases thefunction should return a reference to $this
 	 *
 	 * @test
-	 * @covers Validation::label
 	 */
 	public function test_label_adds_and_overwrites_label_and_returns_this()
 	{
@@ -123,7 +121,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * The function should also return $this for chaining purposes
 	 *
 	 * @test
-	 * @covers Validation::labels
 	 */
 	public function test_labels_adds_and_overwrites_multiple_labels_and_returns_this()
 	{
@@ -149,7 +146,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * The function should also return $this for chaining purposes
 	 *
 	 * @test
-	 * @covers Validation::bind
 	 */
 	public function test_bind_adds_and_overwrites_multiple_variables_and_returns_this()
 	{
@@ -170,7 +166,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * We should be able to used bound variables in callbacks
 	 *
 	 * @test
-	 * @covers Validation::check
 	 */
 	public function test_bound_callback()
 	{
@@ -272,11 +267,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::check()
 	 *
 	 * @test
-	 * @covers Validation::check
-	 * @covers Validation::rule
-	 * @covers Validation::rules
-	 * @covers Validation::errors
-	 * @covers Validation::error
 	 * @dataProvider provider_check
 	 * @param array   $array            The array of data
 	 * @param array   $rules            The array of rules
@@ -318,7 +308,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::check()
 	 *
 	 * @test
-	 * @covers Validation::check
 	 */
 	public function test_check_stops_when_error_added_by_callback()
 	{
@@ -384,7 +373,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::errors()
 	 *
 	 * @test
-	 * @covers Validation::errors
 	 * @dataProvider provider_errors
 	 * @param array $array     The array of data
 	 * @param array $rules     The array of rules
@@ -429,7 +417,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::errors()
 	 *
 	 * @test
-	 * @covers Validation::errors
 	 * @dataProvider provider_translated_errors
 	 * @param array   $data                   The array of data to test
 	 * @param array   $rules                  The array of rules to add
@@ -466,7 +453,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::errors()
 	 *
 	 * @test
-	 * @covers Validation::errors
 	 */
 	public function test_parameter_labels()
 	{
@@ -498,7 +484,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::errors()
 	 *
 	 * @test
-	 * @covers Validation::errors
 	 */
 	public function test_arrays_in_parameters()
 	{
@@ -516,7 +501,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::check()
 	 *
 	 * @test
-	 * @covers Validation::check
 	 */
 	public function test_data_stays_unaltered()
 	{
@@ -537,7 +521,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::errors()
 	 *
 	 * @test
-	 * @covers Validation::errors
 	 */
 	public function test_object_parameters_not_in_messages()
 	{
@@ -555,7 +538,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::as_array()
 	 *
 	 * @test
-	 * @covers Validation::as_array
 	 */
 	public function test_as_array_returns_original_array()
 	{
@@ -574,7 +556,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * Tests Validation::data()
 	 *
 	 * @test
-	 * @covers Validation::data
 	 */
 	public function test_data_returns_original_array()
 	{
@@ -653,7 +634,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 * http://dev.kohanaframework.org/issues/4365
 	 *
 	 * @test
-	 * @covers Validation::errors
 	 */
 	public function test_error_type_check()
 	{
@@ -704,7 +684,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @ticket 4201
-	 * @covers Validation::rule
 	 * @dataProvider provider_rule_label_regex
 	 */
 	public function test_rule_label_regex($data, $field, $rules, $expected)
@@ -716,5 +695,35 @@ class Kohana_ValidationTest extends Unittest_TestCase
 		$errors = $validation->errors('');
 
 		$this->assertSame($errors, $expected);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_closure_rules_add_their_own_errors()
+	{
+		$validation = Validation::factory(['code' => 'abc'])
+			->rule('code', function (Validation $validation, $field, $value) {
+				if ($value !== 'xyz')
+				{
+					$validation->error($field, 'not_xyz');
+				}
+			}, [':validation', ':field', ':value']);
+
+		$this->assertFalse($validation->check());
+		$this->assertSame(['code' => ['not_xyz', NULL]], $validation->errors());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_validation_exception_keeps_the_validation()
+	{
+		$validation = Validation::factory([]);
+		$e = new Validation_Exception($validation, 'Failed :what', [':what' => 'validation'], 5);
+
+		$this->assertSame($validation, $e->array);
+		$this->assertSame('Failed validation', $e->getMessage());
+		$this->assertSame(5, $e->getCode());
 	}
 }

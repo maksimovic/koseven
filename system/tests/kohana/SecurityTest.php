@@ -29,7 +29,6 @@ class Kohana_SecurityTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_encode_php_tags
-	 * @covers Security::encode_php_tags
 	 */
 	public function test_encode_php_tags($expected, $input)
 	{
@@ -53,7 +52,6 @@ class Kohana_SecurityTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_strip_image_tags
-	 * @covers Security::strip_image_tags
 	 */
 	public function test_strip_image_tags($expected, $input)
 	{
@@ -81,7 +79,6 @@ class Kohana_SecurityTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_csrf_token
-	 * @covers Security::token
 	 */
 	public function test_csrf_token($expected, $input, $iteration)
 	{
@@ -90,5 +87,35 @@ class Kohana_SecurityTest extends Unittest_TestCase
 		$this->assertSame(TRUE, $input);
 		$this->assertSame($expected, Security::token(FALSE));
 		Session::instance()->delete(Security::$token_name);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_token_is_made_once_and_checked()
+	{
+		$this->setEnvironment([
+			'Session::$default'     => 'cookie',
+			'Security::$token_name' => 'unittest_token',
+		]);
+
+		try
+		{
+			$token = Security::token();
+
+			$this->assertMatchesRegularExpression('/^[0-9a-f]{48}$/', $token);
+			$this->assertSame($token, Security::token());
+			$this->assertTrue(Security::check($token));
+
+			$new = Security::token(TRUE);
+
+			$this->assertNotSame($token, $new);
+			$this->assertFalse(Security::check($token));
+			$this->assertTrue(Security::check($new));
+		}
+		finally
+		{
+			Session::instance('cookie')->delete('unittest_token');
+		}
 	}
 }

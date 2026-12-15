@@ -392,4 +392,23 @@ class Kohana_URLTest extends Unittest_TestCase
 		URL::base('https');
 	}
 
+	/**
+	 * @test
+	 */
+	public function test_base_of_a_secure_initial_request()
+	{
+		$this->setEnvironment(['Request::$initial' => Request::factory('/')->secure(TRUE)]);
+
+		$this->assertSame('https://example.com/kohana/', URL::base(TRUE));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_base_with_a_subdomain_of_a_host_without_dots()
+	{
+		$this->setEnvironment(['HTTP_HOST' => 'localhost', 'url.trusted_hosts' => ['api\.localhost']]);
+
+		$this->assertSame('http://api.localhost/kohana/', URL::base('http', FALSE, 'api'));
+	}
 }

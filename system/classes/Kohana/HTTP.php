@@ -215,7 +215,7 @@ abstract class Kohana_HTTP {
 
 		foreach ($params as $key => $value)
 		{
-			$encoded[] = $key.'='.rawurlencode($value);
+			$encoded[] = $key.'='.rawurlencode($value ?? '');
 		}
 
 		return implode('&', $encoded);

@@ -68,7 +68,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_sanitize
-	 * @covers Kohana::sanitize
 	 * @param boolean $value  Input for Kohana::sanitize
 	 * @param boolean $result Output for Kohana::sanitize
 	 */
@@ -82,7 +81,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 * See issue #3214
 	 *
 	 * @test
-	 * @covers  Kohana::find_file
 	 */
 	public function test_find_file_no_extension()
 	{
@@ -100,7 +98,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 * (i.e. configuration files) were requested
 	 *
 	 * @test
-	 * @covers Kohana::find_file
 	 */
 	public function test_find_file_returns_false_or_array_on_failure()
 	{
@@ -113,7 +110,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 * Kohana::list_files() should return an array on success and an empty array on failure
 	 *
 	 * @test
-	 * @covers Kohana::list_files
 	 */
 	public function test_list_files_returns_array_on_success_and_failure()
 	{
@@ -145,7 +141,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_cache
-	 * @covers Kohana::cache
 	 * @param boolean $key      Key to cache/get for Kohana::cache
 	 * @param boolean $value    Output from Kohana::cache
 	 * @param boolean $lifetime Lifetime for Kohana::cache
@@ -211,7 +206,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_message
-	 * @covers       Kohana::message
 	 * @param string $file     to pass to Kohana::message
 	 * @param string $key      to pass to Kohana::message
 	 * @param string $default  to pass to Kohana::message
@@ -242,7 +236,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_error_handler
-	 * @covers Kohana::error_handler
 	 * @param boolean $code  Input for Kohana::sanitize
 	 * @param boolean $error  Input for Kohana::sanitize
 	 * @param boolean $file  Input for Kohana::sanitize
@@ -351,7 +344,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 * said array contains unittest
 	 *
 	 * @test
-	 * @covers Kohana::modules
 	 */
 	public function test_modules_returns_array_of_modules()
 	{
@@ -367,7 +359,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 *
 	 * The include paths must contain the apppath and syspath
 	 * @test
-	 * @covers Kohana::include_paths
 	 */
 	public function test_include_paths()
 	{
@@ -391,7 +382,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::sanitize
 	 */
 	public function test_sanitize_array_object()
 	{
@@ -402,7 +392,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::auto_load
 	 */
 	public function test_auto_load_finds_namespaced_class()
 	{
@@ -412,8 +401,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::auto_load
-	 * @covers Kohana::auto_load_lowercase
 	 */
 	public function test_auto_load_returns_false_for_missing_class()
 	{
@@ -423,7 +410,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::auto_load_lowercase
 	 */
 	public function test_auto_load_lowercase()
 	{
@@ -435,7 +421,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 * A directory found in several include paths lists the files of all
 	 *
 	 * @test
-	 * @covers Kohana::list_files
 	 */
 	public function test_list_files_merges_directories_of_all_paths()
 	{
@@ -451,7 +436,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 * Kohana::cache() with a lifetime of 0 deletes the entry
 	 *
 	 * @test
-	 * @covers Kohana::cache
 	 */
 	public function test_cache_deletes_with_lifetime_zero()
 	{
@@ -478,7 +462,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::file_cache
 	 */
 	public function test_file_cache_writes_and_reads()
 	{
@@ -501,7 +484,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::file_cache
 	 */
 	public function test_file_cache_deletes_expired_entries()
 	{
@@ -517,7 +499,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::file_cache
 	 */
 	public function test_file_cache_ignores_corrupt_entries()
 	{
@@ -539,7 +520,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Kohana::file_cache
 	 */
 	public function test_file_cache_returns_false_when_it_cannot_write()
 	{
@@ -570,7 +550,6 @@ class Kohana_CoreTest extends Unittest_TestCase
 	 * Errors that error_reporting leaves out are ignored
 	 *
 	 * @test
-	 * @covers Kohana::error_handler
 	 */
 	public function test_error_handler_ignores_unreported_errors()
 	{

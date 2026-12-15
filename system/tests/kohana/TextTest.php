@@ -30,7 +30,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	 * an empty input was provided
 	 *
 	 * @test
-	 * @covers Text::auto_p
 	 */
 	function test_auto_para_returns_empty_string_on_empty_input()
 	{
@@ -60,7 +59,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	 * in paragraphs
 	 *
 	 * @test
-	 * @covers Text::auto_p
 	 * @dataProvider provider_auto_para_does_not_enclose_html_tags_in_paragraphs
 	 */
 	function test_auto_para_does_not_enclose_html_tags_in_paragraphs(array $tags, $text)
@@ -81,7 +79,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	 * with paragraph tags
 	 *
 	 * @test
-	 * @covers Text::auto_p
 	 */
 	function test_auto_para_encloses_slot_in_paragraph()
 	{
@@ -94,7 +91,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	 * Make sure that multiple new lines are replaced with paragraph tags
 	 *
 	 * @test
-	 * @covers Text::auto_p
 	 */
 	public function test_auto_para_replaces_multiple_newlines_with_paragraph()
 	{
@@ -181,7 +177,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	 * Tests Text::alternate()
 	 *
 	 * @test
-	 * @covers Text::alternate
 	 */
 	function test_alternate_resets_when_called_with_no_params_and_returns_empty_string()
 	{
@@ -357,7 +352,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_similar
-	 * @covers Text::similar
 	 */
 	function test_similar($expected, $words)
 	{
@@ -512,7 +506,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	 * It was updated in 6c199366efc1115545ba13108b876acc66c54b2d to respect word boundaries
 	 *
 	 * @test
-	 * @covers Text::auto_link_emails
 	 * @ticket 2772
 	 */
 	function test_auto_link_emails_respects_word_boundaries()
@@ -844,4 +837,32 @@ class Kohana_TextTest extends Unittest_TestCase
 
 	}
 
+	/**
+	 * @test
+	 */
+	public function test_random_alnum_has_a_letter_and_a_digit()
+	{
+		mt_srand(1);
+
+		try
+		{
+			for ($i = 0; $i < 200; $i++)
+			{
+				$this->assertMatchesRegularExpression('/^(?=.*[0-9])(?=.*[a-zA-Z])[0-9a-zA-Z]{2}$/', Text::random(NULL, 2));
+			}
+		}
+		finally
+		{
+			mt_srand();
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_user_agent_without_a_version()
+	{
+		$this->assertSame('Firefox', Text::user_agent('Firefox', 'browser'));
+		$this->assertFalse(Text::user_agent('Firefox', 'version'));
+	}
 }

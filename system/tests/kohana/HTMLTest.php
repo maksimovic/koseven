@@ -395,7 +395,6 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 	 * Test for HTML::file_anchor()
 	 *
 	 * @test
-	 * @covers HTML::file_anchor
 	 * @dataProvider provider_file_anchor
 	 */
 	public function test_file_anchor($expected, array $attributes, $file, $title = NULL, $protocol = NULL, $index = FALSE)
@@ -456,4 +455,28 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 		);
 	}
 
+	/**
+	 * @test
+	 */
+	public function test_entities()
+	{
+		$this->assertSame('&lt;a title=&quot;&eacute;&quot;&gt;&amp;amp;&lt;/a&gt;', HTML::entities('<a title="é">&amp;</a>'));
+		$this->assertSame('&lt;b&gt;&amp;&lt;/b&gt;', HTML::entities('<b>&amp;</b>', FALSE));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_anchor_to_the_base_url()
+	{
+		$this->assertSame('<a href="/kohana/index.php/">Home</a>', HTML::anchor('', 'Home'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_file_anchor_is_titled_by_the_file_name()
+	{
+		$this->assertSame('<a href="/kohana/media/report.pdf">report.pdf</a>', HTML::file_anchor('media/report.pdf'));
+	}
 }

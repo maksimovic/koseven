@@ -299,7 +299,6 @@ TESTTEXT;
 	 * Tests [Cache::delete_all()] works as specified
 	 *
 	 * @return  void
-	 * @uses    Kohana_CacheBasicMethodsTest::provider_set_get()
 	 */
 	public function test_delete_all()
 	{

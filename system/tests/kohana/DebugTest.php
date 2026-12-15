@@ -37,7 +37,6 @@ class Kohana_DebugTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_vars
-	 * @covers Debug::vars
 	 * @param boolean $thing    The thing to debug
 	 * @param boolean $expected Output for Debug::vars
 	 */
@@ -70,7 +69,6 @@ class Kohana_DebugTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_debug_path
-	 * @covers Debug::path
 	 * @param boolean $path     Input for Debug::path
 	 * @param boolean $expected Output for Debug::path
 	 */
@@ -114,13 +112,126 @@ class Kohana_DebugTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_dump
-	 * @covers Debug::dump
-	 * @covers Debug::_dump
 	 * @param object $exception exception to test
 	 * @param string $expected  expected output
 	 */
 	public function test_dump($input, $length, $limit, $expected)
 	{
 		$this->assertEquals($expected, Debug::dump($input, $length, $limit));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_vars_of_nothing()
+	{
+		$this->assertNull(Debug::vars());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_dump_resources()
+	{
+		$file = fopen(__FILE__, 'r');
+
+		try
+		{
+			$this->assertSame('<small>resource</small><span>(stream)</span> '.Debug::path(__FILE__), Debug::dump($file));
+		}
+		finally
+		{
+			fclose($file);
+		}
+
+		$this->assertSame('<small>resource</small><span>(stream-context)</span>', Debug::dump(stream_context_create()));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_dump_stops_at_recursion_and_depth()
+	{
+		$array = ['value'];
+		$array['self'] = & $array;
+
+		$this->assertStringContainsString('*RECURSION*', Debug::dump($array));
+
+		$object = new stdClass;
+		$object->child = new stdClass;
+		$object->child->name = 'deep';
+
+		$dump = Debug::dump($object, 128, 1);
+		$this->assertStringContainsString('...', $dump);
+		$this->assertStringNotContainsString('deep', $dump);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_source_of_an_unreadable_file()
+	{
+		$this->assertFalse(Debug::source(__DIR__.'/missing.php', 1));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_trace_of_the_current_call()
+	{
+		$trace = Debug::trace();
+
+		$this->assertSame('Kohana_Debug::trace', $trace[0]['function']);
+		$this->assertSame('Kohana_DebugTest->test_trace_of_the_current_call', $trace[1]['function']);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_trace_names_the_arguments_it_can()
+	{
+		$trace = Debug::trace([
+			['line' => 1],
+			['file' => __FILE__, 'line' => 2, 'function' => 'include', 'args' => ['/app/file.php', 'extra']],
+			['function' => 'require'],
+			['function' => 'kohana_debugtest_function', 'args' => ['a', 'more']],
+			['function' => 'count', 'class' => 'ArrayObject', 'type' => '->', 'args' => ['first']],
+			['function' => 'strlen', 'class' => 'Kohana_DebugTest_Magic', 'type' => '::', 'args' => ['name', ['argument']]],
+			['function' => '{closure}', 'args' => ['value']],
+		]);
+
+		$this->assertSame([
+			['include', ['/app/file.php']],
+			['require', []],
+			['kohana_debugtest_function', ['first' => 'a', 1 => 'more']],
+			['ArrayObject->count', ['first']],
+			['Kohana_DebugTest_Magic::strlen', ['name' => 'name', 'arguments' => ['argument']]],
+			['{closure}', ['value']],
+		], array_map(function ($step) {
+			return [$step['function'], $step['args']];
+		}, $trace));
+
+		$this->assertSame(__FILE__, $trace[0]['file']);
+		$this->assertSame(2, $trace[0]['line']);
+		$this->assertIsString($trace[0]['source']);
+	}
+}
+
+/**
+ * A function with one named parameter
+ */
+function kohana_debugtest_function($first)
+{
+	return $first;
+}
+
+/**
+ * Handles calls to methods it does not have
+ */
+class Kohana_DebugTest_Magic
+{
+	public function __call($name, $arguments)
+	{
+		return NULL;
 	}
 }

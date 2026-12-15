@@ -75,7 +75,6 @@ class Kohana_UploadTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_size
-	 * @covers upload::size
 	 * @param string $field the files field to test
 	 * @param string $bytes valid bite size
 	 * @param array $environment set the $_FILES array
@@ -92,7 +91,6 @@ class Kohana_UploadTest extends Unittest_TestCase
 	 * size() should throw an exception of the supplied max size is invalid
 	 *
 	 * @test
-	 * @covers upload::size
 	 */
 	public function test_size_throws_exception_for_invalid_size()
 	{
@@ -184,7 +182,6 @@ class Kohana_UploadTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_valid
-	 * @covers Upload::valid
 	 */
 	public function test_valid($expected, $file)
 	{
@@ -201,7 +198,6 @@ class Kohana_UploadTest extends Unittest_TestCase
 	 * Tests Upload::type
 	 *
 	 * @test
-	 * @covers Upload::type
 	 */
 	public function test_type()
 	{
@@ -220,5 +216,17 @@ class Kohana_UploadTest extends Unittest_TestCase
 		$this->assertTrue(Upload::type($_FILES['unit_test'], ['jpg', 'png', 'gif']));
 
 		$this->assertFalse(Upload::type($_FILES['unit_test'], ['docx']));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_files_that_were_not_uploaded()
+	{
+		$file = ['name' => 'source.php', 'type' => 'text/plain', 'tmp_name' => __FILE__, 'error' => UPLOAD_ERR_OK, 'size' => filesize(__FILE__)];
+
+		$this->assertFalse(Upload::save($file));
+		$this->assertFalse(Upload::image($file));
+		$this->assertTrue(Upload::type(['error' => UPLOAD_ERR_NO_FILE] + $file, ['jpg']));
 	}
 }

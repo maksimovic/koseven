@@ -1532,4 +1532,102 @@ class Kohana_HTTP_HeaderTest extends Unittest_TestCase {
 	{
 		return $headers;
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_offset_set_without_replacing_adds_to_a_list()
+	{
+		$header = new HTTP_Header(['x-list' => ['a', 'b']]);
+		$header->offsetSet('X-List', 'c', FALSE);
+
+		$this->assertSame(['a', 'b', 'c'], $header['x-list']);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_accepts_at_quality_of_a_file_extension()
+	{
+		$header = new HTTP_Header(['accept' => 'text/html;q=0.8, application/json;q=0.5']);
+
+		$this->assertSame(0.5, $header->accepts_at_quality('json'));
+		$this->assertFalse($header->accepts_at_quality('unittest'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_accepts_without_the_accept_headers()
+	{
+		$header = new HTTP_Header;
+
+		$this->assertSame(1.0, $header->accepts_charset_at_quality('utf-8'));
+		$this->assertSame(1.0, $header->accepts_encoding_at_quality('gzip'));
+		$this->assertSame(1.0, $header->accepts_language_at_quality('en-us'));
+		$this->assertSame('en', $header->preferred_language(['en', 'fr']));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_language_matched_by_the_wildcard_has_its_quality()
+	{
+		$header = new HTTP_Header(['accept-language' => 'fr;q=0.5, *;q=0.1']);
+
+		$this->assertSame(0.1, $header->accepts_language_at_quality('de'));
+		$this->assertSame(0.0, $header->accepts_language_at_quality('de', TRUE));
+		$this->assertSame('fr', $header->preferred_language(['de', 'fr']));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_accepts_charset_falls_back_to_iso_8859_1()
+	{
+		$header = new HTTP_Header(['accept-charset' => 'iso-8859-5']);
+
+		$this->assertSame(1.0, $header->accepts_charset_at_quality('iso-8859-1'));
+		$this->assertSame(0.0, $header->accepts_charset_at_quality('utf-8'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_accepts_identity_encoding_unless_explicit()
+	{
+		$header = new HTTP_Header(['accept-encoding' => 'gzip']);
+
+		$this->assertSame(1.0, $header->accepts_encoding_at_quality('identity'));
+		$this->assertSame(0.0, $header->accepts_encoding_at_quality('identity', TRUE));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_send_headers_joins_lists_and_adds_cookies()
+	{
+		$response = Response::factory()->headers('x-list', ['a', 'b']);
+		$response->cookie('name', 'value');
+
+		$headers = $response->send_headers(FALSE, [$this, 'send_headers_handler']);
+
+		$this->assertContains('X-List: a, b', $headers);
+		$this->assertSame('value', $headers['Set-Cookie']['name']['value']);
+	}
+
+	/**
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_send_headers_to_php()
+	{
+		$this->setEnvironment(['Cookie::$salt' => 'unittest salt']);
+
+		$response = Response::factory()->headers('x-unittest', 'sent');
+		$response->cookie('name', 'value');
+
+		$this->assertSame($response, $response->send_headers());
+	}
 } // End Kohana_HTTP_HeaderTest

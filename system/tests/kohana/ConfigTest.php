@@ -23,7 +23,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * no readers attached
 	 *
 	 * @test
-	 * @covers Config
 	 */
 	public function test_initially_there_are_no_sources()
 	{
@@ -37,7 +36,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * adds the specified reader to the config object
 	 *
 	 * @test
-	 * @covers Config::attach
 	 */
 	public function test_attach_adds_reader_and_returns_this()
 	{
@@ -54,7 +52,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * should prepend the reader to the front of the readers queue
 	 *
 	 * @test
-	 * @covers Config::attach
 	 */
 	public function test_attach_adds_reader_to_front_of_queue()
 	{
@@ -84,7 +81,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * phpunit to append the reader rather than prepend
 	 *
 	 * @test
-	 * @covers Config::attach
 	 */
 	public function test_attach_can_add_reader_to_end_of_queue()
 	{
@@ -102,7 +98,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * Calling detach() on a config object should remove it from the queue of readers
 	 *
 	 * @test
-	 * @covers Config::detach
 	 */
 	public function test_detach_removes_reader_and_returns_this()
 	{
@@ -134,7 +129,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * detach() should return $this even if the specified reader does not exist
 	 *
 	 * @test
-	 * @covers Config::detach
 	 */
 	public function test_detach_returns_this_even_when_reader_dnx()
 	{
@@ -149,7 +143,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * Config::load() should load the group and return the requested variable
 	 *
 	 * @test
-	 * @covers Config::load
 	 */
 	public function test_load_can_get_var_from_dot_path()
 	{
@@ -174,7 +167,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * a var
 	 *
 	 * @test
-	 * @covers Config::load
 	 */
 	public function test_load_can_get_var_from_dot_path_for_loaded_group()
 	{
@@ -200,7 +192,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * a kohana exception
 	 *
 	 * @test
-	 * @covers Config::load
 	 */
 	public function test_load_throws_exception_if_there_are_no_sources()
 	{
@@ -235,7 +226,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_load_throws_exception_if_no_group_is_given
-	 * @covers Config::load
 	 */
 	public function test_load_throws_exception_if_invalid_group($value)
 	{
@@ -254,7 +244,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * writers in the queue
 	 *
 	 * @test
-	 * @covers Kohana_Config
 	 */
 	public function test_write_config_passes_changed_config_to_all_writers()
 	{
@@ -284,7 +273,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * of the stack is overriden by config at the top
 	 *
 	 * @test
-	 * @covers Config::load
 	 */
 	public function test_config_is_loaded_from_top_to_bottom_of_stack()
 	{
@@ -331,7 +319,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 * a group is requested more than once the first instance should be returned
 	 *
 	 * @test
-	 * @covers Config::load
 	 */
 	public function test_load_reuses_config_groups()
 	{
@@ -356,7 +343,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	 *
 	 * @TODO This test sucks due to limitations in the phpunit mock generator.  MAKE THIS AWESOME AGAIN!
 	 * @test
-	 * @covers Kohana_Config::copy
 	 */
 	public function test_copy_copies_merged_config_to_all_writers()
 	{

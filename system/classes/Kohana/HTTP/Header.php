@@ -810,9 +810,9 @@ class Kohana_HTTP_Header extends ArrayObject {
 			}
 		}
 
-		if ($explicit === FALSE AND isset($this->_accept_language['*']))
+		if ($explicit === FALSE AND isset($this->_accept_language['*']['*']))
 		{
-			return $this->_accept_language['*'];
+			return $this->_accept_language['*']['*'];
 		}
 
 		return (float) 0;
@@ -829,7 +829,7 @@ class Kohana_HTTP_Header extends ArrayObject {
 	protected static function _parse_language_header_as_list($language = NULL)
 	{
 		$languages = [];
-		$language  = explode(',', strtolower($language));
+		$language  = explode(',', strtolower($language ?? ''));
 
 		foreach ($language as $lang)
 		{

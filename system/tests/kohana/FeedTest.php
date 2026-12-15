@@ -47,7 +47,6 @@ class Kohana_FeedTest extends Unittest_TestCase
 	 *
 	 * @test
 	 * @dataProvider provider_parse
-	 * @covers feed::parse
 	 * @param string  $source   URL to test
 	 * @param integer $expected Count of items
 	 */
@@ -120,7 +119,6 @@ class Kohana_FeedTest extends Unittest_TestCase
 	 *
 	 * @dataProvider provider_create
 	 *
-	 * @covers feed::create
 	 *
 	 * @param string  $info     info to pass
 	 * @param integer $items    items to add
@@ -136,5 +134,50 @@ class Kohana_FeedTest extends Unittest_TestCase
 		{
 			$this->assertTag($matcher_image, Feed::create($info, $items), '', FALSE);
 		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_parse_stops_at_the_limit()
+	{
+		$this->assertCount(1, Feed::parse(realpath(__DIR__.'/../test_data/feeds/activity.atom'), 1));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_parse_of_text_that_is_not_a_feed()
+	{
+		$this->assertSame([], Feed::parse('<not a feed'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_create_makes_urls_of_image_uris()
+	{
+		$this->setEnvironment([
+			'Kohana::$base_url'   => '/',
+			'Kohana::$index_file' => '',
+			'HTTP_HOST'           => 'example.com',
+			'url.trusted_hosts'   => ['example\.com'],
+		]);
+
+		$feed = Feed::create(['image' => ['link' => 'news', 'url' => 'media/logo.png', 'title' => 'News']], []);
+
+		$this->assertStringContainsString('<link>http://example.com/news</link>', $feed);
+		$this->assertStringContainsString('<url>http://example.com/media/logo.png</url>', $feed);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_create_needs_a_complete_image()
+	{
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage('Feed images require a link, url, and title');
+
+		Feed::create(['image' => ['link' => 'news']], []);
 	}
 }

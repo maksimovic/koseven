@@ -94,7 +94,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::init
 	 */
 	public function test_init_applies_settings()
 	{
@@ -130,7 +129,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::init
 	 */
 	public function test_init_runs_once()
 	{
@@ -145,7 +143,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::init
 	 */
 	public function test_init_sets_error_and_exception_handlers()
 	{
@@ -165,7 +162,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::init
 	 */
 	public function test_init_rejects_an_unwritable_cache_dir()
 	{
@@ -187,7 +183,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::init
 	 */
 	public function test_init_reports_a_cache_dir_it_cannot_create()
 	{
@@ -213,9 +208,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::init
-	 * @covers Kohana::find_file
-	 * @covers Kohana::shutdown_handler
 	 */
 	public function test_caching_of_file_paths()
 	{
@@ -249,7 +241,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::deinit
 	 */
 	public function test_deinit_resets_the_framework()
 	{
@@ -274,7 +265,6 @@ class Kohana_CoreInitTest extends Unittest_TestCase
 	 * @test
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
-	 * @covers Kohana::shutdown_handler
 	 */
 	public function test_shutdown_handler_does_nothing_before_init()
 	{

@@ -61,7 +61,6 @@ class Kohana_NumTest extends Unittest_TestCase
 	 * Tests Num::bytes()
 	 *
 	 * @test
-	 * @covers Num::bytes
 	 * @dataProvider provider_bytes
 	 * @param integer Expected Value
 	 * @param string  Input value
@@ -203,5 +202,15 @@ class Kohana_NumTest extends Unittest_TestCase
 		{
 			$this->assertSame($expected[$i], Num::round($input, $precision, $mode, FALSE));
 		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_round_natively()
+	{
+		$this->assertSame(3.0, Num::round(2.5));
+		$this->assertSame(2.0, Num::round(2.5, 0, Num::ROUND_HALF_EVEN));
+		$this->assertSame(1.96, Num::round(1.955, 2));
 	}
 }

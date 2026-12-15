@@ -29,9 +29,6 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 	 */
 	public function _send_message(Request $request, Response $response)
 	{
-		// Calculate stream mode
-		$mode = ($request->method() === HTTP_Request::GET) ? 'r' : 'r+';
-
 		// Process cookies
 		if ($cookies = $request->cookie())
 		{
@@ -47,23 +44,31 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 		}
 
 		// Set the content length
-		$request->headers('content-length', (string) strlen($body));
+		$request->headers('content-length', (string) strlen($body ?? ''));
 
 		list($protocol) = explode('/', $request->protocol());
 
 		// Create the context
 		$options = [
 			strtolower($protocol) => [
-				'method'     => $request->method(),
-				'header'     => (string) $request->headers(),
-				'content'    => $body
+				'method'        => $request->method(),
+				'header'        => (string) $request->headers(),
+				'content'       => $body,
+				'ignore_errors' => TRUE,
 			]
 		];
 
 		// Create the context stream
 		$context = stream_context_create($options);
 
-		stream_context_set_option($context, $this->_options);
+		if (PHP_VERSION_ID >= 80300)
+		{
+			stream_context_set_options($context, $this->_options);
+		}
+		else
+		{
+			stream_context_set_option($context, $this->_options);
+		}
 
 		$uri = $request->uri();
 
@@ -72,7 +77,7 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 			$uri .= '?'.http_build_query($query, '', '&');
 		}
 
-		$stream = fopen($uri, $mode, FALSE, $context);
+		$stream = fopen($uri, 'r', FALSE, $context);
 
 		$meta_data = stream_get_meta_data($stream);
 

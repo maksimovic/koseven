@@ -73,7 +73,6 @@ class Kohana_Database_Result_CachedTest extends Unittest_TestCase
 	 * Database_MySQLi_Result::current() and application code rely on it.
 	 *
 	 * @test
-	 * @covers Database_Result_Cached::seek
 	 */
 	public function test_seek_returns_true_for_existing_offset()
 	{
@@ -86,7 +85,6 @@ class Kohana_Database_Result_CachedTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Result_Cached::seek
 	 */
 	public function test_seek_returns_false_for_missing_offset()
 	{
@@ -99,7 +97,6 @@ class Kohana_Database_Result_CachedTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Result_Cached::current
 	 */
 	public function test_current_returns_null_past_the_end()
 	{
@@ -114,7 +111,6 @@ class Kohana_Database_Result_CachedTest extends Unittest_TestCase
 
 	/**
 	 * @test
-	 * @covers Database_Result_Cached::current
 	 */
 	public function test_iterates_all_rows()
 	{
@@ -128,7 +124,6 @@ class Kohana_Database_Result_CachedTest extends Unittest_TestCase
 	 * Cached results exist so they can be serialized into a cache.
 	 *
 	 * @test
-	 * @covers Database_Result_Cached::seek
 	 */
 	public function test_survives_serialization()
 	{
@@ -143,8 +138,6 @@ class Kohana_Database_Result_CachedTest extends Unittest_TestCase
 	 * current() without return types; that must keep working.
 	 *
 	 * @test
-	 * @covers Database_Result_Cached::seek
-	 * @covers Database_Result_Cached::current
 	 */
 	public function test_untyped_subclass_overrides_still_work()
 	{
