@@ -164,7 +164,7 @@ class Kohana_Kohana_Exception extends Exception {
     public static function text($e)
     {
         if ( ! $e instanceof Exception AND ! $e instanceof Throwable )
-            throw InvalidArgumentException;
+            throw new InvalidArgumentException('Expected an exception or error, got '.(is_object($e) ? get_class($e) : gettype($e)));
 
         return sprintf('%s [ %s ]: %s ~ %s [ %d ]',
             get_class($e), $e->getCode(), strip_tags($e->getMessage()), Debug::path($e->getFile()), $e->getLine());
@@ -180,7 +180,7 @@ class Kohana_Kohana_Exception extends Exception {
     public static function response($e)
     {
         if ( ! $e instanceof Exception AND ! $e instanceof Throwable )
-            throw InvalidArgumentException;
+            throw new InvalidArgumentException('Expected an exception or error, got '.(is_object($e) ? get_class($e) : gettype($e)));
 
         try
         {
