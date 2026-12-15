@@ -39,7 +39,7 @@ class Bench_URLSite extends Codebench {
 	public function bench_original($uri)
 	{
 		// Get the path from the URI
-		$path = trim(parse_url($uri, PHP_URL_PATH), '/');
+		$path = trim(parse_url($uri, PHP_URL_PATH) ?? '', '/');
 
 		if ($query = parse_url($uri, PHP_URL_QUERY))
 		{
