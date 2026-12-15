@@ -13,4 +13,12 @@
 class Kohana_Database_Driver_PDOMySQLTest extends Database_Driver_MySQLTestCase
 {
 	protected $_type = 'PDO';
+
+	/**
+	 * Only SQLite connections use the driver's own class on PHP 8.4
+	 */
+	public function test_connection_is_plain_pdo()
+	{
+		$this->assertSame('PDO', get_class(self::readAttribute($this->db, '_connection')));
+	}
 }

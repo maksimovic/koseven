@@ -51,8 +51,12 @@ class Kohana_Database_PDO extends Database {
 
 		try
 		{
-			// Create a new PDO connection
-			$this->_connection = new PDO($dsn, $username, $password, $options);
+			// Create a new PDO connection. For SQLite on PHP 8.4 and newer it
+			// is a Pdo\Sqlite, whose createFunction() and createAggregate()
+			// replace PDO methods PHP 8.5 deprecates.
+			$this->_connection = (PHP_VERSION_ID >= 80400 AND strncasecmp($dsn, 'sqlite:', 7) === 0)
+				? PDO::connect($dsn, $username, $password, $options)
+				: new PDO($dsn, $username, $password, $options);
 		}
 		catch (PDOException $e)
 		{
@@ -86,9 +90,10 @@ class Kohana_Database_PDO extends Database {
 	{
 		$this->_connection or $this->connect();
 
-		// PHP 8.5 deprecates this method in favour of Pdo\Sqlite, which needs
-		// PHP 8.4. It remains until PHP 9, so its notice is silenced.
-		return @$this->_connection->sqliteCreateAggregate(
+		if ($this->_connection instanceof Pdo\Sqlite)
+			return $this->_connection->createAggregate($name, $step, $final, $arguments);
+
+		return $this->_connection->sqliteCreateAggregate(
 			$name, $step, $final, $arguments
 		);
 	}
@@ -110,9 +115,10 @@ class Kohana_Database_PDO extends Database {
 	{
 		$this->_connection or $this->connect();
 
-		// PHP 8.5 deprecates this method in favour of Pdo\Sqlite, which needs
-		// PHP 8.4. It remains until PHP 9, so its notice is silenced.
-		return @$this->_connection->sqliteCreateFunction(
+		if ($this->_connection instanceof Pdo\Sqlite)
+			return $this->_connection->createFunction($name, $callback, $arguments);
+
+		return $this->_connection->sqliteCreateFunction(
 			$name, $callback, $arguments
 		);
 	}

@@ -471,6 +471,26 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 	}
 
 	/**
+	 * On PHP 8.4 and newer a SQLite connection is a Pdo\Sqlite, whose
+	 * createFunction() and createAggregate() PHP 8.5 does not deprecate
+	 *
+	 * @test
+	 * @covers Database_PDO::connect
+	 */
+	public function test_sqlite_connection_is_driver_specific_on_php_84()
+	{
+		if (PHP_VERSION_ID < 80400)
+		{
+			$this->markTestSkipped('Pdo\Sqlite needs PHP 8.4.');
+		}
+
+		$db = $this->database();
+		$db->connect();
+
+		$this->assertInstanceOf('Pdo\Sqlite', self::readAttribute($db, '_connection'));
+	}
+
+	/**
 	 * @test
 	 * @covers Database_PDO::connect
 	 */
