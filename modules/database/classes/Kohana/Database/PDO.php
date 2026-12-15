@@ -179,7 +179,9 @@ class Kohana_Database_PDO extends Database {
 			}
 			elseif (is_string($as_object))
 			{
-				$result->setFetchMode(PDO::FETCH_CLASS, $as_object, $params);
+				// The constructor gets the parameters in order. PHP 8 would pass
+				// string keys as named arguments, which 7.4 ignored.
+				$result->setFetchMode(PDO::FETCH_CLASS, $as_object, ($params === NULL) ? NULL : array_values($params));
 			}
 			else
 			{

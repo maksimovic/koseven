@@ -61,7 +61,9 @@ class Kohana_Database_MySQLi_Result extends Database_Result {
 		elseif (is_string($this->_as_object))
 		{
 			// Return an object of given class name
-			return $this->_result->fetch_object($this->_as_object, (array) $this->_object_params);
+			// The constructor gets the parameters in order. PHP 8 would pass
+			// string keys as named arguments, which 7.4 ignored.
+			return $this->_result->fetch_object($this->_as_object, array_values((array) $this->_object_params));
 		}
 		else
 		{
