@@ -101,7 +101,7 @@ class Kohana_Arr {
 		}
 		else
 		{
-			if (array_key_exists($path, $array))
+			if (Arr::_key_exists($path, $array))
 			{
 				// No need to do extra processing
 				return $array[$path];
@@ -626,6 +626,31 @@ class Kohana_Arr {
 			}
 		}
 		return $flat;
+	}
+
+	/**
+	 * Checks if a key exists the way array_key_exists() did before PHP 8,
+	 * which deprecates objects as its second argument in 7.4 and rejects
+	 * them in 8.0. For ArrayObject and ArrayIterator it checked their
+	 * storage, for any other object its public properties.
+	 *
+	 * @param   mixed               $key
+	 * @param   array|Traversable   $array
+	 * @return  boolean
+	 */
+	protected static function _key_exists($key, $array)
+	{
+		if (is_array($array))
+		{
+			return array_key_exists($key, $array);
+		}
+
+		if ($array instanceof ArrayObject OR $array instanceof ArrayIterator)
+		{
+			return array_key_exists($key, $array->getArrayCopy());
+		}
+
+		return array_key_exists($key, get_object_vars($array));
 	}
 
 }

@@ -443,6 +443,15 @@ class Kohana_ArrTest extends Unittest_TestCase
 			// Path as array, issue #3260
 			[$array['users'][2]['name'], $array, ['users', 2, 'name']],
 			[$array['object']['iterator'], $array, 'object.iterator'],
+			// Keys of an iterable object are looked up like array keys: a
+			// key holding NULL exists, so the default is not returned
+			[TRUE, new ArrayObject(['iterator' => TRUE]), 'iterator'],
+			[NULL, new ArrayObject(['empty' => NULL]), 'empty', 'default'],
+			['default', new ArrayObject(['empty' => NULL]), 'missing', 'default'],
+			[TRUE, new ArrayObject(['dotted.key' => TRUE]), 'dotted.key'],
+			[TRUE, new ArrayIterator(['iterator' => TRUE]), 'iterator'],
+			[NULL, new ArrayIterator(['empty' => NULL]), 'empty', 'default'],
+			['awesome', new Config_Group(Kohana::$config, 'test', ['kohana' => 'awesome']), 'kohana'],
 		];
 	}
 
