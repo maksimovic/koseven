@@ -167,8 +167,9 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 		}
 		catch (ErrorException $e)
 		{
-			// Handle ErrorException caused by failed unserialization
-			if ($e->getCode() === E_NOTICE)
+			// Handle ErrorException caused by failed unserialization, a notice
+			// before PHP 8.3 and a warning since
+			if ($e->getCode() === E_NOTICE OR $e->getCode() === E_WARNING)
 			{
 				throw new Cache_Exception(__METHOD__.' failed to unserialize cached object with message : '.$e->getMessage());
 			}
@@ -229,8 +230,9 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 		}
 		catch (ErrorException $e)
 		{
-			// If serialize through an error exception
-			if ($e->getCode() === E_NOTICE)
+			// If serialize throws an error exception, a notice before PHP 8.0
+			// and a warning since
+			if ($e->getCode() === E_NOTICE OR $e->getCode() === E_WARNING)
 			{
 				// Throw a caching error
 				throw new Cache_Exception(__METHOD__.' failed to serialize data for caching with message : '.$e->getMessage());
