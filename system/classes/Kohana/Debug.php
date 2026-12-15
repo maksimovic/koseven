@@ -182,7 +182,9 @@ class Kohana_Debug {
 			// Indentation for this variable
 			$space = str_repeat($s = '    ', $level);
 
-			$hash = spl_object_hash($var);
+			// spl_object_hash() is deprecated since PHP 8.6. Since 8.1 it
+			// returns exactly this, older versions mask the id.
+			$hash = (PHP_VERSION_ID >= 80100) ? sprintf('%016x0000000000000000', spl_object_id($var)) : spl_object_hash($var);
 
 			// Objects that are being dumped
 			static $objects = [];
@@ -344,7 +346,7 @@ class Kohana_Debug {
 	 * @param   array   $trace
 	 * @return  string
 	 */
-	public static function trace(array $trace = NULL)
+	public static function trace(?array $trace = NULL)
 	{
 		if ($trace === NULL)
 		{

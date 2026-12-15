@@ -317,7 +317,7 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 				try
 				{
 					// Handle ignore files
-					if (in_array($file->getFilename(), $this->config('ignore_on_delete')))
+					if (in_array($file->getFilename(), (array) $this->config('ignore_on_delete')))
 					{
 						$delete = FALSE;
 					}

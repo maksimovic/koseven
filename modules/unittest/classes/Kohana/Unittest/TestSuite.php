@@ -36,10 +36,10 @@ abstract class Kohana_Unittest_TestSuite extends TestSuite
      * @return PHPUnit_Framework_TestResult
      * @throws InvalidArgumentException
      */
-    public function run(TestResult $result = NULL): TestResult
+    public function run(?TestResult $result = NULL): TestResult
     {
 		// Get the code coverage filter from the suite's result object
-		$coverage = $result->getCodeCoverage();
+		$coverage = $result ? $result->getCodeCoverage() : NULL;
 		
 		if ($coverage)
 		{
@@ -48,6 +48,12 @@ abstract class Kohana_Unittest_TestSuite extends TestSuite
 			// Apply the white and blacklisting
 			foreach ($this->_filter_calls as $method => $args)
 			{
+				// php-code-coverage 9 renamed addFileToWhitelist() to includeFile()
+				if ($method === 'addFileToWhitelist' AND method_exists($coverage_filter, 'includeFile'))
+				{
+					$method = 'includeFile';
+				}
+
 				foreach ($args as $arg)
 				{
 					$coverage_filter->$method($arg);

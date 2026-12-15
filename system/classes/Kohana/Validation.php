@@ -60,6 +60,7 @@ class Kohana_Validation implements ArrayAccess {
 	 * @param   mixed    $value     value to set
 	 * @return  void
 	 */
+	#[\ReturnTypeWillChange]
 	public function offsetSet($offset, $value)
 	{
 		throw new Kohana_Exception('Validation objects are read-only.');
@@ -72,6 +73,7 @@ class Kohana_Validation implements ArrayAccess {
 	 * @param   string  $offset key to check
 	 * @return  bool    whether the key is set
 	 */
+	#[\ReturnTypeWillChange]
 	public function offsetExists($offset)
 	{
 		return isset($this->_data[$offset]);
@@ -85,6 +87,7 @@ class Kohana_Validation implements ArrayAccess {
 	 * @param   string  $offset key to unset
 	 * @return  void
 	 */
+	#[\ReturnTypeWillChange]
 	public function offsetUnset($offset)
 	{
 		throw new Kohana_Exception('Validation objects are read-only.');
@@ -97,6 +100,7 @@ class Kohana_Validation implements ArrayAccess {
 	 * @param   string  $offset key to return
 	 * @return  mixed   value from array
 	 */
+	#[\ReturnTypeWillChange]
 	public function offsetGet($offset)
 	{
 		return $this->_data[$offset];
@@ -208,7 +212,7 @@ class Kohana_Validation implements ArrayAccess {
 	 * @param   array       $params extra parameters for the rule
 	 * @return  $this
 	 */
-	public function rule($field, $rule, array $params = NULL)
+	public function rule($field, $rule, ?array $params = NULL)
 	{
 		if ($params === NULL)
 		{
@@ -456,7 +460,7 @@ class Kohana_Validation implements ArrayAccess {
 	 * @param   array   $params
 	 * @return  $this
 	 */
-	public function error($field, $error, array $params = NULL)
+	public function error($field, $error, ?array $params = NULL)
 	{
 		$this->_errors[$field] = [$error, $params];
 
@@ -541,11 +545,16 @@ class Kohana_Validation implements ArrayAccess {
 						continue;
 					}
 
+					// The key PHP uses for the value: '' for NULL and an integer for
+					// a float. PHP 8.1 deprecates fractional floats as keys and 8.5
+					// deprecates NULL, so convert them the same way first.
+					$label_key = ($value === NULL) ? '' : (is_float($value) ? (int) $value : $value);
+
 					// Check if a label for this parameter exists
-					if (isset($this->_labels[$value]))
+					if (isset($this->_labels[$label_key]))
 					{
 						// Use the label as the value, eg: related field name for "matches"
-						$value = $this->_labels[$value];
+						$value = $this->_labels[$label_key];
 
 						if ($translate)
 						{

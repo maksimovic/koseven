@@ -268,8 +268,9 @@ class Kohana_Request implements HTTP_Request {
 				throw new Kohana_Exception('Unable to detect the URI using PATH_INFO, REQUEST_URI, PHP_SELF or REDIRECT_URL');
 			}
 
-			// Get the path from the base URL, including the index file
-			$base_url = parse_url(Kohana::$base_url, PHP_URL_PATH);
+			// Get the path from the base URL, including the index file. A base
+			// URL without a path gives '': strpos() deprecates NULL in PHP 8.1
+			$base_url = (string) parse_url(Kohana::$base_url ?? '', PHP_URL_PATH);
 
 			if (strpos($uri, $base_url) === 0)
 			{
@@ -498,7 +499,7 @@ class Kohana_Request implements HTTP_Request {
 	 * @param   array    $accepts  Default values
 	 * @return  array
 	 */
-	protected static function _parse_accept( & $header, array $accepts = NULL)
+	protected static function _parse_accept( & $header, ?array $accepts = NULL)
 	{
 		if ( ! empty($header))
 		{
@@ -812,7 +813,7 @@ class Kohana_Request implements HTTP_Request {
 	 * @param   string $route
 	 * @return  mixed
 	 */
-	public function route(Route $route = NULL)
+	public function route(?Route $route = NULL)
 	{
 		if ($route === NULL)
 		{
@@ -892,7 +893,7 @@ class Kohana_Request implements HTTP_Request {
 	 * @return  Request_Client
 	 * @return  self
 	 */
-	public function client(Request_Client $client = NULL)
+	public function client(?Request_Client $client = NULL)
 	{
 		if ($client === NULL)
 			return $this->_client;
@@ -1233,7 +1234,7 @@ class Kohana_Request implements HTTP_Request {
 		}
 		else
 		{
-			$body = http_build_query($post, NULL, '&');
+			$body = http_build_query($post, '', '&');
 			$this->body($body)
 				->headers('content-type', 'application/x-www-form-urlencoded; charset='.Kohana::$charset);
 		}

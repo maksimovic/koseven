@@ -33,7 +33,7 @@ class Kohana_Encrypt {
 	 * @param   string  $name   configuration group name
 	 * @return  Encrypt
 	 */
-	public static function instance($name = NULL, array $config = NULL)
+	public static function instance($name = NULL, ?array $config = NULL)
 	{
 		if ($name === NULL)
 		{
@@ -64,11 +64,14 @@ class Kohana_Encrypt {
 	}
 
 	/**
-	 * Creates a new mcrypt wrapper.
+	 * Creates a new encryption wrapper. A config array names its engine
+	 * as type: openssl, or mcrypt. Without a type, the engine is mcrypt
+	 * when the mcrypt extension is loaded, and openssl otherwise. A key
+	 * string, with mcrypt mode and cipher, always uses mcrypt.
 	 *
-	 * @param   string  $key_config    encryption key or config array
-	 * @param   string  $mode          encryption mode
-	 * @param   string  $cipher        encryption cipher
+	 * @param   string|array  $key_config    encryption key or config array
+	 * @param   string        $mode          encryption mode
+	 * @param   string        $cipher        encryption cipher
 	 */
 	public function __construct($key_config, $mode = NULL, $cipher = NULL)
 	{
@@ -81,7 +84,9 @@ class Kohana_Encrypt {
 		{
 			if ( ! isset($key_config['type']))
 			{
-				$key_config['type'] = 'mcrypt';
+				// mcrypt where the extension is loaded, so data encrypted with
+				// it can be decrypted
+				$key_config['type'] = extension_loaded('mcrypt') ? 'mcrypt' : 'openssl';
 			}
 
 			// Set the engine class name

@@ -101,7 +101,7 @@ class Kohana_Arr {
 		}
 		else
 		{
-			if (array_key_exists($path, $array))
+			if (Arr::_key_exists($path, $array))
 			{
 				// No need to do extra processing
 				return $array[$path];
@@ -127,7 +127,7 @@ class Kohana_Arr {
 		{
 			$key = array_shift($keys);
 
-			if (ctype_digit($key))
+			if (is_string($key) AND ctype_digit($key))
 			{
 				// Make the key an integer
 				$key = (int) $key;
@@ -220,7 +220,7 @@ class Kohana_Arr {
 		{
 			$key = array_shift($keys);
 
-			if (ctype_digit($key))
+			if (is_string($key) AND ctype_digit($key))
 			{
 				// Make the key an integer
 				$key = (int) $key;
@@ -626,6 +626,32 @@ class Kohana_Arr {
 			}
 		}
 		return $flat;
+	}
+
+	/**
+	 * Checks if a key exists in an array or a Traversable object: in the
+	 * storage of an ArrayObject or ArrayIterator, and in the public
+	 * properties of any other object. A key holding NULL exists.
+	 * array_key_exists() deprecates objects in PHP 7.4 and rejects them in
+	 * PHP 8.
+	 *
+	 * @param   mixed               $key
+	 * @param   array|Traversable   $array
+	 * @return  boolean
+	 */
+	protected static function _key_exists($key, $array)
+	{
+		if (is_array($array))
+		{
+			return array_key_exists($key, $array);
+		}
+
+		if ($array instanceof ArrayObject OR $array instanceof ArrayIterator)
+		{
+			return array_key_exists($key, $array->getArrayCopy());
+		}
+
+		return array_key_exists($key, get_object_vars($array));
 	}
 
 }

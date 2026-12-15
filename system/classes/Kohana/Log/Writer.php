@@ -63,7 +63,9 @@ abstract class Kohana_Log_Writer {
 	 */
 	final public function __toString()
 	{
-		return spl_object_hash($this);
+		// spl_object_hash() is deprecated since PHP 8.6. Since 8.1 it returns
+		// exactly this, older versions mask the id.
+		return (PHP_VERSION_ID >= 80100) ? sprintf('%016x0000000000000000', spl_object_id($this)) : spl_object_hash($this);
 	}
 
 	/**

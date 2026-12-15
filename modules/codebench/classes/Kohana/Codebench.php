@@ -88,13 +88,17 @@ abstract class Kohana_Codebench {
 			// results in buggy benchmark times correlating to the length of the method name.
 			$reflection = new ReflectionMethod(get_class($this), $method);
 
+			// A static method is invoked without an object, which PHP 8.6
+			// deprecates passing
+			$object = $reflection->isStatic() ? NULL : $this;
+
 			// Benchmark each subject on each method
 			foreach ($this->subjects as $subject_key => $subject)
 			{
 				// Prerun each method/subject combo before the actual benchmark loop.
 				// This way relatively expensive initial processes won't be benchmarked, e.g. autoloading.
 				// At the same time we capture the return here so we don't have to do that in the loop anymore.
-				$return = $reflection->invoke($this, $subject);
+				$return = $reflection->invoke($object, $subject);
 
 				// Start the timer for one subject
 				$token = Profiler::start('codebench', $method.$subject_key);
@@ -102,7 +106,7 @@ abstract class Kohana_Codebench {
 				// The heavy work
 				for ($i = 0; $i < $this->loops; ++$i)
 				{
-					$reflection->invoke($this, $subject);
+					$reflection->invoke($object, $subject);
 				}
 
 				// Stop and read the timer

@@ -41,10 +41,12 @@ define('EXT', '.php');
  * In a production environment, it is safe to ignore notices. Disable them by
  * using: E_ALL & ~E_NOTICE
  *
- * When using a legacy application, it is recommended to disable deprecated
- * notices. Disable with: E_ALL & ~E_DEPRECATED
+ * Deprecation notices are left out: Kohana's error handler turns every
+ * reported error into an exception, and a deprecation only warns about a
+ * future PHP version. Report them with E_ALL where you want to see them, such
+ * as in development and tests.
  */
-error_reporting(E_ALL);
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 
 /**
  * End of standard configuration! Changing any of the code below should only be

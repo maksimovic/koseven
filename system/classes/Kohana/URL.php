@@ -67,7 +67,7 @@ class Kohana_URL {
 		if ( ! $protocol)
 		{
 			// Use the configured default protocol
-			$protocol = parse_url($base_url, PHP_URL_SCHEME);
+			$protocol = parse_url($base_url ?? '', PHP_URL_SCHEME);
 		}
 
 		if ($index === TRUE AND ! empty(Kohana::$index_file))
@@ -78,13 +78,13 @@ class Kohana_URL {
 
 		if (is_string($protocol))
 		{
-			if ($port = parse_url($base_url, PHP_URL_PORT))
+			if ($port = parse_url($base_url ?? '', PHP_URL_PORT))
 			{
 				// Found a port, make it usable for the URL
 				$port = ':'.$port;
 			}
 
-			if ($host = parse_url($base_url, PHP_URL_HOST))
+			if ($host = parse_url($base_url ?? '', PHP_URL_HOST))
 			{
 				// Remove everything but the path from the URL
 				$base_url = parse_url($base_url, PHP_URL_PATH);
@@ -192,7 +192,7 @@ class Kohana_URL {
 	 * @param   boolean  $use_get  Include current request GET parameters
 	 * @return  string
 	 */
-	public static function query(array $params = NULL, $use_get = TRUE)
+	public static function query(?array $params = NULL, $use_get = TRUE)
 	{
 		if ($use_get)
 		{
@@ -272,7 +272,7 @@ class Kohana_URL {
 	 * @param array $trusted_hosts
 	 * @return boolean TRUE if $host is trustworthy
 	 */
-	public static function is_trusted_host($host, array $trusted_hosts = NULL)
+	public static function is_trusted_host($host, ?array $trusted_hosts = NULL)
 	{
 
 		// If list of trusted hosts is not directly provided read from config

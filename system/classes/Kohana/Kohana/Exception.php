@@ -19,7 +19,8 @@ class Kohana_Kohana_Exception extends Exception {
         E_PARSE              => 'Parse Error',
         E_WARNING            => 'Warning',
         E_USER_WARNING       => 'User Warning',
-        E_STRICT             => 'Strict',
+        // E_STRICT, a constant PHP 8.4 deprecates
+        2048                 => 'Strict',
         E_NOTICE             => 'Notice',
         E_RECOVERABLE_ERROR  => 'Recoverable Error',
         E_DEPRECATED         => 'Deprecated',
@@ -47,10 +48,10 @@ class Kohana_Kohana_Exception extends Exception {
      * @param   Exception       $previous   Previous exception
      * @return  void
      */
-    public function __construct($message = "", array $variables = NULL, $code = 0, Exception $previous = NULL)
+    public function __construct($message = "", ?array $variables = NULL, $code = 0, ?Exception $previous = NULL)
     {
         // Set the message
-        $message = __($message, $variables);
+        $message = __($message ?? '', $variables);
 
         // Pass the message and integer code to the parent
         parent::__construct($message, (int) $code, $previous);
@@ -163,7 +164,7 @@ class Kohana_Kohana_Exception extends Exception {
     public static function text($e)
     {
         if ( ! $e instanceof Exception AND ! $e instanceof Throwable )
-            throw InvalidArgumentException;
+            throw new InvalidArgumentException('Expected an exception or error, got '.(is_object($e) ? get_class($e) : gettype($e)));
 
         return sprintf('%s [ %s ]: %s ~ %s [ %d ]',
             get_class($e), $e->getCode(), strip_tags($e->getMessage()), Debug::path($e->getFile()), $e->getLine());
@@ -179,7 +180,7 @@ class Kohana_Kohana_Exception extends Exception {
     public static function response($e)
     {
         if ( ! $e instanceof Exception AND ! $e instanceof Throwable )
-            throw InvalidArgumentException;
+            throw new InvalidArgumentException('Expected an exception or error, got '.(is_object($e) ? get_class($e) : gettype($e)));
 
         try
         {

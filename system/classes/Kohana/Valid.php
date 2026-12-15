@@ -110,7 +110,7 @@ class Kohana_Valid {
     {
         if ($strict)
         {
-            return filter_var(filter_var($email, FILTER_SANITIZE_STRING), FILTER_VALIDATE_EMAIL) !== FALSE;
+            return filter_var(Valid::_sanitize_string($email), FILTER_VALIDATE_EMAIL) !== FALSE;
         }
         else
         {
@@ -177,7 +177,7 @@ class Kohana_Valid {
 			# path (optional)
 			(?:/.*)?
 
-			$~iDx', $url, $matches))
+			$~iDx', $url ?? '', $matches))
 			return FALSE;
 
 		// We matched an IP address
@@ -227,7 +227,7 @@ class Kohana_Valid {
 	public static function credit_card($number, $type = NULL)
 	{
 		// Remove all non-digit characters from the number
-		if (($number = preg_replace('/\D+/', '', $number)) === '')
+		if (($number = preg_replace('/\D+/', '', $number ?? '')) === '')
 			return FALSE;
 
 		if ($type == NULL)
@@ -332,7 +332,7 @@ class Kohana_Valid {
 		}
 
 		// Remove all non-digit characters from the number
-		$number = preg_replace('/\D+/', '', $number);
+		$number = preg_replace('/\D+/', '', $number ?? '');
 
 		// Check if the number is within range
 		return in_array(strlen($number), $lengths);
@@ -346,7 +346,7 @@ class Kohana_Valid {
 	 */
 	public static function date($str)
 	{
-		return (strtotime($str) !== FALSE);
+		return (strtotime($str ?? '') !== FALSE);
 	}
 
 	/**
@@ -381,11 +381,11 @@ class Kohana_Valid {
 	{
 		if ($utf8 === TRUE)
 		{
-			return (bool) preg_match('/^[\pL\pN]++$/uD', $str);
+			return (bool) preg_match('/^[\pL\pN]++$/uD', $str ?? '');
 		}
 		else
 		{
-			return ctype_alnum($str);
+			return Valid::ctype('ctype_alnum', $str);
 		}
 	}
 
@@ -407,7 +407,7 @@ class Kohana_Valid {
 			$regex = '/^[-a-z0-9_]++$/iD';
 		}
 
-		return (bool) preg_match($regex, $str);
+		return (bool) preg_match($regex, $str ?? '');
 	}
 
 	/**
@@ -421,11 +421,11 @@ class Kohana_Valid {
 	{
 		if ($utf8 === TRUE)
 		{
-			return (bool) preg_match('/^\pN++$/uD', $str);
+			return (bool) preg_match('/^\pN++$/uD', $str ?? '');
 		}
 		else
 		{
-			return (is_int($str) AND $str >= 0) OR ctype_digit($str);
+			return (is_int($str) AND $str >= 0) OR Valid::ctype('ctype_digit', $str);
 		}
 	}
 
@@ -499,7 +499,7 @@ class Kohana_Valid {
 		// Get the decimal point for the current locale
 		list($decimal) = array_values(localeconv());
 
-		return (bool) preg_match('/^[+-]?[0-9]'.$digits.preg_quote($decimal).'[0-9]{'.( (int) $places).'}$/D', $str);
+		return (bool) preg_match('/^[+-]?[0-9]'.$digits.preg_quote($decimal).'[0-9]{'.( (int) $places).'}$/D', $str ?? '');
 	}
 
 	/**
@@ -512,7 +512,7 @@ class Kohana_Valid {
 	 */
 	public static function color($str)
 	{
-		return (bool) preg_match('/^#?+[0-9a-f]{3}(?:[0-9a-f]{3})?$/iD', $str);
+		return (bool) preg_match('/^#?+[0-9a-f]{3}(?:[0-9a-f]{3})?$/iD', $str ?? '');
 	}
 
 	/**
@@ -526,6 +526,52 @@ class Kohana_Valid {
 	public static function matches($array, $field, $match)
 	{
 		return ($array[$field] === $array[$match]);
+	}
+
+	/**
+	 * Does what filter_var($value, FILTER_SANITIZE_STRING) does, without the
+	 * deprecation of that filter in PHP 8.1: quotes are encoded and tags are
+	 * stripped, where "<" followed by whitespace also starts a tag.
+	 *
+	 * @param   mixed   $value
+	 * @return  string|FALSE  FALSE for arrays and objects without __toString()
+	 */
+	protected static function _sanitize_string($value)
+	{
+		if (is_array($value) OR (is_object($value) AND ! method_exists($value, '__toString')))
+			return FALSE;
+
+		$value = str_replace(["'", '"'], ['&#39;', '&#34;'], (string) $value);
+
+		// strip_tags() keeps "<" followed by whitespace, so a non-space
+		// character goes between them: the tag it starts is removed with it
+		return strip_tags(preg_replace('/<(?=[\x09-\x0D\x20])/', "<\x01", $value));
+	}
+
+	/**
+	 * Calls a ctype function without the deprecation PHP 8.1 raises for
+	 * arguments that are not strings, with the same results: an integer
+	 * from -128 to 255 is checked as the character with that code, any
+	 * other integer as its digits, and any other type does not match.
+	 *
+	 *     Valid::ctype('ctype_digit', $value);
+	 *
+	 * @param   string  $function   name of a ctype function, such as ctype_digit
+	 * @param   mixed   $value      value to check
+	 * @return  boolean
+	 */
+	public static function ctype($function, $value)
+	{
+		if (is_int($value))
+		{
+			$value = ($value >= -128 AND $value <= 255) ? chr($value & 255) : (string) $value;
+		}
+		elseif ( ! is_string($value))
+		{
+			return FALSE;
+		}
+
+		return $function($value);
 	}
 
 }

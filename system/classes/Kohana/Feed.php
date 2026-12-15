@@ -123,7 +123,7 @@ class Kohana_Feed {
 			}
 			else
 			{
-				if (($name === 'pubDate' OR $name === 'lastBuildDate') AND (is_int($value) OR ctype_digit($value)))
+				if (($name === 'pubDate' OR $name === 'lastBuildDate') AND (is_int($value) OR (is_string($value) AND ctype_digit($value))))
 				{
 					// Convert timestamps to RFC 822 formatted dates
 					$value = date('r', $value);
@@ -146,7 +146,7 @@ class Kohana_Feed {
 
 			foreach ($item as $name => $value)
 			{
-				if ($name === 'pubDate' AND (is_int($value) OR ctype_digit($value)))
+				if ($name === 'pubDate' AND (is_int($value) OR (is_string($value) AND ctype_digit($value))))
 				{
 					// Convert timestamps to RFC 822 formatted dates
 					$value = date('r', $value);

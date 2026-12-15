@@ -16,7 +16,12 @@
  */
 class Kohana_Request_ClientTest extends Unittest_TestCase
 {
-	protected $_inital_request;
+	protected $_initial_request;
+
+	/**
+	 * @var  integer  Requests counted by test_deep_recursive_callbacks_are_aborted()
+	 */
+	public $requests_executed;
 	protected static $_original_routes;
 
 	// @codingStandardsIgnoreStart - PHPUnit does not follow standards
@@ -24,24 +29,22 @@ class Kohana_Request_ClientTest extends Unittest_TestCase
 	 * Sets up a new route to ensure that we have a matching route for our
 	 * Controller_RequestClientDummy class.
 	 */
-	public static function setUpBeforeClass()
+	public static function setUpBeforeClass(): void
 	{
 		// @codingStandardsIgnoreEnd
 		parent::setUpBeforeClass();
 
 		// Set a new Route to the ClientTest controller as the first route
 		// This requires reflection as the API for editing defined routes is limited
-		$route_class = new ReflectionClass('Route');
-		$routes_prop = $route_class->getProperty('_routes');
-		$routes_prop->setAccessible(TRUE);
+		$routes_prop = self::_routes_property();
 
-		self::$_original_routes = $routes_prop->getValue('Route');
+		self::$_original_routes = $routes_prop->getValue();
 
 		$routes = [
 			'ko_request_clienttest' => new Route('<controller>/<action>/<data>',['data'=>'.+'])
 		] + self::$_original_routes;
 
-		$routes_prop->setValue('Route',$routes);
+		$routes_prop->setValue(NULL, $routes);
 
 	}
 
@@ -49,20 +52,35 @@ class Kohana_Request_ClientTest extends Unittest_TestCase
 	/**
 	 * Resets the application's routes to their state prior to this test case
 	 */
-	public static function tearDownAfterClass()
+	public static function tearDownAfterClass(): void
 	{
 		// @codingStandardsIgnoreEnd
 		// Reset routes
-		$route_class = new ReflectionClass('Route');
-		$routes_prop = $route_class->getProperty('_routes');
-		$routes_prop->setAccessible(TRUE);
-		$routes_prop->setValue('Route',self::$_original_routes);
+		self::_routes_property()->setValue(NULL, self::$_original_routes);
 
 		parent::tearDownAfterClass();
 	}
 
+	/**
+	 * Returns Route::$_routes made readable and writable
+	 *
+	 * @return ReflectionProperty
+	 */
+	protected static function _routes_property()
+	{
+		$property = new ReflectionProperty('Route', '_routes');
+
+		if (PHP_VERSION_ID < 80100)
+		{
+			// Reflection reads any property since PHP 8.1, and 8.5 deprecates this call
+			$property->setAccessible(TRUE);
+		}
+
+		return $property;
+	}
+
 	// @codingStandardsIgnoreStart - PHPUnit does not follow standards
-	public function setUp()
+	public function setUp(): void
 	{
 		// @codingStandardsIgnoreEnd
 		parent::setUp();
@@ -71,7 +89,7 @@ class Kohana_Request_ClientTest extends Unittest_TestCase
 	}
 
 	// @codingStandardsIgnoreStart - PHPUnit does not follow standards
-	public function tearDown()
+	public function tearDown(): void
 	{
 		// @codingStandardsIgnoreEnd
 		Request::$initial = $this->_initial_request;
@@ -402,7 +420,7 @@ class Kohana_Request_ClientTest extends Unittest_TestCase
 	{
 		$uri = $this->_dummy_uri('200', ['x-cb' => '1'], 'body');
 
-		// Temporary property to track requests
+		// Track the requests
 		$this->requests_executed = 0;
 
 		try

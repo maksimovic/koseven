@@ -15,3 +15,12 @@ composer.lock
 
 # Coverage reports
 /build/logs/
+
+# PHPUnit
+.phpunit.result.cache
+
+# Created by the cache module's SqliteTest
+/memory
+
+# Coverage reports written by CI
+/build/

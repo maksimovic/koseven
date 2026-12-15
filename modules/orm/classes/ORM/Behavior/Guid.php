@@ -41,7 +41,7 @@ class ORM_Behavior_Guid extends ORM_Behavior {
 	 */
 	public function on_construct($model, $id)
 	{
-		if (($id !== NULL) AND ! is_array($id) AND ! ctype_digit($id))
+		if (($id !== NULL) AND ! is_array($id) AND ! Valid::ctype('ctype_digit', $id))
     {
       if (UUID::valid($id))
       {

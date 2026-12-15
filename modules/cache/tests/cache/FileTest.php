@@ -24,7 +24,7 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 	 *
 	 * @return  void
 	 */
-	public function setUp()
+	public function setUp(): void
 	{
 		parent::setUp();
 
@@ -145,14 +145,15 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 		$cache = $this->cache();
 
 		$method_sanitize_id = new ReflectionMethod($cache, '_sanitize_id');
-		$method_sanitize_id->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $method_sanitize_id->setAccessible(TRUE);
 		$method_filename = new ReflectionMethod($cache, 'filename');
-		$method_filename->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $method_filename->setAccessible(TRUE);
 		$method_resolve_directory = new ReflectionMethod($cache, '_resolve_directory');
-		$method_resolve_directory->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $method_resolve_directory->setAccessible(TRUE);
 
 		$sanitized_id = $method_sanitize_id->invoke($cache, $id);
-		$filename = $method_filename->invoke($cache, $sanitized_id);
+		// filename() is static: PHP 8.6 deprecates passing an object for it
+		$filename = $method_filename->invoke(NULL, $sanitized_id);
 		$directory = $method_resolve_directory->invoke($cache, $filename);
 
 		$file = new SplFileInfo($directory.$filename);

@@ -72,10 +72,10 @@ class Kohana_CacheTest extends Unittest_TestCase {
 	 * Tests that `clone($cache)` will be prevented to maintain singleton
 	 *
 	 * @return  void
-	 * @expectedException Cache_Exception
 	 */
 	public function test_cloning_fails()
 	{
+		$this->expectException(Cache_Exception::class);
 		$cache = $this->getMockBuilder('Cache')
 			->disableOriginalConstructor()
 			->getMockForAbstractClass();
@@ -196,7 +196,7 @@ class Kohana_CacheTest extends Unittest_TestCase {
 
 		$cache_reflection = new ReflectionClass('Cache');
 		$sanitize_id = $cache_reflection->getMethod('_sanitize_id');
-		$sanitize_id->setAccessible(TRUE);
+		PHP_VERSION_ID < 80100 AND $sanitize_id->setAccessible(TRUE);
 
 		$this->assertSame($expected, $sanitize_id->invoke($cache, $id));
 	}

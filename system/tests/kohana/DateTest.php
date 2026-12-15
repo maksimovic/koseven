@@ -23,7 +23,7 @@ class Kohana_DateTest extends Unittest_TestCase
 	 * Ensures we have a consistant timezone for testing.
 	 */
 	// @codingStandardsIgnoreStart
-	public function setUp()
+	public function setUp(): void
 	// @codingStandardsIgnoreEnd
 	{
 		parent::setUp();
@@ -39,7 +39,7 @@ class Kohana_DateTest extends Unittest_TestCase
 	 * Restores original timezone after testing.
 	 */
 	// @codingStandardsIgnoreStart
-	public function tearDown()
+	public function tearDown(): void
 	// @codingStandardsIgnoreEnd
 	{
 		date_default_timezone_set($this->_original_timezone);
@@ -56,7 +56,7 @@ class Kohana_DateTest extends Unittest_TestCase
 	public function provider_offset()
 	{
 		return [
-			[30600, 'Asia/Calcutta', 'America/Argentina/Buenos_Aires'],
+			[30600, 'Asia/Kolkata', 'America/Argentina/Buenos_Aires'],
 		];
 	}
 
@@ -258,9 +258,9 @@ class Kohana_DateTest extends Unittest_TestCase
 			// Binary date!
 			['01/01/2010 01:00', '1AM 1st January 2010', 'd/m/Y H:i'],
 			// Timezones (see #3902)
-			['2011-04-01 01:23:45 Antarctica/South_Pole', '2011-04-01 01:23:45', 'Y-m-d H:i:s e', 'Antarctica/South_Pole'],
-			['2011-04-01 01:23:45 Antarctica/South_Pole', '2011-03-31 14:23:45 Europe/Paris', 'Y-m-d H:i:s e', 'Antarctica/South_Pole'],
-			['2011-04-01 01:23:45 Antarctica/South_Pole', '@1301574225', 'Y-m-d H:i:s e', 'Antarctica/South_Pole'],
+			['2011-04-01 01:23:45 Antarctica/McMurdo', '2011-04-01 01:23:45', 'Y-m-d H:i:s e', 'Antarctica/McMurdo'],
+			['2011-04-01 01:23:45 Antarctica/McMurdo', '2011-03-31 14:23:45 Europe/Paris', 'Y-m-d H:i:s e', 'Antarctica/McMurdo'],
+			['2011-04-01 01:23:45 Antarctica/McMurdo', '@1301574225', 'Y-m-d H:i:s e', 'Antarctica/McMurdo'],
 		];
 	}
 
@@ -376,6 +376,48 @@ class Kohana_DateTest extends Unittest_TestCase
 		$months = Date::months($format);
 
 		$this->assertSame($expected, $months);
+	}
+
+	/**
+	 * Month names are those strftime() gives in the current locale
+	 *
+	 * @test
+	 */
+	public function test_months_match_strftime_in_every_locale()
+	{
+		$this->ignoreDeprecations('/^Function strftime\(\) is deprecated/');
+
+		$previous = setlocale(LC_TIME, 0);
+		$checked = [];
+
+		try
+		{
+			foreach (['en_US.UTF-8', 'C', 'de_DE.UTF-8', 'fr_FR.UTF-8', 'ru_RU.UTF-8', 'pl_PL.UTF-8', 'ja_JP.UTF-8', 'el_GR.UTF-8'] as $locale)
+			{
+				if ( ! setlocale(LC_TIME, $locale))
+					continue;
+
+				foreach ([Date::MONTHS_LONG, Date::MONTHS_SHORT] as $format)
+				{
+					$expected = [];
+
+					for ($i = 1; $i <= 12; $i++)
+					{
+						$expected[$i] = strftime($format, mktime(0, 0, 0, $i, 1));
+					}
+
+					$this->assertSame($expected, Date::months($format), "$locale $format");
+				}
+
+				$checked[] = $locale;
+			}
+		}
+		finally
+		{
+			setlocale(LC_TIME, $previous);
+		}
+
+		$this->assertNotEmpty($checked);
 	}
 
 	/**

@@ -12,7 +12,7 @@ class Kohana_Database_MySQLi_Result extends Database_Result {
 
 	protected $_internal_row = 0;
 
-	public function __construct($result, $sql, $as_object = FALSE, array $params = NULL)
+	public function __construct($result, $sql, $as_object = FALSE, ?array $params = NULL)
 	{
 		parent::__construct($result, $sql, $as_object, $params);
 
@@ -22,12 +22,13 @@ class Kohana_Database_MySQLi_Result extends Database_Result {
 
 	public function __destruct()
 	{
-		if (is_resource($this->_result))
+		if ($this->_result instanceof mysqli_result)
 		{
 			$this->_result->free();
 		}
 	}
 
+	#[\ReturnTypeWillChange]
 	public function seek($offset)
 	{
 		if ($this->offsetExists($offset) AND $this->_result->data_seek($offset))
@@ -43,6 +44,7 @@ class Kohana_Database_MySQLi_Result extends Database_Result {
 		}
 	}
 
+	#[\ReturnTypeWillChange]
 	public function current()
 	{
 		if ($this->_current_row !== $this->_internal_row AND ! $this->seek($this->_current_row))
@@ -59,7 +61,9 @@ class Kohana_Database_MySQLi_Result extends Database_Result {
 		elseif (is_string($this->_as_object))
 		{
 			// Return an object of given class name
-			return $this->_result->fetch_object($this->_as_object, (array) $this->_object_params);
+			// The constructor gets the parameters in order: PHP 8 would pass
+			// string keys as named arguments
+			return $this->_result->fetch_object($this->_as_object, array_values((array) $this->_object_params));
 		}
 		else
 		{

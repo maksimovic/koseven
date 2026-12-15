@@ -167,7 +167,7 @@ class Kohana_Core {
 	 * @uses    Kohana::cache
 	 * @uses    Profiler
 	 */
-	public static function init(array $settings = NULL)
+	public static function init(?array $settings = NULL)
 	{
 		if (Kohana::$_init)
 		{
@@ -200,14 +200,6 @@ class Kohana_Core {
 
 			// Enable Kohana error handling, converts all PHP errors to exceptions.
 			set_error_handler(['Kohana', 'error_handler']);
-		}
-
-		/**
-		 * Enable xdebug parameter collection in development mode to improve fatal stack traces.
-		 */
-		if (Kohana::$environment == Kohana::DEVELOPMENT AND extension_loaded('xdebug'))
-		{
-		    ini_set('xdebug.collect_params', 3);
 		}
 
 		// Enable the Kohana shutdown handler, which catches E_FATAL errors.
@@ -474,7 +466,7 @@ class Kohana_Core {
 	 * @param   array   $modules    list of module paths
 	 * @return  array   enabled modules
 	 */
-	public static function modules(array $modules = NULL)
+	public static function modules(?array $modules = NULL)
 	{
 		if ($modules === NULL)
 		{
@@ -663,7 +655,7 @@ class Kohana_Core {
 	 * @param   array   $paths      list of paths to search
 	 * @return  array
 	 */
-	public static function list_files($directory = NULL, array $paths = NULL)
+	public static function list_files($directory = NULL, ?array $paths = NULL)
 	{
 		if ($directory !== NULL)
 		{

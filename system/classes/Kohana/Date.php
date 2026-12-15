@@ -68,8 +68,8 @@ class Kohana_Date {
 		$zone_local  = new DateTimeZone($local);
 
 		// Create date objects from timezones
-		$time_remote = new DateTime($now, $zone_remote);
-		$time_local  = new DateTime($now, $zone_local);
+		$time_remote = new DateTime($now ?? 'now', $zone_remote);
+		$time_local  = new DateTime($now ?? 'now', $zone_local);
 
 		// Find the offset
 		$offset = $zone_remote->getOffset($time_remote) - $zone_local->getOffset($time_local);
@@ -281,7 +281,19 @@ class Kohana_Date {
 		{
 			for ($i = 1; $i <= 12; ++$i)
 			{
-				$months[$i] = strftime($format, mktime(0, 0, 0, $i, 1));
+				if (function_exists('nl_langinfo'))
+				{
+					// The month names of the current locale, which strftime()
+					// also reads, without its deprecation in PHP 8.1
+					$item = ($format === Date::MONTHS_LONG) ? 'MON_' : 'ABMON_';
+
+					$months[$i] = nl_langinfo(constant($item.$i));
+				}
+				else
+				{
+					// Windows has no nl_langinfo()
+					$months[$i] = strftime($format, mktime(0, 0, 0, $i, 1));
+				}
 			}
 		}
 		else

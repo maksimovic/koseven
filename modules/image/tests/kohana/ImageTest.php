@@ -10,7 +10,7 @@
  */
 class Kohana_ImageTest extends Unittest_TestCase {
 
-	public function setUp()
+	public function setUp(): void
 	{
 		parent::setUp();
 
@@ -31,6 +31,40 @@ class Kohana_ImageTest extends Unittest_TestCase {
 		$this->assertTrue($image->save(Kohana::$cache_dir.'/test_image'));
 
 		unlink(Kohana::$cache_dir.'/test_image');
+	}
+
+	/**
+	 * Each operation must work on the result of the one before it, also on
+	 * PHP 8, where GD images are objects instead of resources.
+	 *
+	 * @test
+	 */
+	public function test_gd_operations_work_on_the_previous_result()
+	{
+		// 100x100, red on the left half and blue on the right
+		$source = imagecreatetruecolor(100, 100);
+		imagefilledrectangle($source, 0, 0, 49, 99, imagecolorallocate($source, 255, 0, 0));
+		imagefilledrectangle($source, 50, 0, 99, 99, imagecolorallocate($source, 0, 0, 255));
+
+		$file = Kohana::$cache_dir.'/test_image_chain.png';
+		$result = Kohana::$cache_dir.'/test_image_chain_result.png';
+		imagepng($source, $file);
+
+		try
+		{
+			// After halving the size, x 40 to 49 is the blue right half
+			Image::factory($file, 'GD')->resize(50, 50)->crop(10, 10, 40, 0)->save($result);
+
+			$saved = imagecreatefrompng($result);
+			$color = imagecolorsforindex($saved, imagecolorat($saved, 5, 5));
+
+			$this->assertSame([0, 0, 255], [$color['red'], $color['green'], $color['blue']]);
+		}
+		finally
+		{
+			@unlink($file);
+			@unlink($result);
+		}
 	}
 
 }

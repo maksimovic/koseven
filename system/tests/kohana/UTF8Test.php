@@ -162,6 +162,47 @@ class Kohana_UTF8Test extends Unittest_TestCase
 	}
 
 	/**
+	 * Without mbstring, UTF8::strlen() counts characters the way
+	 * strlen(utf8_decode()) does, invalid sequences included
+	 *
+	 * @test
+	 */
+	public function test_strlen_fallback_counts_like_utf8_decode()
+	{
+		if ( ! function_exists('_strlen'))
+		{
+			require Kohana::find_file('utf8', 'strlen');
+
+			UTF8::$called['strlen'] = TRUE;
+		}
+
+		$this->ignoreDeprecations('/^Function utf8_decode\(\) is deprecated/');
+
+		$cases = ['', 'ascii', 'čćžšđ', '日本語', '😀', "\x80", "\xc0\x80", "\xe0\xc0\x80", "\xe0\xc0\x41", "\xe2\x82", "\xf0\x80\x80\x80", "\xed\xa0\x80", "\xf5\xff"];
+
+		// Random strings of the bytes that matter to the decoder
+		mt_srand(1215);
+		$bytes = ['a', "\x80", "\xbf", "\xc0", "\xc2", "\xdf", "\xe0", "\xed", "\xef", "\xf0", "\xf4", "\xf5", "\xff", "\x90", 'é', '€', '😀'];
+
+		for ($n = 0; $n < 2000; $n++)
+		{
+			$case = '';
+
+			for ($k = mt_rand(1, 8); $k > 0; $k--)
+			{
+				$case .= $bytes[mt_rand(0, count($bytes) - 1)];
+			}
+
+			$cases[] = $case;
+		}
+
+		foreach ($cases as $case)
+		{
+			$this->assertSame(strlen(utf8_decode($case)), _strlen($case), bin2hex($case));
+		}
+	}
+
+	/**
 	 * Provides test data for test_strpos()
 	 */
 	public function provider_strpos()
@@ -360,7 +401,9 @@ class Kohana_UTF8Test extends Unittest_TestCase
 	 */
 	public function test_strcasecmp($input, $input2, $expected)
 	{
-		$this->assertSame($expected, UTF8::strcasecmp($input, $input2));
+		// Only the sign is defined: strcmp() returns a difference on PHP 7.4
+		// to 8.1, and -1, 0 or 1 from 8.2
+		$this->assertSame($expected <=> 0, UTF8::strcasecmp($input, $input2) <=> 0);
 	}
 
 	/**
@@ -484,10 +527,10 @@ class Kohana_UTF8Test extends Unittest_TestCase
 	 * Tests UTF8::str_pad error
 	 *
 	 * @test
-	 * @expectedException UTF8_Exception
 	 */
 	public function test_str_pad_error()
 	{
+		$this->expectException(UTF8_Exception::class);
 		UTF8::str_pad('Cocoñùт', 10, 'š', 15,  'šCocoñùтšš');
 	}
 
