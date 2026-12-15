@@ -43,7 +43,7 @@ class ORM_Behavior_Guid extends ORM_Behavior {
 	{
 		if (($id !== NULL) AND ! is_array($id) AND ! Valid::ctype('ctype_digit', $id))
     {
-      if (UUID::valid($id))
+      if (is_string($id) AND preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $id))
       {
         $model->where($this->_guid_column, '=', $id)->find();
         
