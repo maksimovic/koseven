@@ -36,6 +36,23 @@ abstract class Database_Driver_MySQLTestCase extends Database_DriverTestCase
 		return 'CREATE TABLE people (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100), age INT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
 	}
 
+	/**
+	 * SQLite has no parentheses around the queries of a UNION
+	 */
+	public function test_union()
+	{
+		$names = DB::select('name')
+			->from('people')
+			->where('name', '=', 'alice')
+			->union(DB::select('name')->from('people')->where('age', '<', 31))
+			->execute($this->db)
+			->as_array(NULL, 'name');
+
+		sort($names);
+
+		$this->assertSame(['alice', 'alice', 'bob'], $names);
+	}
+
 	public function test_set_charset()
 	{
 		$this->db->set_charset('utf8mb4');

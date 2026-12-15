@@ -239,6 +239,90 @@ abstract class Database_DriverTestCase extends Unittest_TestCase
 		$this->assertSame('26', $query(60));
 	}
 
+	public function test_objects_by_column()
+	{
+		$rows = DB::select('name')
+			->from('people')
+			->order_by('id')
+			->as_object('Database_DriverTestCase_Row')
+			->execute($this->db)
+			->as_array('name');
+
+		$this->assertSame(['alice', 'bob', 'carol'], array_keys($rows));
+		$this->assertInstanceOf('Database_DriverTestCase_Row', $rows['bob']);
+		$this->assertSame('bob', $rows['bob']->name);
+	}
+
+	public function test_result_array_access_and_navigation()
+	{
+		$result = DB::select('name')->from('people')->order_by('id')->execute($this->db);
+
+		$this->assertSame('bob', $result[1]['name']);
+		$this->assertNull($result[5]);
+
+		$result->rewind();
+		$result->next();
+
+		$this->assertSame(1, $result->key());
+		$this->assertSame(0, $result->prev()->key());
+
+		$cached = $result->cached();
+
+		$this->assertInstanceOf('Database_Result_Cached', $cached);
+		$this->assertSame($cached, $cached->cached());
+		$this->assertSame(['alice', 'bob', 'carol'], $cached->as_array(NULL, 'name'));
+	}
+
+	/**
+	 * Provides changes to a result, which are refused
+	 *
+	 * @return  array
+	 */
+	public function provider_result_changes()
+	{
+		return [
+			[function ($result) { $result[0] = ['name' => 'dave']; }],
+			[function ($result) { unset($result[0]); }],
+		];
+	}
+
+	/**
+	 * @dataProvider provider_result_changes
+	 */
+	public function test_results_are_read_only($change)
+	{
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage('Database results are read-only');
+
+		$change(DB::select('name')->from('people')->execute($this->db));
+	}
+
+	public function test_insert_from_select()
+	{
+		DB::insert('people', ['name', 'age'])
+			->select(DB::select('name', DB::expr('age + 100'))->from('people')->where('name', '=', 'alice'))
+			->execute($this->db);
+
+		$this->assertSame(['30', '130'], DB::select('age')
+			->from('people')
+			->where('name', '=', 'alice')
+			->order_by('age')
+			->execute($this->db)
+			->as_array(NULL, 'age'));
+	}
+
+	/**
+	 * Connecting again keeps the open connection
+	 */
+	public function test_connect_when_connected()
+	{
+		$connection = self::readAttribute($this->db, '_connection');
+
+		$this->db->connect();
+
+		$this->assertSame($connection, self::readAttribute($this->db, '_connection'));
+	}
+
 	public function test_empty_result()
 	{
 		$result = DB::select()->from('people')->where('age', '>', 100)->execute($this->db);
