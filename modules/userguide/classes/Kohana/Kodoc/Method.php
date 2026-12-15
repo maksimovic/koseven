@@ -30,6 +30,26 @@ class Kohana_Kodoc_Method extends Kodoc {
 	 */
 	public $source;
 
+	/**
+	 * @var  ReflectionClass  The class that declares this method
+	 */
+	public $class;
+
+	/**
+	 * @var  string  modifiers: public, private, static, etc
+	 */
+	public $modifiers;
+
+	/**
+	 * @var  string  description of the method, from its comment
+	 */
+	public $description;
+
+	/**
+	 * @var  array  tags of the method's comment
+	 */
+	public $tags = [];
+
 	public function __construct($class, $method)
 	{
 		$this->method = new ReflectionMethod($class, $method);
