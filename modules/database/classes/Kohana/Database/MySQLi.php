@@ -94,7 +94,7 @@ class Kohana_Database_MySQLi extends Database {
 				$variables[] = 'SESSION '.$var.' = '.$this->quote($val);
 			}
 
-			$this->_connection->query('SET '.implode(', ', $variables));
+			$this->_mysqli('query', 'SET '.implode(', ', $variables));
 		}
 	}
 
@@ -134,12 +134,12 @@ class Kohana_Database_MySQLi extends Database {
 		if (Database_MySQLi::$_set_names === TRUE)
 		{
 			// PHP is compiled against MySQL 4.x
-			$status = (bool) $this->_connection->query('SET NAMES '.$this->quote($charset));
+			$status = (bool) $this->_mysqli('query', 'SET NAMES '.$this->quote($charset));
 		}
 		else
 		{
 			// PHP is compiled against MySQL 5.x
-			$status = $this->_connection->set_charset($charset);
+			$status = $this->_mysqli('set_charset', $charset);
 		}
 
 		if ($status === FALSE)
@@ -160,7 +160,7 @@ class Kohana_Database_MySQLi extends Database {
 		}
 
 		// Execute the query
-		if (($result = $this->_connection->query($sql)) === FALSE)
+		if (($result = $this->_mysqli('query', $sql)) === FALSE)
 		{
 			if (isset($benchmark))
 			{
@@ -262,14 +262,14 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		if ($mode AND ! $this->_connection->query("SET TRANSACTION ISOLATION LEVEL $mode"))
+		if ($mode AND ! $this->_mysqli('query', "SET TRANSACTION ISOLATION LEVEL $mode"))
 		{
 			throw new Database_Exception(':error', [
 				':error' => $this->_connection->error
 			], $this->_connection->errno);
 		}
 
-		return (bool) $this->_connection->query('START TRANSACTION');
+		return (bool) $this->_mysqli('query', 'START TRANSACTION');
 	}
 
 	/**
@@ -282,7 +282,7 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		return (bool) $this->_connection->query('COMMIT');
+		return (bool) $this->_mysqli('query', 'COMMIT');
 	}
 
 	/**
@@ -295,7 +295,7 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		return (bool) $this->_connection->query('ROLLBACK');
+		return (bool) $this->_mysqli('query', 'ROLLBACK');
 	}
 
 	public function list_tables($like = NULL)
@@ -400,6 +400,32 @@ class Kohana_Database_MySQLi extends Database {
 		}
 
 		return $columns;
+	}
+
+	/**
+	 * Calls a method of the connection the way mysqli worked by default
+	 * before PHP 8.1: a failure returns FALSE and leaves the error on the
+	 * connection. PHP 8.1 turned on exceptions by default, which skipped
+	 * the Database_Exception this driver throws. Exceptions an application
+	 * turned on itself, with any other report mode, are still thrown.
+	 *
+	 * @param   string  $method     method of the mysqli connection
+	 * @param   mixed   ...$args    its arguments
+	 * @return  mixed
+	 */
+	protected function _mysqli($method, ...$args)
+	{
+		try
+		{
+			return $this->_connection->$method(...$args);
+		}
+		catch (mysqli_sql_exception $e)
+		{
+			if (PHP_VERSION_ID >= 80100 AND (new mysqli_driver)->report_mode === (MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT))
+				return FALSE;
+
+			throw $e;
+		}
 	}
 
 	public function escape($value)
