@@ -11,6 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.optional }}
 
+    # The Memcache cache tests need a server when the extension is loaded,
+    # which it is on GitHub's runners
+    services:
+      memcached:
+        image: memcached:1.6
+        ports:
+          - 11211:11211
+
     strategy:
       fail-fast: false
       matrix:
