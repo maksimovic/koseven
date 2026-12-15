@@ -810,9 +810,9 @@ class Kohana_HTTP_Header extends ArrayObject {
 			}
 		}
 
-		if ($explicit === FALSE AND isset($this->_accept_language['*']))
+		if ($explicit === FALSE AND isset($this->_accept_language['*']['*']))
 		{
-			return $this->_accept_language['*'];
+			return $this->_accept_language['*']['*'];
 		}
 
 		return (float) 0;
