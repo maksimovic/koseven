@@ -124,7 +124,18 @@ abstract class Kohana_Request_Client_External extends Request_Client {
 				->headers('content-type', 'application/x-www-form-urlencoded; charset='.Kohana::$charset);
 		}
 
-		$request->headers('content-length', (string) $request->content_length());
+		$body = $request->body();
+
+		// Sent whole each time, also when a redirect sends it again
+		if (is_resource($body) AND stream_get_meta_data($body)['seekable'])
+		{
+			rewind($body);
+		}
+
+		if (($length = $request->content_length()) !== NULL)
+		{
+			$request->headers('content-length', (string) $length);
+		}
 
 		// If Kohana expose, set the user-agent
 		if (Kohana::$expose)

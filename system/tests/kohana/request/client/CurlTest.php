@@ -33,6 +33,26 @@ class Kohana_Request_Client_CurlTest extends Request_Client_ServerTestCase
 	/**
 	 * @test
 	 */
+	public function test_stream_body_of_unknown_length_is_sent_in_chunks()
+	{
+		list($read, $write) = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+		fwrite($write, 'socket body');
+		fclose($write);
+
+		list($response, $received) = $this->_send(
+			Request::factory(static::$url.'item')
+				->method(Request::POST)
+				->body($read)
+		);
+
+		$this->assertSame('chunked', $received['headers']['transfer-encoding']);
+		$this->assertArrayNotHasKey('content-length', $received['headers']);
+		$this->assertSame('socket body', $received['body']);
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_unreachable_server()
 	{
 		$socket = stream_socket_server('tcp://127.0.0.1:0');

@@ -1186,7 +1186,10 @@ class Kohana_Request implements HTTP_Request {
 	 * Gets or sets the HTTP body of the request. The body is
 	 * included after the header, separated by a single empty new line.
 	 *
-	 * @param   string  $content Content to set to the object
+	 * A stream body is sent from its start when the stream can seek, and
+	 * from where it is otherwise.
+	 *
+	 * @param   string|resource  $content Content to set to the object
 	 * @return  mixed
 	 */
 	public function body($content = NULL)
@@ -1207,11 +1210,20 @@ class Kohana_Request implements HTTP_Request {
 	 * Returns the length of the body for use with
 	 * content header
 	 *
-	 * @return  integer
+	 * @return  integer|NULL  NULL for a stream body whose length is unknown
 	 */
 	public function content_length()
 	{
-		return strlen($this->body() ?? '');
+		$body = $this->body();
+
+		if (is_resource($body))
+		{
+			$stat = stream_get_meta_data($body)['seekable'] ? fstat($body) : FALSE;
+
+			return isset($stat['size']) ? $stat['size'] : NULL;
+		}
+
+		return strlen($body ?? '');
 	}
 
 	/**
@@ -1239,8 +1251,27 @@ class Kohana_Request implements HTTP_Request {
 				->headers('content-type', 'application/x-www-form-urlencoded; charset='.Kohana::$charset);
 		}
 
-		// Set the content length
-		$this->headers('content-length', (string) $this->content_length());
+		if (($length = $this->content_length()) !== NULL)
+		{
+			$this->headers('content-length', (string) $length);
+		}
+
+		if (is_resource($body))
+		{
+			// A stream that cannot seek would be used up before it is sent
+			if (stream_get_meta_data($body)['seekable'])
+			{
+				$position = ftell($body);
+				$contents = stream_get_contents($body, -1, 0);
+				fseek($body, $position);
+
+				$body = $contents;
+			}
+			else
+			{
+				$body = '';
+			}
+		}
 
 		// If Kohana expose, set the user-agent
 		if (Kohana::$expose)

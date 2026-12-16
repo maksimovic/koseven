@@ -27,12 +27,25 @@ class Kohana_Request_Client_Curl extends Request_Client_External {
 		// Set the request method
 		$options = $this->_set_curl_request_method($request, $options);
 
-		// Set the request body. This is perfectly legal in CURL even
-		// if using a request other than POST. PUT does support this method
-		// and DOES NOT require writing data to disk before putting it, if
-		// reading the PHP docs you may have got that impression. SdF
-		// This will also add a Content-Type: application/x-www-form-urlencoded header unless you override it
-		if ($body = $request->body()) {
+		$body = $request->body();
+
+		if (is_resource($body))
+		{
+			// curl reads an upload from the stream as it sends it, in chunks
+			// when the length is unknown, and would send it as PUT
+			$options[CURLOPT_UPLOAD] = TRUE;
+			$options[CURLOPT_INFILE] = $body;
+			$options[CURLOPT_CUSTOMREQUEST] = $request->method();
+
+			if (($length = $request->content_length()) !== NULL)
+			{
+				$options[CURLOPT_INFILESIZE] = $length;
+			}
+		}
+		elseif ($body)
+		{
+			// curl sends a string body with any method, with a form content
+			// type unless the request sets one
 			$options[CURLOPT_POSTFIELDS] = $body;
 		}
 
