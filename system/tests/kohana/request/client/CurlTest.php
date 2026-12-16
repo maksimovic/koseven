@@ -44,4 +44,17 @@ class Kohana_Request_Client_CurlTest extends Request_Client_ServerTestCase
 
 		Request::factory('http://'.$address.'/')->client($this->_client())->execute();
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_options_curl_rejects()
+	{
+		$this->expectException(Request_Exception::class);
+		$this->expectExceptionMessage('Failed to set CURL options, check CURL documentation: http://php.net/curl_setopt_array');
+
+		Request::factory(static::$url)
+			->client($this->_client()->options(CURLOPT_SSLVERSION, 9999))
+			->execute();
+	}
 }

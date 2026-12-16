@@ -200,4 +200,21 @@ class Kohana_Encrypt_Engine_OpensslTest extends Unittest_TestCase
 
 		$this->assertFalse($encrypt->decode(base64_encode(json_encode($payload))));
 	}
+
+	/**
+	 * A value with a valid MAC but no initialization vector
+	 *
+	 * @test
+	 */
+	public function test_value_without_an_iv_does_not_decrypt()
+	{
+		$key = str_repeat('k', 32);
+		$encrypt = $this->encrypt($key);
+		$payload = json_decode(base64_decode($encrypt->encode('secret')), TRUE);
+
+		$payload['iv'] = '';
+		$payload['mac'] = hash_hmac('sha256', $payload['iv'].$payload['value'], $key);
+
+		$this->assertFalse($encrypt->decode(base64_encode(json_encode($payload))));
+	}
 }

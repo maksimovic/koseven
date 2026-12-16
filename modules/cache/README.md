@@ -10,9 +10,8 @@ Currently this module supports the following cache methods.
 
 1. APCu
 2. Memcache
-3. Memcached-tags (Supports tags)
-4. SQLite (Supports tags)
-5. File
+3. SQLite (Supports tags)
+4. File
 
 Planned support
 ---------------

@@ -253,6 +253,20 @@ abstract class Database_DriverTestCase extends Unittest_TestCase
 		$this->assertSame('bob', $rows['bob']->name);
 	}
 
+	public function test_current_past_the_last_row()
+	{
+		$result = DB::select('name')->from('people')->order_by('id')->execute($this->db);
+
+		$result->rewind();
+
+		for ($i = 0; $i < 5; $i++)
+		{
+			$result->next();
+		}
+
+		$this->assertNull($result->current());
+	}
+
 	public function test_result_array_access_and_navigation()
 	{
 		$result = DB::select('name')->from('people')->order_by('id')->execute($this->db);

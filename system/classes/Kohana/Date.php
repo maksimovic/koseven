@@ -289,9 +289,16 @@ class Kohana_Date {
 
 					$months[$i] = nl_langinfo(constant($item.$i));
 				}
+				elseif (class_exists('IntlDateFormatter'))
+				{
+					// Windows has no nl_langinfo(); intl gives the names without strftime()'s deprecation
+					$pattern = ($format === Date::MONTHS_LONG) ? 'MMMM' : 'MMM';
+					$formatter = new IntlDateFormatter(NULL, IntlDateFormatter::NONE, IntlDateFormatter::NONE, NULL, NULL, $pattern);
+
+					$months[$i] = $formatter->format(mktime(0, 0, 0, $i, 1));
+				}
 				else
 				{
-					// Windows has no nl_langinfo()
 					$months[$i] = strftime($format, mktime(0, 0, 0, $i, 1));
 				}
 			}

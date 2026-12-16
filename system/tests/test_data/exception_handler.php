@@ -12,6 +12,10 @@ switch ($argv[1])
 	case 'warning':
 		echo $undefined_unittest_variable;
 	break;
+	case 'broken_view':
+		Kohana_Exception::$error_view = 'unittest/no_such_view';
+
+		throw new Kohana_Exception('Unittest broken view failed');
 	case 'fatal':
 		set_time_limit(1);
 

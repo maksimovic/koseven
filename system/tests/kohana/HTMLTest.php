@@ -479,4 +479,15 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 	{
 		$this->assertSame('<a href="/kohana/media/report.pdf">report.pdf</a>', HTML::file_anchor('media/report.pdf'));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_anchor_to_another_site_opens_a_new_window_when_asked()
+	{
+		$this->setEnvironment(['HTML::$windowed_urls' => TRUE]);
+
+		$this->assertSame('<a href="https://example.com/" target="_blank">Example</a>', HTML::anchor('https://example.com/', 'Example'));
+		$this->assertSame('<a href="//example.com/" target="_self">Example</a>', HTML::anchor('//example.com/', 'Example', ['target' => '_self']));
+	}
 }

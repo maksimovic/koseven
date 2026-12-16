@@ -565,4 +565,20 @@ class Kohana_Image_GDTest extends Unittest_TestCase
 			$available->setValue(NULL, $functions);
 		}
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_jpeg_files_open()
+	{
+		$jpeg = imagecreatetruecolor(30, 20);
+		imagefilledrectangle($jpeg, 0, 0, 29, 19, imagecolorallocate($jpeg, 255, 0, 0));
+		imagejpeg($jpeg, $this->directory.DIRECTORY_SEPARATOR.'source.jpg');
+
+		$image = Image::factory($this->directory.DIRECTORY_SEPARATOR.'source.jpg', 'GD');
+
+		$this->assertSame(IMAGETYPE_JPEG, $image->type);
+		$this->assertSame([15, 10], [$image->resize(15, 10)->width, $image->height]);
+		$this->assertSame(IMAGETYPE_JPEG, getimagesizefromstring($image->render())[2]);
+	}
 }

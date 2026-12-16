@@ -411,7 +411,88 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 
 		$cache->delete_all();
 	}
-} // End Kohana_SqliteTest
+
+	/**
+	 * @test
+	 */
+	public function test_missing_cache_directory_is_created()
+	{
+		$directory = $this->_temporary_directory().DIRECTORY_SEPARATOR.'missing'.DIRECTORY_SEPARATOR.'cache';
+		$cache = $this->_file_cache($directory);
+
+		$this->assertTrue($cache->set('id', 'data'));
+		$this->assertDirectoryExists($directory);
+		$this->assertSame('data', $cache->get('id'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_cache_directory_that_cannot_be_made()
+	{
+		$file = $this->_temporary_directory().DIRECTORY_SEPARATOR.'file';
+		touch($file);
+
+		$level = error_reporting(error_reporting() & ~E_WARNING);
+
+		try
+		{
+			$this->expectException(Cache_Exception::class);
+			$this->expectExceptionMessage('Failed to create the defined cache directory : '.$file.DIRECTORY_SEPARATOR.'cache');
+
+			$this->_file_cache($file.DIRECTORY_SEPARATOR.'cache')->get('id');
+		}
+		finally
+		{
+			error_reporting($level);
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_make_directory_with_a_stream_context()
+	{
+		$cache = $this->_file_cache($this->_temporary_directory());
+		$directory = $this->_temporary_directory().DIRECTORY_SEPARATOR.'with_context';
+
+		$make = new ReflectionMethod('Cache_File', '_make_directory');
+		PHP_VERSION_ID < 80100 AND $make->setAccessible(TRUE);
+
+		$this->assertInstanceOf(SplFileInfo::class, $make->invoke($cache, $directory, 0755, FALSE, stream_context_create()));
+		$this->assertDirectoryExists($directory);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_other_errors_while_reading_are_not_cache_exceptions()
+	{
+		$this->_use_kohana_error_handler();
+		$cache = $this->_file_cache($this->_temporary_directory());
+
+		$cache->set('id', new Kohana_Cache_FileTest_Failing_Wakeup);
+
+		$this->expectException(ErrorException::class);
+		$this->expectExceptionMessage('Unittest wakeup failed');
+
+		$cache->get('id');
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_other_errors_while_writing_are_not_cache_exceptions()
+	{
+		$this->_use_kohana_error_handler();
+		$cache = $this->_file_cache($this->_temporary_directory());
+
+		$this->expectException(ErrorException::class);
+		$this->expectExceptionMessage('Unittest sleep failed');
+
+		$cache->set('id', new Kohana_Cache_FileTest_Failing_Sleep);
+	}
+} // End Kohana_Cache_FileTest
 
 class Kohana_Cache_FileTest_Unserializable
 {
@@ -420,5 +501,23 @@ class Kohana_Cache_FileTest_Unserializable
 	public function __sleep()
 	{
 		return ['missing'];
+	}
+}
+
+class Kohana_Cache_FileTest_Failing_Wakeup
+{
+	public function __wakeup()
+	{
+		trigger_error('Unittest wakeup failed', E_USER_WARNING);
+	}
+}
+
+class Kohana_Cache_FileTest_Failing_Sleep
+{
+	public function __sleep()
+	{
+		trigger_error('Unittest sleep failed', E_USER_WARNING);
+
+		return [];
 	}
 }

@@ -44,4 +44,55 @@ class Kohana_Codebench_BenchmarksTest extends Unittest_TestCase
 		$this->assertSame($class, $results['class']);
 		$this->assertNotEmpty($results['benchmarks']);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_benchmark_without_subjects_runs_once_on_null()
+	{
+		$benchmark = new Kohana_Codebench_BenchmarksTest_Echo;
+
+		$results = $benchmark->run();
+
+		$this->assertSame(['NULL' => NULL], $benchmark->subjects);
+		$this->assertArrayHasKey('bench_echo', $results['benchmarks']);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_date_span_outputs()
+	{
+		$an_hour_ago = time() - Date::HOUR;
+
+		$this->assertFalse(Bench_DateSpan::bench_span_original($an_hour_ago, NULL, 'output'));
+		$this->assertSame(1, Bench_DateSpan::bench_span_original($an_hour_ago, $an_hour_ago + Date::HOUR, 'hours'));
+		$this->assertSame(1, Bench_DateSpan::bench_span_use_array($an_hour_ago, $an_hour_ago + Date::HOUR, 'hours'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_user_func_array_with_four_arguments()
+	{
+		$this->assertNull((new Bench_UserFuncArray)->bench_count_args([1, 2, 3, 4]));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_valid_url_regex_rejects_a_hostname_that_is_too_long()
+	{
+		$this->assertFalse((new Bench_ValidURL)->bench_regex('http://'.str_repeat('a.', 127).'com/'));
+	}
+}
+
+class Kohana_Codebench_BenchmarksTest_Echo extends Codebench
+{
+	public $loops = 1;
+
+	public function bench_echo($subject)
+	{
+		return $subject;
+	}
 }

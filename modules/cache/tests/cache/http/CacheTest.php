@@ -233,6 +233,7 @@ class Kohana_HTTP_CacheTest extends Unittest_TestCase
 			'max-stale'                    => [['cache-control' => 'max-age=60, max-stale=30'], 30],
 			'max-stale and age'            => [['cache-control' => 'max-stale=30', 'age' => '10'], 40],
 			'must-revalidate'              => [['cache-control' => 'max-age=60, max-stale=30, must-revalidate'], 60],
+			'max-age of zero'              => [['cache-control' => 'max-age=0'], FALSE],
 			'nothing to go by'             => [['cache-control' => 'public'], FALSE],
 			'no-store'                     => [['cache-control' => 'no-store, max-age=60'], FALSE],
 		];

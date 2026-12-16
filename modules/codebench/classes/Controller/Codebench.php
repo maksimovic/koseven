@@ -27,7 +27,7 @@ class Controller_Codebench extends Kohana_Controller_Template {
 		$this->template->class = (string) $class;
 
 		// Try to load the class, then run it
-		if (Kohana::auto_load($class) === TRUE)
+		if ($class AND class_exists($class))
 		{
 			$codebench = new $class;
 			$this->template->codebench = $codebench->run();

@@ -59,6 +59,14 @@ class Kohana_Kodoc_Markdown extends MarkdownExtra_Parser {
 		return $instance->transform($text);
 	}
 
+	function setup()
+	{
+		parent::setup();
+
+		// Heading ids only have to be unique within one document
+		$this->_heading_ids = [];
+	}
+
 	public function __construct()
 	{
 		// doImage is 10, add image url just before
@@ -98,15 +106,16 @@ class Kohana_Kodoc_Markdown extends MarkdownExtra_Parser {
 			return $matches[0];
 		$level = ($matches[3][0] == '=') ? 1 : 2;
 		$attr  = $this->_doHeaders_attr($id =& $matches[2]);
+		$heading_id = $this->make_heading_id($matches[1]);
 		
 		// Only auto-generate id if one doesn't exist
 		if (empty($attr))
 		{
-			$attr = ' id="'.$this->make_heading_id($matches[1]).'"';
+			$attr = ' id="'.$heading_id.'"';
 		}
 		
 		// Add this header to the page toc
-		$this->_add_to_toc($level,$matches[1],$this->make_heading_id($matches[1]));
+		$this->_add_to_toc($level, $matches[1], $heading_id);
 		
 		$block = "<h$level$attr>".$this->runSpanGamut($matches[1])."</h$level>";
 		return "\n".$this->hashBlock($block)."\n\n";
@@ -124,15 +133,16 @@ class Kohana_Kodoc_Markdown extends MarkdownExtra_Parser {
 	{
 		$level = strlen($matches[1]);
 		$attr  = $this->_doHeaders_attr($id =& $matches[3]);
+		$heading_id = $this->make_heading_id(empty($matches[3]) ? $matches[2] : $matches[3]);
 		
 		// Only auto-generate id if one doesn't exist
 		if (empty($attr))
 		{
-			$attr = ' id="'.$this->make_heading_id($matches[2]).'"';
+			$attr = ' id="'.$heading_id.'"';
 		}
 		
 		// Add this header to the page toc
-		$this->_add_to_toc($level, $matches[2], $this->make_heading_id(empty($matches[3]) ? $matches[2] : $matches[3]));
+		$this->_add_to_toc($level, $matches[2], $heading_id);
 		
 		$block = "<h$level$attr>".$this->runSpanGamut($matches[2])."</h$level>";
 		return "\n".$this->hashBlock($block)."\n\n";
@@ -152,15 +162,17 @@ class Kohana_Kodoc_Markdown extends MarkdownExtra_Parser {
 		
 		if (isset($this->_heading_ids[$id]))
 		{
-			$id .= '-';
-			
-			$count = 0;
-			
-			while (isset($this->_heading_ids[$id]) AND ++$count)
+			$count = 1;
+
+			while (isset($this->_heading_ids[$id.'-'.$count]))
 			{
-				$id .= $count;
+				$count++;
 			}
+
+			$id .= '-'.$count;
 		}
+
+		$this->_heading_ids[$id] = TRUE;
 
 		return $id;
 	}

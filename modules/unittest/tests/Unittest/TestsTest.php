@@ -175,4 +175,40 @@ class Kohana_Unittest_TestsTest extends Unittest_TestCase
 		$this->assertSame($previous_exception_handler, set_exception_handler($exception_handler));
 		restore_exception_handler();
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_suite_adds_its_files_to_the_coverage_filter()
+	{
+		$filter = new SebastianBergmann\CodeCoverage\Filter;
+		$driver = $this->createMock(SebastianBergmann\CodeCoverage\Driver\Driver::class);
+
+		$result = new PHPUnit\Framework\TestResult;
+		$result->setCodeCoverage(new SebastianBergmann\CodeCoverage\CodeCoverage($driver, $filter));
+
+		$suite = new Unittest_TestSuite;
+		$suite->addFileToWhitelist(__FILE__);
+		$suite->run($result);
+
+		$this->assertSame([__FILE__], $filter->files());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_mysql_config_without_a_mysql_host()
+	{
+		$host = getenv('KOSEVEN_TEST_MYSQL_HOST');
+		putenv('KOSEVEN_TEST_MYSQL_HOST');
+
+		try
+		{
+			$this->assertNull(Unittest_Helpers::mysql_config('PDO'));
+		}
+		finally
+		{
+			$host === FALSE OR putenv('KOSEVEN_TEST_MYSQL_HOST='.$host);
+		}
+	}
 }

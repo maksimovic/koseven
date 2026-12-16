@@ -100,4 +100,34 @@ class Kohana_Encrypt_EngineTest extends Unittest_TestCase
 		$this->assertFalse($openssl->decode($by_mcrypt));
 		$this->assertNotSame('secret', $mcrypt->decode($by_openssl));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_key_config_that_is_neither_a_string_nor_an_array()
+	{
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage('No encryption key is defined in the encryption configuration');
+
+		new Encrypt_Engine_Openssl(NULL);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_mcrypt_uses_urandom_unless_a_secure_source_is_chosen()
+	{
+		if ( ! extension_loaded('mcrypt'))
+		{
+			$this->markTestSkipped('The mcrypt extension is not available.');
+		}
+
+		$this->setEnvironment(['Encrypt_Engine_Mcrypt::$_rand' => MCRYPT_RAND]);
+
+		new Encrypt_Engine_Mcrypt(str_repeat('k', 32));
+
+		$rand = new ReflectionProperty('Encrypt_Engine_Mcrypt', '_rand');
+		PHP_VERSION_ID < 80100 AND $rand->setAccessible(TRUE);
+		$this->assertSame(MCRYPT_DEV_URANDOM, $rand->getValue());
+	}
 }

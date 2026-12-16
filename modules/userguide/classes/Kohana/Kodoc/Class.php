@@ -232,9 +232,9 @@ class Kohana_Kodoc_Class extends Kodoc {
 			return strcmp($a->name, $b->name);
 
 		// If one of them was declared by this class, it needs to be on top
-		if ($a->name == $this->class->name)
+		if ($a->class == $this->class->name)
 			return -1;
-		if ($b->name == $this->class->name)
+		if ($b->class == $this->class->name)
 			return 1;
 
 		// Otherwise, get the parents of each methods declaring class, then compare which function has more "ancestors"

@@ -564,5 +564,36 @@ class Kohana_CoreTest extends Unittest_TestCase
 			error_reporting($reporting);
 		}
 	}
-}
 
+	/**
+	 * @test
+	 */
+	public function test_file_cache_returns_null_when_it_cannot_delete_an_expired_entry()
+	{
+		if (Kohana::$is_windows OR (function_exists('posix_geteuid') AND posix_geteuid() === 0))
+		{
+			$this->markTestSkipped('File permissions do not limit this user');
+		}
+
+		$name = 'kohana_core_test_'.uniqid();
+		$path = $this->file_cache_path($name);
+
+		Kohana::file_cache($name, 'data');
+		touch($path, time() - 120);
+		chmod(dirname($path), 0555);
+
+		try
+		{
+			set_error_handler(['Kohana', 'error_handler']);
+
+			$this->assertNull(Kohana::file_cache($name, NULL, 60));
+			$this->assertFileExists($path);
+		}
+		finally
+		{
+			restore_error_handler();
+			chmod(dirname($path), 0777);
+			@unlink($path);
+		}
+	}
+}

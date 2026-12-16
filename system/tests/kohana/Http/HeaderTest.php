@@ -390,7 +390,15 @@ class Kohana_HTTP_HeaderTest extends Unittest_TestCase {
 					'max-age' => 0,
 					'must-revalidate'
 				]
-			]
+			],
+			'repeated headers' => [
+				['private, max-age=60', 'must-revalidate'],
+				[
+					'private',
+					'max-age' => 60,
+					'must-revalidate'
+				]
+			],
 		];
 	}
 
@@ -1629,5 +1637,13 @@ class Kohana_HTTP_HeaderTest extends Unittest_TestCase {
 		$response->cookie('name', 'value');
 
 		$this->assertSame($response, $response->send_headers());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_parse_accept_header_skips_types_without_a_subtype()
+	{
+		$this->assertSame(['text' => ['html' => 1.0]], HTTP_Header::parse_accept_header('text/html, invalid'));
 	}
 } // End Kohana_HTTP_HeaderTest

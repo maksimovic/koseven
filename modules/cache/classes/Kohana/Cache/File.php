@@ -73,15 +73,11 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 	 */
 	protected function _check_cache_dir()
 	{
-		try
-		{
-			$directory = Arr::get($this->_config, 'cache_dir', Kohana::$cache_dir);
-			$this->_cache_dir = new SplFileInfo($directory);
-		}
-		catch (UnexpectedValueException $e)
-		{
-			$this->_cache_dir = $this->_make_directory($directory, 0777, TRUE);
-		}
+		$directory = Arr::get($this->_config, 'cache_dir', Kohana::$cache_dir);
+
+		$this->_cache_dir = file_exists($directory)
+			? new SplFileInfo($directory)
+			: $this->_make_directory($directory, 0777, TRUE);
 
 		// If the defined directory is a file, get outta here
 		if ($this->_cache_dir->isFile())

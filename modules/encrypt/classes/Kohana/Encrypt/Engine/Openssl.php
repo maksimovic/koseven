@@ -197,25 +197,11 @@ class Kohana_Encrypt_Engine_Openssl extends Kohana_Encrypt_Engine {
 	/**
 	 * Proxy for the random_bytes function - to allow mocking and testing against KAT vectors
 	 *
-	 * @return string the initialization vector or FALSE on error
+	 * @return string the initialization vector
 	 */
 	public function create_iv()
 	{
-		if (function_exists('random_bytes'))
-		{
-			return random_bytes($this->_iv_size);
-		}
-
-		if (function_exists('mcrypt_create_iv'))
-		{
-			$key = mcrypt_create_iv($this->_iv_size, MCRYPT_DEV_URANDOM);
-			if (mb_strlen($key, '8bit') === $this->_iv_size)
-			{
-				return $key;
-			}
-		}
-
-		throw new Kohana_Exception('Could not create initialization vector.');
+		return random_bytes($this->_iv_size);
 	}
 
 }

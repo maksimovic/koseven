@@ -169,12 +169,9 @@ class Kohana_UTF8Test extends Unittest_TestCase
 	 */
 	public function test_strlen_fallback_counts_like_utf8_decode()
 	{
-		if ( ! function_exists('_strlen'))
-		{
-			require Kohana::find_file('utf8', 'strlen');
+		$this->setEnvironment(['UTF8::$server_utf8' => FALSE]);
 
-			UTF8::$called['strlen'] = TRUE;
-		}
+		$this->assertSame(5, UTF8::strlen('čćžšđ'));
 
 		$this->ignoreDeprecations('/^Function utf8_decode\(\) is deprecated/');
 

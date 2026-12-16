@@ -70,50 +70,41 @@ class Kohana_Image_Imagick extends Image {
 
 	protected function _do_resize($width, $height)
 	{
-		if ($this->im->scaleImage($width, $height))
-		{
-			// Reset the width and height
-			$this->width = $this->im->getImageWidth();
-			$this->height = $this->im->getImageHeight();
+		$this->im->scaleImage($width, $height);
 
-			return TRUE;
-		}
+		// Reset the width and height
+		$this->width = $this->im->getImageWidth();
+		$this->height = $this->im->getImageHeight();
 
-		return FALSE;
+		return TRUE;
 	}
 
 	protected function _do_crop($width, $height, $offset_x, $offset_y)
 	{
-		if ($this->im->cropImage($width, $height, $offset_x, $offset_y))
-		{
-			// Reset the width and height
-			$this->width = $this->im->getImageWidth();
-			$this->height = $this->im->getImageHeight();
+		$this->im->cropImage($width, $height, $offset_x, $offset_y);
 
-			// Trim off hidden areas
-			$this->im->setImagePage($this->width, $this->height, 0, 0);
+		// Reset the width and height
+		$this->width = $this->im->getImageWidth();
+		$this->height = $this->im->getImageHeight();
 
-			return TRUE;
-		}
+		// Trim off hidden areas
+		$this->im->setImagePage($this->width, $this->height, 0, 0);
 
-		return FALSE;
+		return TRUE;
 	}
 
 	protected function _do_rotate($degrees)
 	{
-		if ($this->im->rotateImage(new ImagickPixel('transparent'), $degrees))
-		{
-			// Reset the width and height
-			$this->width = $this->im->getImageWidth();
-			$this->height = $this->im->getImageHeight();
+		$this->im->rotateImage(new ImagickPixel('transparent'), $degrees);
 
-			// Trim off hidden areas
-			$this->im->setImagePage($this->width, $this->height, 0, 0);
+		// Reset the width and height
+		$this->width = $this->im->getImageWidth();
+		$this->height = $this->im->getImageHeight();
 
-			return TRUE;
-		}
+		// Trim off hidden areas
+		$this->im->setImagePage($this->width, $this->height, 0, 0);
 
-		return FALSE;
+		return TRUE;
 	}
 
 	protected function _do_flip($direction)
@@ -178,20 +169,17 @@ class Kohana_Image_Imagick extends Image {
 		$image->setColorspace($this->im->getColorspace());
 
 		// Place the image and reflection into the container
-		if ($image->compositeImage($this->im, Imagick::COMPOSITE_SRC, 0, 0)
-		AND $image->compositeImage($reflection, Imagick::COMPOSITE_OVER, 0, $this->height))
-		{
-			// Replace the current image with the reflected image
-			$this->im = $image;
+		$image->compositeImage($this->im, Imagick::COMPOSITE_SRC, 0, 0);
+		$image->compositeImage($reflection, Imagick::COMPOSITE_OVER, 0, $this->height);
 
-			// Reset the width and height
-			$this->width = $this->im->getImageWidth();
-			$this->height = $this->im->getImageHeight();
+		// Replace the current image with the reflected image
+		$this->im = $image;
 
-			return TRUE;
-		}
+		// Reset the width and height
+		$this->width = $this->im->getImageWidth();
+		$this->height = $this->im->getImageHeight();
 
-		return FALSE;
+		return TRUE;
 	}
 
 	protected function _do_watermark(Image $image, $offset_x, $offset_y, $opacity)
@@ -243,15 +231,12 @@ class Kohana_Image_Imagick extends Image {
 		// Match the colorspace between the two images before compositing
 		$background->setColorspace($this->im->getColorspace());
 
-		if ($background->compositeImage($this->im, Imagick::COMPOSITE_DISSOLVE, 0, 0))
-		{
-			// Replace the current image with the new image
-			$this->im = $background;
+		$background->compositeImage($this->im, Imagick::COMPOSITE_DISSOLVE, 0, 0);
 
-			return TRUE;
-		}
+		// Replace the current image with the new image
+		$this->im = $background;
 
-		return FALSE;
+		return TRUE;
 	}
 
 	protected function _do_save($file, $quality)
@@ -265,16 +250,13 @@ class Kohana_Image_Imagick extends Image {
 		// Set the output quality
 		$this->im->setImageCompressionQuality($quality);
 
-		if ($this->im->writeImage($file))
-		{
-			// Reset the image type and mime type
-			$this->type = $type;
-			$this->mime = $this->image_type_to_mime_type($type);
+		$this->im->writeImage($file);
 
-			return TRUE;
-		}
+		// Reset the image type and mime type
+		$this->type = $type;
+		$this->mime = $this->image_type_to_mime_type($type);
 
-		return FALSE;
+		return TRUE;
 	}
 
 	protected function _do_render($type, $quality)

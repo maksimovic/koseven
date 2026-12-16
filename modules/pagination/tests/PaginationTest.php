@@ -291,6 +291,28 @@ class Kohana_PaginationTest extends Unittest_TestCase
 		$this->assertSame(10, $pagination->total_pages);
 		$this->assertSame(['items_per_page' => 5] + Kohana::$config->load('pagination.default'), $pagination->config_group('compact'));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_converting_to_a_string_shows_the_error_page_when_rendering_fails()
+	{
+		$process = proc_open(
+			[PHP_BINARY, MODPATH.'pagination/tests/test_data/pagination_render.php'],
+			[['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']],
+			$pipes,
+			DOCROOT
+		);
+
+		fclose($pipes[0]);
+		$output = stream_get_contents($pipes[1]).stream_get_contents($pipes[2]);
+		fclose($pipes[1]);
+		fclose($pipes[2]);
+
+		$this->assertSame(1, proc_close($process));
+		$this->assertStringContainsString('<span class="type">View_Exception [', $output);
+		$this->assertStringContainsString('The requested view unittest/no_such_view could not be found', $output);
+	}
 }
 
 class Controller_Unittest_Pagination extends Controller
@@ -309,4 +331,5 @@ class Controller_Unittest_Pagination extends Controller
 	{
 		static::$pagination = Pagination::factory(static::$config, $this->request);
 	}
+
 }
