@@ -776,6 +776,15 @@ class Kohana_ArrTest extends Unittest_TestCase
 		$this->assertSame('empty', Arr::get(new ArrayObject($array), NULL));
 		$this->assertSame('default', Arr::get(['key' => 'value'], NULL, 'default'));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_path_with_a_null_path_reads_the_empty_key()
+	{
+		$this->assertSame('empty', Arr::path(['' => 'empty', 'key' => 'value'], NULL));
+		$this->assertSame('default', Arr::path(['key' => 'value'], NULL, 'default'));
+	}
 }
 
 /**

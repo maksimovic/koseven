@@ -73,6 +73,20 @@ class Kohana_Minion_CLITest extends Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_options_by_name_leave_positional_arguments_out()
+	{
+		$this->setEnvironment([
+			'argv' => ['minion', '--version=3', 'extra'],
+			'argc' => 3,
+		]);
+
+		$this->assertSame('3', Minion_CLI::options('version'));
+		$this->assertSame(['version' => '3'], Minion_CLI::options('version', 'name'));
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_color()
 	{
 		if (Kohana::$is_windows)
