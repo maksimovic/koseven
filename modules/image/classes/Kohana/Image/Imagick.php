@@ -138,7 +138,7 @@ class Kohana_Image_Imagick extends Image {
 	protected function _do_reflection($height, $opacity, $fade_in)
 	{
 		// Clone the current image and flip it for reflection
-		$reflection = $this->im->clone();
+		$reflection = clone $this->im;
 		$reflection->flipImage();
 
 		// Crop the reflection to the selected height
