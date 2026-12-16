@@ -101,6 +101,9 @@ class Kohana_Arr {
 		}
 		else
 		{
+			// A NULL path is the empty string key, which PHP 8.5 wants spelled out
+			$path = $path ?? '';
+
 			if (Arr::_key_exists($path, $array))
 			{
 				// No need to do extra processing
