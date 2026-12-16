@@ -77,23 +77,46 @@ class Kohana_Request_Client_Stream extends Request_Client_External {
 			$uri .= '?'.http_build_query($query, '', '&');
 		}
 
-		$stream = fopen($uri, 'r', FALSE, $context);
+		$error = NULL;
+		error_clear_last();
+
+		try
+		{
+			$stream = fopen($uri, 'r', FALSE, $context);
+		}
+		catch (ErrorException $e)
+		{
+			$stream = FALSE;
+			$error = $e->getMessage();
+		}
+
+		if ($stream === FALSE)
+		{
+			// Without an error handler that throws, PHP keeps the warning
+			throw new Request_Exception('Error fetching remote :url [ status :code ] :error', [
+				':url'   => $request->url(),
+				':code'  => 0,
+				':error' => $error ?? error_get_last()['message'] ?? '',
+			]);
+		}
 
 		$meta_data = stream_get_meta_data($stream);
 
 		// Get the HTTP response code
 		$http_response = array_shift($meta_data['wrapper_data']);
 
-		if (preg_match_all('/(\w+\/\d\.\d) (\d{3})/', $http_response, $matches) !== FALSE)
+		if ( ! preg_match('/(\w+\/\d\.\d) (\d{3})/', $http_response, $matches))
 		{
-			$protocol = $matches[1][0];
-			$status   = (int) $matches[2][0];
+			fclose($stream);
+
+			throw new Request_Exception('Error fetching remote :url, unreadable status line: :line', [
+				':url'  => $request->url(),
+				':line' => $http_response,
+			]);
 		}
-		else
-		{
-			$protocol = NULL;
-			$status   = NULL;
-		}
+
+		$protocol = $matches[1];
+		$status   = (int) $matches[2];
 
 		// Get any exisiting response headers
 		$response_header = $response->headers();
