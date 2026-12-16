@@ -28,12 +28,12 @@ abstract class Kohana_Unittest_TestSuite extends TestSuite
 	/**
      * Runs the tests and collects their result in a TestResult.
      *
-     * @param  PHPUnit_Framework_TestResult $result
+     * @param  TestResult                   $result
      * @param  mixed                        $filter
      * @param  array                        $groups
      * @param  array                        $excludeGroups
      * @param  boolean                      $processIsolation
-     * @return PHPUnit_Framework_TestResult
+     * @return TestResult
      * @throws InvalidArgumentException
      */
     public function run(?TestResult $result = NULL): TestResult

@@ -51,13 +51,6 @@ class Kohana_Unittest_Tests {
 	 */
 	static function suite()
 	{
-		static $suite = NULL;
-
-		if ($suite instanceof PHPUnit_Framework_TestSuite)
-		{
-			return $suite;
-		}
-
 		Unittest_Tests::configure_environment();
 
 		$suite = new Unittest_TestSuite;
@@ -221,14 +214,12 @@ class Kohana_Unittest_Tests {
 
 				if (Unittest_tests::$cache[$file])
 				{
-					if (isset($suite))
+					if ( ! isset($suite))
 					{
-						$suite->addFileToWhitelist($file);
+						throw new Kohana_Exception('Unittest_Tests::whitelist() needs a Unittest_TestSuite to add the files to');
 					}
-					else
-					{
-						PHPUnit_Util_Filter::addFileToWhitelist($file);
-					}
+
+					$suite->addFileToWhitelist($file);
 				}
 			}
 		}
