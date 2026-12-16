@@ -54,7 +54,7 @@ class Kohana_Database_Driver_MySQLiTest extends Database_Driver_MySQLTestCase
 	public function test_list_columns_of_each_kind()
 	{
 		$this->db->query(NULL, 'DROP TABLE IF EXISTS unittest_kinds');
-		$this->db->query(NULL, "CREATE TABLE unittest_kinds (flag TINYINT(1), price DECIMAL(10,2), hash BINARY(16), code VARCHAR(20), notes TEXT, size ENUM('small','large')) DEFAULT CHARSET=utf8mb4");
+		$this->db->query(NULL, "CREATE TABLE unittest_kinds (flag TINYINT(1), price DECIMAL(10,2), hash BINARY(16), code VARCHAR(20), notes TEXT, size ENUM('small','large'), tags SET('new','sale')) DEFAULT CHARSET=utf8mb4");
 
 		try
 		{
@@ -67,6 +67,7 @@ class Kohana_Database_Driver_MySQLiTest extends Database_Driver_MySQLTestCase
 			$this->assertStringStartsWith('utf8mb4', $columns['code']['collation_name']);
 			$this->assertStringStartsWith('utf8mb4', $columns['notes']['collation_name']);
 			$this->assertSame(['small', 'large'], $columns['size']['options']);
+			$this->assertSame(['new', 'sale'], $columns['tags']['options']);
 
 			$this->assertSame(['price'], array_keys($this->db->list_columns('unittest_kinds', 'pri%')));
 		}

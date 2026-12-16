@@ -621,6 +621,27 @@ abstract class ORMDatabaseTestCase extends Unittest_TestCase
 	}
 
 	/**
+	 * @test
+	 */
+	public function test_column_of_another_type_is_returned_as_stored()
+	{
+		$profile = ORM::factory('ORMTest_Profile_Untyped', 1);
+
+		$this->assertNotNull($profile->created);
+		$this->assertSame($profile->created, $profile->as_object()->created);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_quote_table()
+	{
+		$this->setEnvironment(['Database::$default' => 'unittest_orm']);
+
+		$this->assertSame($this->db->quote_table('ormtest_user'), ORM::quote_table('ORMTest_User'));
+	}
+
+	/**
 	 * Related models loaded through as_array() and as_object()
 	 *
 	 * @test
@@ -1151,6 +1172,21 @@ class Model_ORMTest_Profile extends ORM_SQLite_Example
 	{
 		return ($field === 'bio') ? strtoupper($value) : $value;
 	}
+}
+
+class Model_ORMTest_Profile_Untyped extends Model_ORMTest_Profile
+{
+	protected $_table_name = 'ormtest_profiles';
+
+	protected $_table_columns = [
+		'id'       => ['type' => 'int'],
+		'user_id'  => ['type' => 'int'],
+		'bio'      => ['type' => 'string'],
+		'settings' => ['type' => 'string'],
+		'score'    => ['type' => 'float'],
+		'created'  => ['type' => 'timestamp'],
+		'updated'  => ['type' => 'int'],
+	];
 }
 
 /**

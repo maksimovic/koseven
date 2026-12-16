@@ -151,7 +151,7 @@ class Kohana_HTTPTest extends Unittest_TestCase {
 	 * Tests HTTP::request_headers()
 	 *
 	 * HTTP::request_headers relies on the $_SERVER superglobal if the function
-	 * `apache_request_headers` or the PECL `http` extension are not available.
+	 * `apache_request_headers` is not available.
 	 *
 	 * The test feeds the $_SERVER superglobal with the test cases' datasets
 	 * and then restores the $_SERVER superglobal so that it does not affect
@@ -251,5 +251,22 @@ class Kohana_HTTPTest extends Unittest_TestCase {
 	{
 		$this->assertNull(HTTP::www_form_urlencode());
 		$this->assertSame('a=b%20c&d=%C3%A9&e=1&f=', HTTP::www_form_urlencode(['a' => 'b c', 'd' => 'é', 'e' => 1, 'f' => NULL]));
+	}
+
+	/**
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_request_headers_from_apache()
+	{
+		if (function_exists('apache_request_headers'))
+		{
+			$this->markTestSkipped('apache_request_headers() is already defined');
+		}
+
+		eval('function apache_request_headers() { return ["Content-Type" => "text/plain", "X-Unittest" => "1"]; }');
+
+		$this->assertSame(['content-type' => 'text/plain', 'x-unittest' => '1'], HTTP::request_headers()->getArrayCopy());
 	}
 }

@@ -3,6 +3,18 @@
 // Upload::save() as the form fields say, for Kohana_Upload_SaveTest
 require __DIR__.'/../../../modules/unittest/bootstrap.php';
 
+if (isset($_POST['image']))
+{
+	echo json_encode(['valid' => Upload::image(
+		$_FILES['file'],
+		isset($_POST['max_width']) ? (int) $_POST['max_width'] : NULL,
+		isset($_POST['max_height']) ? (int) $_POST['max_height'] : NULL,
+		! empty($_POST['exact'])
+	)]);
+
+	return;
+}
+
 if (isset($_POST['default_directory']))
 {
 	Upload::$default_directory = $_POST['default_directory'];

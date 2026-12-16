@@ -59,6 +59,21 @@ class Userguide_PagesTest extends Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_index_leaves_disabled_modules_out()
+	{
+		$modules = Kohana::$config->load('userguide.modules');
+		$modules['userguide']['enabled'] = FALSE;
+		$this->setEnvironment(['userguide.modules' => $modules]);
+
+		$response = $this->_get('guide');
+
+		$this->assertSame(200, $response->status());
+		$this->assertStringNotContainsString('href="/guide/userguide"', $response->body());
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_index_of_a_module()
 	{
 		$response = $this->_get('guide/userguide');

@@ -44,4 +44,25 @@ class Userguide_MarkdownTest extends Unittest_TestCase
 		$this->assertStringContainsString('ErrorException', $html);
 		$this->assertStringContainsString('var_does_not_exist', $html);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_repeated_headings_get_numbered_ids()
+	{
+		$html = Kodoc_Markdown::markdown("# Same\n\n# Same\n\nSame\n====\n");
+
+		$this->assertStringContainsString('<h1 id="same">', $html);
+		$this->assertStringContainsString('<h1 id="same-1">', $html);
+		$this->assertStringContainsString('<h1 id="same-2">', $html);
+		$this->assertStringContainsString('<h1 id="same">', Kodoc_Markdown::markdown('# Same'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_dashes_under_a_list_item_do_not_make_a_heading()
+	{
+		$this->assertStringNotContainsString('<h2', Kodoc_Markdown::markdown("- item\n-\n"));
+	}
 }

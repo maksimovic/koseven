@@ -65,4 +65,16 @@ class Kohana_Exception_HandlerTest extends Unittest_TestCase
 		$this->assertStringContainsString('<span class="type">'.$class.' [', $output);
 		$this->assertStringContainsString($message, $output);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_error_page_that_fails_falls_back_to_text()
+	{
+		list($code, $output) = $this->_fail('broken_view');
+
+		$this->assertSame(1, $code);
+		$this->assertStringNotContainsString('<div id="kohana_error">', $output);
+		$this->assertStringStartsWith('View_Exception [ 0 ]: The requested view unittest/no_such_view could not be found', $output);
+	}
 }

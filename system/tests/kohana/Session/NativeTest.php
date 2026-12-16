@@ -116,4 +116,27 @@ class Kohana_Session_NativeTest extends Unittest_TestCase
 
 		$this->assertSame('unittest.example.com', session_get_cookie_params()['domain']);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_session_data_that_cannot_be_read_starts_a_new_session()
+	{
+		$id = 'unittestcorrupt'.uniqid();
+		file_put_contents($this->directory.DIRECTORY_SEPARATOR.'sess_'.$id, 'not session data');
+
+		set_error_handler(['Kohana', 'error_handler']);
+
+		try
+		{
+			$session = new Session_Native(['name' => 'unittest_session'], $id);
+		}
+		finally
+		{
+			restore_error_handler();
+		}
+
+		$this->assertSame(PHP_SESSION_ACTIVE, session_status());
+		$this->assertNull($session->get('name'));
+	}
 }

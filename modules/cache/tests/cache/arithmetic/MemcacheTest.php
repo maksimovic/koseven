@@ -120,5 +120,75 @@ class Kohana_CacheArithmeticMemcacheTest extends Kohana_CacheArithmeticMethodsTe
 		}
 	}
 
+	/**
+	 * Returns a Memcache cache of its own
+	 *
+	 * @param   array  $config
+	 * @return  Cache_Memcache
+	 */
+	protected function _memcache_cache(array $config)
+	{
+		$group = 'unittest_memcache_'.uniqid();
 
+		$this->setEnvironment([
+			'Cache::$instances' => Cache::$instances,
+			'cache.'.$group     => $config + ['driver' => 'memcache', 'instant_death' => TRUE],
+		]);
+
+		return Cache::instance($group);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_configuration_without_servers()
+	{
+		$this->expectException(Cache_Exception::class);
+		$this->expectExceptionMessage('No Memcache servers defined in configuration');
+
+		$this->_memcache_cache(['servers' => []]);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_server_memcache_does_not_accept()
+	{
+		$level = error_reporting(error_reporting() & ~E_WARNING);
+
+		try
+		{
+			$this->expectException(Cache_Exception::class);
+			$this->expectExceptionMessage("Memcache could not connect to host 'localhost' using port '11211'");
+
+			$this->_memcache_cache(['servers' => [['host' => 'localhost', 'port' => 11211, 'weight' => 0]]]);
+		}
+		finally
+		{
+			error_reporting($level);
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_lifetime_longer_than_thirty_days()
+	{
+		$cache = $this->cache();
+
+		$this->assertTrue($cache->set('unittest_long', 'value', Cache_Memcache::CACHE_CEILING + 1));
+		$this->assertSame('value', $cache->get('unittest_long'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_failed_request_takes_the_server_offline()
+	{
+		$server = ['host' => 'localhost', 'port' => 11211];
+
+		$this->assertTrue($this->_memcache_cache(['servers' => [$server]])->_failed_request('localhost', 11211));
+		$this->assertNull($this->_memcache_cache(['servers' => [$server]])->_failed_request('elsewhere', 11211));
+		$this->assertNull($this->_memcache_cache(['servers' => [$server], 'instant_death' => FALSE])->_failed_request('localhost', 11211));
+	}
 } // End Kohana_CacheArithmeticMemcacheTest
