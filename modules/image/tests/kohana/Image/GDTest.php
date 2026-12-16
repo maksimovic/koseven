@@ -191,6 +191,20 @@ class Kohana_Image_GDTest extends Unittest_TestCase
 	}
 
 	/**
+	 * A resize to less than half first shrinks the image with a plain copy
+	 *
+	 * @test
+	 */
+	public function test_resize_to_less_than_half_keeps_the_colours()
+	{
+		$image = Image::factory($this->_png(), 'GD')->resize(20, 10);
+
+		$this->assertSame([20, 10], [$image->width, $image->height]);
+		$this->assertSame([255, 0, 0], $this->_rgb($image, 0, 0));
+		$this->assertSame([0, 0, 255], $this->_rgb($image, 19, 9));
+	}
+
+	/**
 	 * @return  array
 	 */
 	public function provider_crop()

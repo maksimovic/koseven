@@ -68,11 +68,11 @@ class Kohana_HTTP_Header extends ArrayObject {
 	 */
 	public static function parse_accept_header($accepts = NULL)
 	{
-		$accepts = explode(',', (string) $accepts);
-
 		// If there is no accept, lets accept everything
-		if ($accepts === NULL)
+		if ($accepts === NULL OR $accepts === '')
 			return ['*' => ['*' => (float) HTTP_Header::DEFAULT_QUALITY]];
+
+		$accepts = explode(',', (string) $accepts);
 
 		// Parse the accept header qualities
 		$accepts = HTTP_Header::accept_quality($accepts);
@@ -238,9 +238,6 @@ class Kohana_HTTP_Header extends ArrayObject {
 		}
 
 		$directives = explode(',', strtolower($cache_control));
-
-		if ($directives === FALSE)
-			return FALSE;
 
 		$output = [];
 

@@ -1639,6 +1639,23 @@ class Kohana_HTTP_HeaderTest extends Unittest_TestCase {
 		$this->assertSame($response, $response->send_headers());
 	}
 
+	public function provider_parse_accept_header_without_a_header()
+	{
+		return [
+			'NULL'  => [NULL],
+			'empty' => [''],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider provider_parse_accept_header_without_a_header
+	 */
+	public function test_parse_accept_header_without_a_header_accepts_everything($accept)
+	{
+		$this->assertSame(['*' => ['*' => 1.0]], HTTP_Header::parse_accept_header($accept));
+	}
+
 	/**
 	 * @test
 	 */

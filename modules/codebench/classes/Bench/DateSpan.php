@@ -31,10 +31,6 @@ class Bench_DateSpan extends Codebench {
 		// Array with the output formats
 		$output = preg_split('/[^a-z]+/', strtolower( (string) $output));
 
-		// Invalid output
-		if (empty($output))
-			return FALSE;
-
 		// Make the output values into keys
 		extract(array_flip($output), EXTR_SKIP);
 
@@ -117,10 +113,6 @@ class Bench_DateSpan extends Codebench {
 	{
 		// Array with the output formats
 		$output = preg_split('/[^a-z]+/', strtolower( (string) $output));
-
-		// Invalid output
-		if (empty($output))
-			return FALSE;
 
 		// Convert the list of outputs to an associative array
 		$output = array_combine($output, array_fill(0, count($output), 0));
