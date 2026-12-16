@@ -81,31 +81,12 @@ class Kohana_Encrypt_Engine_Openssl extends Kohana_Encrypt_Engine {
 	 */
 	public function encrypt($data, $iv)
 	{
-		// First we will encrypt the value using OpenSSL. After this is encrypted we
-		// will proceed to calculating a MAC for the encrypted value so that this
-		// value can be verified later as not having been changed by the users.
 		$value = \openssl_encrypt($data, $this->_cipher, $this->_key, 0, $iv);
 
-		if ($value === FALSE)
-		{
-			// Encryption failed
-			return FALSE;
-		}
-
-		// Once we have the encrypted value we will go ahead base64_encode the input
-		// vector and create the MAC for the encrypted value so we can verify its
-		// authenticity. Then, we'll JSON encode the data in a "payload" array.
+		// The MAC lets decrypt() check that the value was not changed
 		$mac = $this->hash($iv = base64_encode($iv), $value);
 
-		$json = json_encode(compact('iv', 'value', 'mac'));
-
-		if (! is_string($json))
-		{
-			// Encryption failed
-			return FALSE;
-		}
-
-		return base64_encode($json);
+		return base64_encode(json_encode(compact('iv', 'value', 'mac')));
 	}
 
 	/**
@@ -136,11 +117,6 @@ class Kohana_Encrypt_Engine_Openssl extends Kohana_Encrypt_Engine {
 		}
 
 		$iv = base64_decode($data['iv']);
-		if ( ! $iv)
-		{
-			// Invalid base64 data
-			return FALSE;
-		}
 
 		// Here we will decrypt the value. If we are able to successfully decrypt it
 		// we will then unserialize it and return it out to the caller. If we are
