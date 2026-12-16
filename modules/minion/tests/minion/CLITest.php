@@ -99,6 +99,16 @@ class Kohana_Minion_CLITest extends Unittest_TestCase
 	}
 
 	/**
+	 * @test
+	 */
+	public function test_color_leaves_text_plain_on_windows()
+	{
+		$this->setEnvironment(['Kohana::$is_windows' => TRUE]);
+
+		$this->assertSame('text', Minion_CLI::color('text', 'red'));
+	}
+
+	/**
 	 * @return  array
 	 */
 	public function provider_invalid_colors()
@@ -151,6 +161,18 @@ class Kohana_Minion_CLITest extends Unittest_TestCase
 	public function test_wait()
 	{
 		$this->assertSame("Press any key to continue...\n: 1... \n", $this->_run('wait', "\n"));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_wait_for_seconds_sleeps()
+	{
+		$start = microtime(TRUE);
+
+		Minion_CLI::wait(1);
+
+		$this->assertGreaterThanOrEqual(1, microtime(TRUE) - $start);
 	}
 
 	/**
