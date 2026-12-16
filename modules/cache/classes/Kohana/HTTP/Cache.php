@@ -172,7 +172,7 @@ class Kohana_HTTP_Cache {
 		$response = $client->execute_request($request, $response);
 
 		// Stop response time
-		$this->_response_time = (time() - $this->_request_time);
+		$this->_response_time = time();
 
 		// Cache the response
 		$this->cache_response($cache_key, $request, $response);
@@ -420,14 +420,16 @@ class Kohana_HTTP_Cache {
 		if ( ! $this->set_cache($response))
 			return FALSE;
 
+		$response_time = $this->_response_time ?: time();
+
 		// Calculate apparent age
 		if ($date = $response->headers('date'))
 		{
-			$apparent_age = max(0, $this->_response_time - strtotime($date));
+			$apparent_age = max(0, $response_time - strtotime($date));
 		}
 		else
 		{
-			$apparent_age = max(0, $this->_response_time);
+			$apparent_age = 0;
 		}
 
 		// Calculate corrected received age
@@ -441,10 +443,10 @@ class Kohana_HTTP_Cache {
 		}
 
 		// Corrected initial age
-		$corrected_initial_age = $corrected_received_age + $this->request_execution_time();
+		$corrected_initial_age = $corrected_received_age + (int) $this->request_execution_time();
 
 		// Resident time
-		$resident_time = time() - $this->_response_time;
+		$resident_time = time() - $response_time;
 
 		// Current age
 		$current_age = $corrected_initial_age + $resident_time;
@@ -460,28 +462,27 @@ class Kohana_HTTP_Cache {
 
 			if (isset($cache_control['max-age']))
 			{
-				$ttl = $cache_control['max-age'];
+				$ttl = (int) $cache_control['max-age'] - $current_age;
 			}
 
-			if (isset($cache_control['s-maxage']) AND isset($cache_control['private']) AND $this->_allow_private_cache)
+			if (isset($cache_control['s-maxage']) AND in_array('private', $cache_control, TRUE) AND $this->_allow_private_cache)
 			{
-				$ttl = $cache_control['s-maxage'];
+				$ttl = (int) $cache_control['s-maxage'] - $current_age;
 			}
 
-			if (isset($cache_control['max-stale']) AND ! isset($cache_control['must-revalidate']))
+			if (isset($cache_control['max-stale']) AND ! in_array('must-revalidate', $cache_control, TRUE))
 			{
 				$ttl = $current_age + $cache_control['max-stale'];
 			}
 		}
 
-		// If we have a TTL at this point, return
-		if ($ttl !== NULL)
-			return $ttl;
+		if ($ttl === NULL AND $expires = $response->headers('expires'))
+		{
+			$ttl = strtotime($expires) - ($date ? strtotime($date) : $response_time) - $current_age;
+		}
 
-		if ($expires = $response->headers('expires'))
-			return strtotime($expires) - $current_age;
-
-		return FALSE;
+		// Stale responses are not cached; caches keep an entry with a lifetime of 0 for good
+		return ($ttl !== NULL AND $ttl > 0) ? $ttl : FALSE;
 	}
 
 	/**

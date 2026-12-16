@@ -144,14 +144,7 @@ abstract class Kohana_Minion_Task {
 	 */
 	public function __toString()
 	{
-		static $task_name = NULL;
-
-		if ($task_name === NULL)
-		{
-			$task_name = Minion_Task::convert_class_to_task($this);
-		}
-
-		return $task_name;
+		return Minion_Task::convert_class_to_task($this);
 	}
 
 	/**

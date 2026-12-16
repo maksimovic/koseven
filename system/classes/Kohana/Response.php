@@ -458,6 +458,12 @@ class Kohana_Response implements HTTP_Response {
 				throw new Kohana_Exception('Resource must be a file handle');
 			}
 
+			if ( ! isset($mime))
+			{
+				// Guess the mime using the file extension
+				$mime = File::mime_by_ext(strtolower(pathinfo($download, PATHINFO_EXTENSION)));
+			}
+
 			// Handle file streams passed in as resources
 			$file = $filename;
 			$size = fstat($file)['size'];

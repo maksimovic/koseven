@@ -135,11 +135,11 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 			'source'   => 'stream',
 			'path'     => $this->_numbers(),
 			'download' => 'digits.txt',
-			'options'  => ['mime_type' => 'text/plain'],
 		]);
 
 		$this->assertSame('0123456789', $response->body());
 		$this->assertSame('attachment; filename="digits.txt"', $response->headers('content-disposition'));
+		$this->assertStringStartsWith('text/plain', $response->headers('content-type'));
 	}
 
 	/**

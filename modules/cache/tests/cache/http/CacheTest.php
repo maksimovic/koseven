@@ -67,7 +67,7 @@ class Kohana_HTTP_CacheTest extends Unittest_TestCase
 		$this->assertSame(HTTP_Cache::CACHE_STATUS_MISS, $first->headers(HTTP_Cache::CACHE_STATUS_KEY));
 
 		$key = $http_cache->create_cache_key(Request::factory('page'));
-		$this->assertSame(60, $cache->lifetimes[$key]);
+		$this->assertEqualsWithDelta(60, $cache->lifetimes[$key], 1);
 
 		foreach ([1, 2] as $hits)
 		{
@@ -220,12 +220,21 @@ class Kohana_HTTP_CacheTest extends Unittest_TestCase
 	public function provider_cache_lifetime()
 	{
 		return [
-			'max-age'          => [['cache-control' => 'max-age=60'], 60],
-			'expires'          => [['expires' => 100], 100],
-			'expires and date' => [['expires' => 100, 'date' => 0], 100],
-			'expires less age' => [['expires' => 100, 'age' => '30'], 70],
-			'nothing to go by' => [['cache-control' => 'public'], FALSE],
-			'no-store'         => [['cache-control' => 'no-store, max-age=60'], FALSE],
+			'max-age'                      => [['cache-control' => 'max-age=60'], 60],
+			'max-age less age'             => [['cache-control' => 'max-age=60', 'age' => '30'], 30],
+			'max-age and an earlier date'  => [['cache-control' => 'max-age=60', 'date' => -10], 50],
+			'max-age older than its age'   => [['cache-control' => 'max-age=60', 'age' => '90'], FALSE],
+			'max-age that is not a number' => [['cache-control' => 'max-age=abc'], FALSE],
+			'expires'                      => [['expires' => 100], 100],
+			'expires and date'             => [['expires' => 100, 'date' => 0], 100],
+			'expires less age'             => [['expires' => 100, 'age' => '30'], 70],
+			'expires and an earlier date'  => [['expires' => 100, 'date' => -10], 100],
+			'expires older than its age'   => [['expires' => 100, 'age' => '150'], FALSE],
+			'max-stale'                    => [['cache-control' => 'max-age=60, max-stale=30'], 30],
+			'max-stale and age'            => [['cache-control' => 'max-stale=30', 'age' => '10'], 40],
+			'must-revalidate'              => [['cache-control' => 'max-age=60, max-stale=30, must-revalidate'], 60],
+			'nothing to go by'             => [['cache-control' => 'public'], FALSE],
+			'no-store'                     => [['cache-control' => 'no-store, max-age=60'], FALSE],
 		];
 	}
 
@@ -281,6 +290,53 @@ class Kohana_HTTP_CacheTest extends Unittest_TestCase
 		);
 
 		$this->assertIsInt($http_cache->request_execution_time());
+		$this->assertEqualsWithDelta(0, $http_cache->request_execution_time(), 1);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_private_responses_use_s_maxage_when_private_caching_is_allowed()
+	{
+		$http_cache = (new HTTP_Cache)->allow_private_cache(TRUE);
+		$response = Response::factory()->headers('cache-control', 'private, max-age=60, s-maxage=30');
+
+		$this->assertSame(30, $http_cache->cache_lifetime($response));
+	}
+
+	/**
+	 * @return  array
+	 */
+	public function provider_expires_lifetime_of_executed_requests()
+	{
+		return [
+			'expires'          => [['expires' => 100]],
+			'expires and date' => [['expires' => 100, 'date' => 0]],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider provider_expires_lifetime_of_executed_requests
+	 */
+	public function test_expires_lifetime_of_executed_requests($headers)
+	{
+		foreach ($headers as $name => $seconds)
+		{
+			$headers[$name] = gmdate('D, d M Y H:i:s \G\M\T', time() + $seconds);
+		}
+
+		$cache = new Kohana_HTTP_CacheTest_Memory;
+		$http_cache = HTTP_Cache::factory($cache);
+
+		$http_cache->execute(
+			$this->_client(Response::factory()->headers($headers)),
+			Request::factory('page'),
+			Response::factory()
+		);
+
+		$key = $http_cache->create_cache_key(Request::factory('page'));
+		$this->assertEqualsWithDelta(100, $cache->lifetimes[$key], 2);
 	}
 }
 
