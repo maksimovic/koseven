@@ -390,6 +390,62 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 	}
 
 	/**
+	 * Cache_File's own methods keep every directory; a subclass can remove one
+	 *
+	 * @test
+	 */
+	public function test_delete_file_removes_a_directory()
+	{
+		$directory = $this->_temporary_directory();
+		$cache = $this->_file_cache($directory);
+
+		mkdir($directory.DIRECTORY_SEPARATOR.'sub');
+		touch($directory.DIRECTORY_SEPARATOR.'sub'.DIRECTORY_SEPARATOR.'entry.cache');
+
+		$this->assertTrue($this->_call_delete_file($cache, $directory.DIRECTORY_SEPARATOR.'sub'));
+		$this->assertDirectoryDoesNotExist($directory.DIRECTORY_SEPARATOR.'sub');
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_directory_that_cannot_be_deleted()
+	{
+		$this->_use_kohana_error_handler();
+
+		$directory = $this->_temporary_directory();
+		$cache = $this->_file_cache($directory);
+
+		$sub = $directory.DIRECTORY_SEPARATOR.'sub';
+		mkdir($sub);
+		touch($sub.DIRECTORY_SEPARATOR.'kept.cache');
+
+		try
+		{
+			$this->_call_delete_file($cache, $sub);
+			$this->fail('A directory that still holds a file was deleted');
+		}
+		catch (Cache_Exception $e)
+		{
+			$this->assertSame('Kohana_Cache_File::_delete_file failed to delete directory : '.$sub, $e->getMessage());
+			$this->assertInstanceOf(ErrorException::class, $e->getPrevious());
+		}
+	}
+
+	/**
+	 * @param   Cache_File  $cache
+	 * @param   string      $path
+	 * @return  boolean
+	 */
+	protected function _call_delete_file(Cache_File $cache, $path)
+	{
+		$delete_file = new ReflectionMethod($cache, '_delete_file');
+		PHP_VERSION_ID < 80100 AND $delete_file->setAccessible(TRUE);
+
+		return $delete_file->invoke($cache, new SplFileInfo($path));
+	}
+
+	/**
 	 * @test
 	 */
 	public function test_entry_that_cannot_be_deleted()
