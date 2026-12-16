@@ -1210,6 +1210,64 @@ class Kohana_RequestTest extends Unittest_TestCase
 	{
 		$this->assertSame(0, Request::factory('page')->content_length());
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_content_length_of_a_stream_body()
+	{
+		$stream = fopen('php://temp', 'r+');
+		fwrite($stream, 'payload');
+
+		$this->assertSame(7, Request::factory('page')->body($stream)->content_length());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_content_length_of_a_stream_that_cannot_seek_is_unknown()
+	{
+		list($read, $write) = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+		fwrite($write, 'payload');
+
+		$this->assertNull(Request::factory('page')->body($read)->content_length());
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_render_with_a_stream_body()
+	{
+		$this->setEnvironment(['Kohana::$expose' => FALSE]);
+
+		$stream = fopen('php://temp', 'r+');
+		fwrite($stream, 'payload');
+		fseek($stream, 3);
+
+		$request = Request::factory('somewhere')->method(HTTP_Request::PUT)->body($stream);
+
+		$this->assertStringEndsWith("\r\n\r\npayload", (string) $request);
+		$this->assertSame('7', $request->headers('content-length'));
+		$this->assertSame(3, ftell($stream));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_render_leaves_out_a_stream_body_that_cannot_seek()
+	{
+		$this->setEnvironment(['Kohana::$expose' => FALSE]);
+
+		list($read, $write) = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+		fwrite($write, 'payload');
+		fclose($write);
+
+		$request = Request::factory('somewhere')->method(HTTP_Request::PUT)->body($read);
+
+		$this->assertStringEndsWith("\r\n\r\n", (string) $request);
+		$this->assertNull($request->headers('content-length'));
+		$this->assertSame('payload', stream_get_contents($read));
+	}
 } // End Kohana_RequestTest
 
 /**
