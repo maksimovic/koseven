@@ -88,7 +88,7 @@ class Kohana_Auth_File extends Auth {
 	{
 		$username = $this->get_user();
 
-		if ($username === FALSE)
+		if ($username === NULL)
 			return FALSE;
 
 		return ($this->hash($password) === $this->password($username));
