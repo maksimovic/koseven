@@ -104,6 +104,12 @@ class Kohana_Database_Driver_MySQLiTest extends Database_Driver_MySQLTestCase
 
 	public function test_ssl_connection()
 	{
+		// Servers without certificates, such as the mysql:5.6 image, report this
+		if ($this->db->query(Database::SELECT, "SHOW VARIABLES LIKE 'have_ssl'")->get('Value') === 'DISABLED')
+		{
+			$this->markTestSkipped('The MySQL server has no SSL certificates.');
+		}
+
 		$config = $this->_config();
 		$config['connection']['ssl'] = [];
 
