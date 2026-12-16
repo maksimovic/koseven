@@ -7,12 +7,10 @@
  * ### Supported cache engines
  *
  * *  [APCu](https://www.php.net/manual/en/book.apcu.php)
- * *  [eAccelerator](http://eaccelerator.net/)
  * *  File
  * *  [Memcache](http://memcached.org/)
  * *  [Memcached-tags](http://code.google.com/p/memcached-tags/)
  * *  [SQLite](http://www.sqlite.org/)
- * *  [Xcache](http://xcache.lighttpd.net/)
  *
  * ### Introduction to caching
  *
