@@ -227,11 +227,16 @@ class Kohana_HTTP_Header extends ArrayObject {
 	 *          $maxage = $cache_control['max-age'];
 	 *     }
 	 *
-	 * @param   array   $cache_control Array of headers
+	 * @param   string|array  $cache_control  Header value, or the values of repeated headers
 	 * @return  mixed
 	 */
 	public static function parse_cache_control($cache_control)
 	{
+		if (is_array($cache_control))
+		{
+			$cache_control = implode(',', $cache_control);
+		}
+
 		$directives = explode(',', strtolower($cache_control));
 
 		if ($directives === FALSE)
