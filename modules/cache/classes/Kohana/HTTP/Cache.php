@@ -465,12 +465,12 @@ class Kohana_HTTP_Cache {
 				$ttl = $cache_control['max-age'];
 			}
 
-			if (isset($cache_control['s-maxage']) AND isset($cache_control['private']) AND $this->_allow_private_cache)
+			if (isset($cache_control['s-maxage']) AND in_array('private', $cache_control, TRUE) AND $this->_allow_private_cache)
 			{
 				$ttl = $cache_control['s-maxage'];
 			}
 
-			if (isset($cache_control['max-stale']) AND ! isset($cache_control['must-revalidate']))
+			if (isset($cache_control['max-stale']) AND ! in_array('must-revalidate', $cache_control, TRUE))
 			{
 				$ttl = $current_age + $cache_control['max-stale'];
 			}
