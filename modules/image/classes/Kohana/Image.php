@@ -22,8 +22,7 @@ abstract class Kohana_Image {
 	const HORIZONTAL = 0x11;
 	const VERTICAL   = 0x12;
 
-	// PHP image_type_to_mime_type doesn't know WEBP yet
-	const IMAGETYPE_WEBP = -1;
+	const IMAGETYPE_WEBP = IMAGETYPE_WEBP;
 
 	/**
 	 * @deprecated - provide an image.default_driver value in your configuration instead
@@ -671,16 +670,12 @@ abstract class Kohana_Image {
 
 	/**
 	 * Returns the image mime type
-	 * Adds support for webp image type, which is not known by php
 	 *
 	 * @param   string    $type     image type: png, jpg, gif, etc
 	 * @return  string
 	 */
 	protected function image_type_to_mime_type($type)
 	{
-		if ($type === self::IMAGETYPE_WEBP)
-			return 'image/webp';
-
 		return image_type_to_mime_type($type);
 	}
 
