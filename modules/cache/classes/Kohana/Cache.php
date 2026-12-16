@@ -9,7 +9,6 @@
  * *  [APCu](https://www.php.net/manual/en/book.apcu.php)
  * *  File
  * *  [Memcache](http://memcached.org/)
- * *  [Memcached-tags](http://code.google.com/p/memcached-tags/)
  * *  [SQLite](http://www.sqlite.org/)
  *
  * ### Introduction to caching
