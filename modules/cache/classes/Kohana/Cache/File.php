@@ -340,11 +340,7 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 				}
 				catch (ErrorException $e)
 				{
-					// Catch any delete file warnings
-					if ($e->getCode() === E_WARNING)
-					{
-						throw new Cache_Exception(__METHOD__.' failed to delete file : :file', [':file' => $file->getRealPath()]);
-					}
+					throw new Cache_Exception(__METHOD__.' failed to delete file : :file', [':file' => $file->getRealPath()], 0, $e);
 				}
 			}
 			// Else, is directory
@@ -389,12 +385,7 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 				}
 				catch (ErrorException $e)
 				{
-					// Catch any delete directory warnings
-					if ($e->getCode() === E_WARNING)
-					{
-						throw new Cache_Exception(__METHOD__.' failed to delete directory : :directory', [':directory' => $file->getRealPath()]);
-					}
-					throw $e;
+					throw new Cache_Exception(__METHOD__.' failed to delete directory : :directory', [':directory' => $file->getRealPath()], 0, $e);
 				}
 			}
 			else
