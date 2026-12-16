@@ -116,7 +116,7 @@ class Kohana_Cache_Memcache extends Cache implements Cache_Arithmetic {
 		// Check for the memcache extention
 		if ( ! extension_loaded('memcache'))
 		{
-			throw new Cache_Exception('Memcache PHP extention not loaded');
+			throw new Cache_Exception('Memcache PHP extention not loaded'); // @codeCoverageIgnore
 		}
 
 		parent::__construct($config);

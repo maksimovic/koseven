@@ -488,8 +488,8 @@ class Kohana_Response implements HTTP_Response {
 				$mime = File::mime_by_ext(pathinfo($download, PATHINFO_EXTENSION));
 			}
 
-			// Open the file for reading
-			$file = fopen($filename, 'rb');
+			// Open the file for reading; a missing file has no real path
+			$file = ($filename === FALSE) ? FALSE : fopen($filename, 'rb');
 		}
 
 		if ( ! is_resource($file))

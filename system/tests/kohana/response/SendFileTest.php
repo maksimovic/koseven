@@ -271,4 +271,57 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 			fclose($stream);
 		}
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_missing_file_cannot_be_read_without_error_handling()
+	{
+		$level = error_reporting();
+		set_error_handler(NULL);
+		error_reporting($level & ~E_WARNING);
+
+		try
+		{
+			$this->expectException(Kohana_Exception::class);
+			$this->expectExceptionMessage('Could not read file to send');
+
+			Response::factory()->send_file($this->directory.DIRECTORY_SEPARATOR.'missing.txt');
+		}
+		finally
+		{
+			error_reporting($level);
+			restore_error_handler();
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_unreadable_file_cannot_be_read_without_error_handling()
+	{
+		if (Kohana::$is_windows OR (function_exists('posix_geteuid') AND posix_geteuid() === 0))
+		{
+			$this->markTestSkipped('File permissions do not limit this user');
+		}
+
+		chmod($this->_numbers(), 0000);
+
+		$level = error_reporting();
+		set_error_handler(NULL);
+		error_reporting($level & ~E_WARNING);
+
+		try
+		{
+			$this->expectException(Kohana_Exception::class);
+			$this->expectExceptionMessage('Could not read file to send: numbers.txt');
+
+			Response::factory()->send_file($this->_numbers());
+		}
+		finally
+		{
+			error_reporting($level);
+			restore_error_handler();
+		}
+	}
 }

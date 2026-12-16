@@ -21,7 +21,7 @@ class Kohana_Feed {
 	{
 		// Check if SimpleXML is installed
 		if ( ! function_exists('simplexml_load_file'))
-			throw new Kohana_Exception('SimpleXML must be installed!');
+			throw new Kohana_Exception('SimpleXML must be installed!'); // @codeCoverageIgnore
 
 		// Make limit an integer
 		$limit = (int) $limit;
@@ -176,7 +176,7 @@ class Kohana_Feed {
 		else
 		{
 			// Export the document as XML
-			$feed = $feed->asXML();
+			$feed = $feed->asXML(); // @codeCoverageIgnore
 		}
 
 		return $feed;

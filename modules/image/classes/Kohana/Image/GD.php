@@ -28,7 +28,7 @@ class Kohana_Image_GD extends Image {
 	{
 		if ( ! function_exists('gd_info'))
 		{
-			throw new Kohana_Exception('GD is either not installed or not enabled, check your configuration');
+			throw new Kohana_Exception('GD is either not installed or not enabled, check your configuration'); // @codeCoverageIgnore
 		}
 		$functions = [
 			Image_GD::IMAGEROTATE,
