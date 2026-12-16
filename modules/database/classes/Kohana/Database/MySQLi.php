@@ -13,8 +13,10 @@ class Kohana_Database_MySQLi extends Database {
 	// Database in use by each connection
 	protected static $_current_databases = [];
 
-	// Use SET NAMES to set the character set
-	protected static $_set_names;
+	/**
+	 * @var mysqli|NULL
+	 */
+	protected $_connection;
 
 	// Identifier for this connection within the PHP driver
 	protected $_connection_id;
@@ -26,13 +28,6 @@ class Kohana_Database_MySQLi extends Database {
 	{
 		if ($this->_connection)
 			return;
-
-		if (Database_MySQLi::$_set_names === NULL)
-		{
-			// Determine if we can use mysqli_set_charset(), which is only
-			// available on PHP 5.2.3+ when compiled against MySQL 5.0+
-			Database_MySQLi::$_set_names = ! function_exists('mysqli_set_charset');
-		}
 
 		// Extract the connection parameters, adding required variabels
 		extract($this->_config['connection'] + [
@@ -75,6 +70,18 @@ class Kohana_Database_MySQLi extends Database {
 			throw new Database_Exception(':error', [':error' => $e->getMessage()], $e->getCode());
 		}
 
+		// Without mysqli exceptions or an error handler, a failed connection
+		// shows only in connect_errno
+		if ($this->_connection->connect_errno)
+		{
+			$error = $this->_connection->connect_error;
+			$code = $this->_connection->connect_errno;
+
+			$this->_connection = NULL;
+
+			throw new Database_Exception(':error', [':error' => $error], $code);
+		}
+
 		// \xFF is a better delimiter, but the PHP driver uses underscore
 		$this->_connection_id = sha1($hostname.'_'.$username.'_'.$password);
 
@@ -100,30 +107,17 @@ class Kohana_Database_MySQLi extends Database {
 
 	public function disconnect()
 	{
-		try
+		if ($this->_connection instanceof mysqli)
 		{
-			// Database is assumed disconnected
-			$status = TRUE;
+			$this->_connection->close();
 
-			if ($this->_connection instanceof mysqli)
-			{
-				if ($status = $this->_connection->close())
-				{
-					// Clear the connection
-					$this->_connection = NULL;
+			$this->_connection = NULL;
 
-					// Clear the instance
-					parent::disconnect();
-				}
-			}
-		}
-		catch (Exception $e)
-		{
-			// Database is probably not disconnected
-			$status = ! ($this->_connection instanceof mysqli);
+			// Clear the instance
+			parent::disconnect();
 		}
 
-		return $status;
+		return TRUE;
 	}
 
 	public function set_charset($charset)
@@ -131,18 +125,7 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		if (Database_MySQLi::$_set_names === TRUE)
-		{
-			// PHP is compiled against MySQL 4.x
-			$status = (bool) $this->_mysqli('query', 'SET NAMES '.$this->quote($charset));
-		}
-		else
-		{
-			// PHP is compiled against MySQL 5.x
-			$status = $this->_mysqli('set_charset', $charset);
-		}
-
-		if ($status === FALSE)
+		if ($this->_mysqli('set_charset', $charset) === FALSE)
 		{
 			throw new Database_Exception(':error', [':error' => $this->_connection->error], $this->_connection->errno);
 		}
@@ -433,15 +416,8 @@ class Kohana_Database_MySQLi extends Database {
 		// Make sure the database is connected
 		$this->_connection or $this->connect();
 
-		if (($value = $this->_connection->real_escape_string( (string) $value)) === FALSE)
-		{
-			throw new Database_Exception(':error', [
-				':error' => $this->_connection->error,
-			], $this->_connection->errno);
-		}
-
 		// SQL standard is to use single-quotes for all values
-		return "'$value'";
+		return "'".$this->_connection->real_escape_string((string) $value)."'";
 	}
 
 } // End Database_MySQLi

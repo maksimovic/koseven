@@ -104,6 +104,12 @@ class Kohana_Database_Driver_MySQLiTest extends Database_Driver_MySQLTestCase
 
 	public function test_ssl_connection()
 	{
+		// Servers without certificates, such as the mysql:5.6 image, report this
+		if ($this->db->query(Database::SELECT, "SHOW VARIABLES LIKE 'have_ssl'")->get('Value') === 'DISABLED')
+		{
+			$this->markTestSkipped('The MySQL server has no SSL certificates.');
+		}
+
 		$config = $this->_config();
 		$config['connection']['ssl'] = [];
 
@@ -128,6 +134,50 @@ class Kohana_Database_Driver_MySQLiTest extends Database_Driver_MySQLTestCase
 		$this->expectExceptionMessage('Access denied');
 
 		(new Database_MySQLi('unittest_mysqli_denied', $config))->connect();
+	}
+
+	public function provider_failed_connection_with_reporting_off()
+	{
+		return [
+			'plain' => [NULL],
+			'ssl'   => [[]],
+		];
+	}
+
+	/**
+	 * @dataProvider provider_failed_connection_with_reporting_off
+	 */
+	public function test_failed_connection_with_reporting_off($ssl)
+	{
+		$config = $this->_config();
+		$config['connection']['hostname'] = '127.0.0.1';
+		$config['connection']['port'] = 1;
+		$config['connection']['ssl'] = $ssl;
+
+		$db = new Database_MySQLi('unittest_mysqli_refused', $config);
+
+		$mode = (new mysqli_driver)->report_mode;
+		$level = error_reporting();
+
+		mysqli_report(MYSQLI_REPORT_OFF);
+		error_reporting($level & ~E_WARNING);
+
+		try
+		{
+			$db->connect();
+			$this->fail('connect() returned without a connection');
+		}
+		catch (Database_Exception $e)
+		{
+			$this->assertSame(2002, $e->getCode());
+		}
+		finally
+		{
+			error_reporting($level);
+			mysqli_report($mode);
+		}
+
+		$this->assertTrue($db->disconnect());
 	}
 
 	public function test_set_charset_rejects_unknown_charsets()
