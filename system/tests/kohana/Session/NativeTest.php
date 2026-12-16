@@ -104,4 +104,16 @@ class Kohana_Session_NativeTest extends Unittest_TestCase
 		$this->assertSame(PHP_SESSION_ACTIVE, session_status());
 		$this->assertNull($session->get('name'));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_session_cookie_uses_the_cookie_domain()
+	{
+		$this->setEnvironment(['Cookie::$domain' => 'unittest.example.com']);
+
+		new Session_Native(['name' => 'unittest_session']);
+
+		$this->assertSame('unittest.example.com', session_get_cookie_params()['domain']);
+	}
 }

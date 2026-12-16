@@ -215,6 +215,29 @@ class Kohana_DebugTest extends Unittest_TestCase
 		$this->assertSame(2, $trace[0]['line']);
 		$this->assertIsString($trace[0]['source']);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_dump_shows_the_visibility_of_properties()
+	{
+		$dump = Debug::dump(new Kohana_DebugTest_Visibility);
+
+		$this->assertStringContainsString('<small>public</small> shown', $dump);
+		$this->assertStringContainsString('<small>protected</small> guarded', $dump);
+		$this->assertStringContainsString('<small>private</small> hidden', $dump);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_dump_of_an_object_that_holds_itself()
+	{
+		$object = new stdClass;
+		$object->self = $object;
+
+		$this->assertStringContainsString('*RECURSION*', Debug::dump($object));
+	}
 }
 
 /**
@@ -234,4 +257,16 @@ class Kohana_DebugTest_Magic
 	{
 		return NULL;
 	}
+}
+
+/**
+ * Has properties of every visibility
+ */
+class Kohana_DebugTest_Visibility
+{
+	public $shown = 1;
+
+	protected $guarded = 2;
+
+	private $hidden = 3;
 }

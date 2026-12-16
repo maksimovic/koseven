@@ -473,6 +473,24 @@ class Kohana_Database_PDOTest extends Unittest_TestCase
 
 		$this->assertEquals(14, $db->query(Database::SELECT, 'SELECT konine_sum_squares(value) AS result FROM numbers')->get('result'));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_persistent_connection()
+	{
+		$db = new Database_PDO('unittest_pdo_persistent', [
+			'type'       => 'PDO',
+			'connection' => [
+				'dsn'        => 'sqlite::memory:',
+				'persistent' => TRUE,
+			],
+		]);
+
+		$db->connect();
+
+		$this->assertTrue(static::readAttribute($db, '_connection')->getAttribute(PDO::ATTR_PERSISTENT));
+	}
 }
 
 class Kohana_Database_PDOTest_Person

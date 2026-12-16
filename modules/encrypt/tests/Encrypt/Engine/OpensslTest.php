@@ -183,4 +183,21 @@ class Kohana_Encrypt_Engine_OpensslTest extends Unittest_TestCase
 
 		new Encrypt(['type' => 'openssl']);
 	}
+
+	/**
+	 * A value with a valid MAC that the key does not decrypt
+	 *
+	 * @test
+	 */
+	public function test_value_that_does_not_decrypt()
+	{
+		$key = str_repeat('k', 32);
+		$encrypt = $this->encrypt($key);
+		$payload = json_decode(base64_decode($encrypt->encode('secret')), TRUE);
+
+		$payload['value'] = base64_encode('not encrypted with the key');
+		$payload['mac'] = hash_hmac('sha256', $payload['iv'].$payload['value'], $key);
+
+		$this->assertFalse($encrypt->decode(base64_encode(json_encode($payload))));
+	}
 }
