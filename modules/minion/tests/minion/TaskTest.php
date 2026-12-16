@@ -107,6 +107,15 @@ class Minion_TaskTest extends Kohana_Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_each_task_is_named_after_its_own_class()
+	{
+		$this->assertSame('unittest:greet', (string) Minion_Task::factory(['task' => 'unittest:greet']));
+		$this->assertSame('help', (string) Minion_Task::factory(['task' => 'help']));
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_factory_of_an_unknown_task()
 	{
 		$this->expectException(Minion_Exception_InvalidTask::class);

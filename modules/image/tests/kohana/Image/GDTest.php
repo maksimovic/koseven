@@ -391,7 +391,7 @@ class Kohana_Image_GDTest extends Unittest_TestCase
 
 		if (function_exists('imagewebp'))
 		{
-			$types['webp'] = ['saved.webp', Image::IMAGETYPE_WEBP, 'image/webp'];
+			$types['webp'] = ['saved.webp', IMAGETYPE_WEBP, 'image/webp'];
 		}
 
 		return $types;
@@ -413,6 +413,29 @@ class Kohana_Image_GDTest extends Unittest_TestCase
 		$size = getimagesize($file);
 		$this->assertSame($mime, $size['mime']);
 		$this->assertSame([100, 50], [$size[0], $size[1]]);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_webp_files_open_and_render()
+	{
+		if ( ! function_exists('imagewebp') OR ! function_exists('imagecreatefromwebp'))
+		{
+			$this->markTestSkipped('Installed GD does not support WebP images');
+		}
+
+		$file = $this->directory.DIRECTORY_SEPARATOR.'saved.webp';
+		Image::factory($this->_png(), 'GD')->save($file);
+
+		$image = Image::factory($file, 'GD');
+
+		$this->assertSame(IMAGETYPE_WEBP, $image->type);
+		$this->assertSame('image/webp', $image->mime);
+		$this->assertSame([100, 50], [$image->width, $image->height]);
+
+		$size = getimagesizefromstring($image->resize(50, 25)->render());
+		$this->assertSame([50, 25, IMAGETYPE_WEBP], [$size[0], $size[1], $size[2]]);
 	}
 
 	/**
