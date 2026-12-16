@@ -43,6 +43,7 @@ class Kohana_File {
 			return (new finfo(FILEINFO_MIME_TYPE))->file($filename);
 		}
 
+		// @codeCoverageIgnoreStart
 		if ( ! empty($extension))
 		{
 			return File::mime_by_ext($extension);
@@ -50,6 +51,7 @@ class Kohana_File {
 
 		// Unable to find the mime-type
 		return FALSE;
+		// @codeCoverageIgnoreEnd
 	}
 
 	/**

@@ -243,7 +243,7 @@ class Kohana_URL {
 			} 
 			else
 			{
-				$title = UTF8::transliterate_to_ascii($title);
+				$title = UTF8::transliterate_to_ascii($title); // @codeCoverageIgnore
 			}
 
 			// Remove all characters that are not the separator, a-z, 0-9, or whitespace

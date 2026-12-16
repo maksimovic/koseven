@@ -29,7 +29,7 @@ class Kohana_Cache_Memcached extends Cache
         if (!extension_loaded('memcached'))
         {
             // exception missing memcached extension
-            throw new Kohana_Cache_Exception('memcached extension is not loaded');
+            throw new Kohana_Cache_Exception('memcached extension is not loaded'); // @codeCoverageIgnore
         }
 
         parent::__construct($config);

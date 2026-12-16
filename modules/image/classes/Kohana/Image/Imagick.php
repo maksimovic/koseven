@@ -25,7 +25,7 @@ class Kohana_Image_Imagick extends Image {
 	{
 		if ( ! extension_loaded('imagick'))
 		{
-			throw new Kohana_Exception('Imagick is not installed, or the extension is not loaded');
+			throw new Kohana_Exception('Imagick is not installed, or the extension is not loaded'); // @codeCoverageIgnore
 		}
 
 		return Image_Imagick::$_checked = TRUE;

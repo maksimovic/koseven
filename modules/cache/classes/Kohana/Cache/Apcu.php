@@ -49,7 +49,7 @@ class Kohana_Cache_Apcu extends Cache implements Cache_Arithmetic {
 	{
 		if ( ! extension_loaded('apcu'))
 		{
-			throw new Cache_Exception('PHP APCu extension is not available.');
+			throw new Cache_Exception('PHP APCu extension is not available.'); // @codeCoverageIgnore
 		}
 
 		parent::__construct($config);
