@@ -172,7 +172,7 @@ class Kohana_HTTP_Cache {
 		$response = $client->execute_request($request, $response);
 
 		// Stop response time
-		$this->_response_time = (time() - $this->_request_time);
+		$this->_response_time = time();
 
 		// Cache the response
 		$this->cache_response($cache_key, $request, $response);
@@ -420,14 +420,16 @@ class Kohana_HTTP_Cache {
 		if ( ! $this->set_cache($response))
 			return FALSE;
 
+		$response_time = $this->_response_time ?: time();
+
 		// Calculate apparent age
 		if ($date = $response->headers('date'))
 		{
-			$apparent_age = max(0, $this->_response_time - strtotime($date));
+			$apparent_age = max(0, $response_time - strtotime($date));
 		}
 		else
 		{
-			$apparent_age = max(0, $this->_response_time);
+			$apparent_age = 0;
 		}
 
 		// Calculate corrected received age
@@ -441,10 +443,10 @@ class Kohana_HTTP_Cache {
 		}
 
 		// Corrected initial age
-		$corrected_initial_age = $corrected_received_age + $this->request_execution_time();
+		$corrected_initial_age = $corrected_received_age + (int) $this->request_execution_time();
 
 		// Resident time
-		$resident_time = time() - $this->_response_time;
+		$resident_time = time() - $response_time;
 
 		// Current age
 		$current_age = $corrected_initial_age + $resident_time;
@@ -479,7 +481,7 @@ class Kohana_HTTP_Cache {
 			return $ttl;
 
 		if ($expires = $response->headers('expires'))
-			return strtotime($expires) - $current_age;
+			return strtotime($expires) - ($date ? strtotime($date) : $response_time) - $current_age;
 
 		return FALSE;
 	}
