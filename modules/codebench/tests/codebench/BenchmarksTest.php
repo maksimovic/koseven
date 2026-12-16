@@ -83,7 +83,7 @@ class Kohana_Codebench_BenchmarksTest extends Unittest_TestCase
 	 */
 	public function test_valid_url_regex_rejects_a_hostname_that_is_too_long()
 	{
-		$this->assertFalse((new Bench_ValidURL)->bench_regex('http://'.str_repeat('a.', 127).'com/'));
+		$this->assertFalse((new Bench_ValidURL)->bench_regex('http://'.str_repeat(str_repeat('a', 63).'.', 4).'com/'));
 	}
 }
 

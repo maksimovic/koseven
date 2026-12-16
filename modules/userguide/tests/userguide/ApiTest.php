@@ -39,6 +39,24 @@ class Userguide_ApiTest extends Unittest_TestCase
 	}
 
 	/**
+	 * usort() picks the order of each comparison, so both orders are tested
+	 *
+	 * @test
+	 */
+	public function test_method_sort_puts_the_classs_own_method_first_in_either_order()
+	{
+		$class = Kodoc_Class::factory('Userguide_ApiTest_Child');
+		$own = new ReflectionMethod('Userguide_ApiTest_Child', 'own');
+		$inherited = new ReflectionMethod('Userguide_ApiTest_Child', 'inherited');
+
+		$sort = new ReflectionMethod('Kodoc_Class', '_method_sort');
+		PHP_VERSION_ID < 80100 AND $sort->setAccessible(TRUE);
+
+		$this->assertSame(-1, $sort->invoke($class, $own, $inherited));
+		$this->assertSame(1, $sort->invoke($class, $inherited, $own));
+	}
+
+	/**
 	 * @test
 	 */
 	public function test_method_without_a_comment_uses_the_comment_of_its_parent()
