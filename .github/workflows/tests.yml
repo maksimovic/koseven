@@ -75,8 +75,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           # apcu, memcached, imagick and mcrypt let the tests of their cache, image
-          # and Encrypt drivers run. The Wincache tests stay skipped: Wincache is
-          # Windows only.
+          # and Encrypt drivers run.
           extensions: ${{ matrix.mcrypt && 'mcrypt, ' || '' }}apcu, curl, gd, imagick, mbstring, memcached, mysqli, openssl, pdo_mysql, pdo_sqlite
           ini-values: apc.enable_cli=1
           coverage: ${{ matrix.coverage || 'none' }}
