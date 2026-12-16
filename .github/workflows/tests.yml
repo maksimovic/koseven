@@ -11,11 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.optional }}
 
-    # The coverage job comments on pull requests and sets a commit status
     permissions:
       contents: read
-      pull-requests: write
-      statuses: write
 
     services:
       # The Memcache cache tests need a server when the extension is loaded,
@@ -62,7 +59,11 @@ jobs:
             optional: true
             mcrypt: true
             mysql: '8.0'
-          # The 8.5 job also reports code coverage
+          # These jobs save code coverage for the coverage job, which merges it:
+          # 7.4 runs the code for PHP versions before 8.5
+          - php: '7.4'
+            mcrypt: true
+            coverage: pcov
           - php: '8.5'
             mcrypt: true
             coverage: pcov
@@ -96,18 +97,52 @@ jobs:
       # No lock file: each PHP version gets the dependencies that support it
       - run: composer update --no-interaction --no-progress
 
-      - run: vendor/bin/phpunit ${{ matrix.coverage && '--coverage-text=build/coverage.txt --coverage-clover=build/clover.xml' || '' }}
+      - run: vendor/bin/phpunit ${{ matrix.coverage && format('--coverage-php=build/coverage-{0}.php', matrix.php) || '' }}
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.coverage
+        with:
+          name: coverage-${{ matrix.php }}
+          path: build/coverage-${{ matrix.php }}.php
+
+  coverage:
+    name: Coverage
+    needs: phpunit
+    # Also when a job that does not save coverage fails
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+
+    # Comments on pull requests and sets a commit status
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - run: composer update --no-interaction --no-progress
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: build
+          merge-multiple: true
 
       - name: Coverage summary
-        if: matrix.coverage
         run: |
-          php .github/coverage-summary.php build/clover.xml build/coverage.md build/coverage-total.txt
+          php .github/coverage-summary.php build build/coverage-8.5.php build/coverage-7.4.php
           cat build/coverage.md >> "$GITHUB_STEP_SUMMARY"
           cat build/coverage.md
 
       # One comment per pull request, updated on every push
       - name: Coverage comment
-        if: matrix.coverage && github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request'
         uses: actions/github-script@v9
         with:
           script: |
@@ -126,7 +161,6 @@ jobs:
 
       # Shows the total in the list of checks, on pull requests and commits
       - name: Coverage status
-        if: matrix.coverage
         uses: actions/github-script@v9
         with:
           script: |
@@ -141,7 +175,10 @@ jobs:
             });
 
       - uses: actions/upload-artifact@v7
-        if: matrix.coverage
         with:
           name: coverage
-          path: build/
+          path: |
+            build/clover.xml
+            build/coverage.txt
+            build/coverage.md
+            build/coverage-total.txt
