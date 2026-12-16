@@ -123,7 +123,7 @@ class Kohana_Session_NativeTest extends Unittest_TestCase
 	public function test_session_data_that_cannot_be_read_starts_a_new_session()
 	{
 		$id = 'unittestcorrupt'.uniqid();
-		file_put_contents($this->directory.DIRECTORY_SEPARATOR.'sess_'.$id, 'not session data');
+		file_put_contents($this->directory.DIRECTORY_SEPARATOR.'sess_'.$id, 'garbage|that cannot be decoded');
 
 		set_error_handler(['Kohana', 'error_handler']);
 

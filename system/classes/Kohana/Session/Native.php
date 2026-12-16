@@ -66,12 +66,7 @@ class Kohana_Session_Native extends Session {
         try {
             session_start();
         } catch(Exception $e) {
-            // PHP 8 has already destroyed a session it could not decode
-            if (session_status() === PHP_SESSION_ACTIVE)
-            {
-                $this->_destroy();
-            }
-
+            // PHP has already ended the session it could not start
             session_start();
         }
 
