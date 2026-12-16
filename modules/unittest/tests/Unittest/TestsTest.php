@@ -82,6 +82,30 @@ class Kohana_Unittest_TestsTest extends Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_whitelist_needs_a_suite()
+	{
+		$this->expectException(Kohana_Exception::class);
+		$this->expectExceptionMessage('Unittest_Tests::whitelist() needs a Unittest_TestSuite to add the files to');
+
+		Unittest_Tests::whitelist([MODPATH.'pagination']);
+	}
+
+	/**
+	 * @test
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_suite_holds_the_tests()
+	{
+		$suite = Unittest_Tests::suite();
+
+		$this->assertInstanceOf(Unittest_TestSuite::class, $suite);
+		$this->assertGreaterThan(0, count($suite));
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_whitelist_from_the_configuration()
 	{
 		$suite = new Unittest_TestSuite;
