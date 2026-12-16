@@ -166,11 +166,6 @@ class Kohana_SqliteTest extends Kohana_CacheBasicMethodsTest {
 	 */
 	public function test_schema_that_fails()
 	{
-		if (PHP_VERSION_ID < 80000)
-		{
-			$this->markTestSkipped('PDO reports errors with exceptions by default from PHP 8.0');
-		}
-
 		$this->expectException(Cache_Exception::class);
 		$this->expectExceptionMessage('Failed to create new SQLite caches table with the following error : ');
 

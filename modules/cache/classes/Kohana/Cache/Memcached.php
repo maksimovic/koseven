@@ -72,8 +72,8 @@ class Kohana_Cache_Memcached extends Cache
         foreach ($servers as $pos => $server)
         {
             $host   = Arr::get($server, 'host');
-            $port   = Arr::get($server, 'port', NULL);
-            $weight = Arr::get($server, 'weight', NULL);
+            $port   = (int) Arr::get($server, 'port');
+            $weight = (int) Arr::get($server, 'weight');
             $status = Arr::get($server, 'status', TRUE);
 
             if (!empty($host))

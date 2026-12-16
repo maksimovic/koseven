@@ -88,7 +88,7 @@ abstract class Kohana_Minion_Task {
 		{
 			throw new Minion_Exception_InvalidTask(
 				"Task ':task' is not a valid minion task",
-				[':task' => $class]
+				[':task' => get_class($class)]
 			);
 		}
 

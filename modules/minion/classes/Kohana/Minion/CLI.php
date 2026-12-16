@@ -99,7 +99,7 @@ class Kohana_Minion_CLI {
 		{
 			foreach ($values as $opt => $value)
 			{
-				if ( ! in_array($opt, $options))
+				if ( ! in_array((string) $opt, $options, TRUE))
 				{
 					// Set the given value
 					unset($values[$opt]);

@@ -127,6 +127,17 @@ class Minion_TaskTest extends Kohana_Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_factory_of_a_class_that_is_not_a_task()
+	{
+		$this->expectException(Minion_Exception_InvalidTask::class);
+		$this->expectExceptionMessage("Task 'Task_Unittest_Plain' is not a valid minion task");
+
+		Minion_Task::factory(['task' => 'unittest:plain']);
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_options()
 	{
 		$task = Minion_Task::factory(['task' => 'unittest:greet']);
@@ -229,4 +240,8 @@ class Task_Unittest_Greet extends Minion_Task
 	{
 		return 'Hello '.$params['name'];
 	}
+}
+
+class Task_Unittest_Plain
+{
 }
