@@ -151,7 +151,7 @@ class Kohana_Image_GD extends Image {
 		$this->_load_image();
 
 		// Test if we can do a resize without resampling to speed up the final resize
-		if ($width > ($this->width / 2) AND $height > ($this->height / 2))
+		if ($width < ($this->width / 2) AND $height < ($this->height / 2))
 		{
 			// The maximum reduction is 10% greater than the final size
 			$reduction_width  = round($width  * 1.1);
@@ -160,8 +160,8 @@ class Kohana_Image_GD extends Image {
 			while ($pre_width / 2 > $reduction_width AND $pre_height / 2 > $reduction_height)
 			{
 				// Reduce the size using an O(2n) algorithm, until it reaches the maximum reduction
-				$pre_width /= 2;
-				$pre_height /= 2;
+				$pre_width = (int) round($pre_width / 2);
+				$pre_height = (int) round($pre_height / 2);
 			}
 
 			// Create the temporary image to copy to
