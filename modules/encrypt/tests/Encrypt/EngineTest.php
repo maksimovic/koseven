@@ -115,6 +115,26 @@ class Kohana_Encrypt_EngineTest extends Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_mcrypt_keeps_a_short_key_for_a_cipher_of_any_key_length()
+	{
+		if ( ! extension_loaded('mcrypt'))
+		{
+			$this->markTestSkipped('The mcrypt extension is not available.');
+		}
+
+		// Blowfish takes keys of any length up to 56 bytes
+		$encrypt = new Encrypt('short key', 'cbc', 'blowfish');
+
+		$key = new ReflectionProperty('Encrypt_Engine_Mcrypt', '_key');
+		PHP_VERSION_ID < 80100 AND $key->setAccessible(TRUE);
+		$this->assertSame('short key', $key->getValue($encrypt->_engine));
+
+		$this->assertSame('secret', $encrypt->decode($encrypt->encode('secret')));
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_mcrypt_uses_urandom_unless_a_secure_source_is_chosen()
 	{
 		if ( ! extension_loaded('mcrypt'))
