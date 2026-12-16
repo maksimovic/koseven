@@ -41,29 +41,6 @@ class Kohana_Image_GD extends Image {
 			Image_GD::$_available_functions[$function] = function_exists($function);
 		}
 
-		if (defined('GD_VERSION'))
-		{
-			// Get the version via a constant, available in PHP 5.2.4+
-			$version = GD_VERSION;
-		}
-		else
-		{
-			// Get the version information
-			$info = gd_info();
-
-			// Extract the version number
-			preg_match('/\d+\.\d+(?:\.\d+)?/', $info['GD Version'], $matches);
-
-			// Get the major version
-			$version = $matches[0];
-		}
-
-		if ( ! version_compare($version, '2.0.1', '>='))
-		{
-			throw new Kohana_Exception('Image_GD requires GD version :required or greater, you have :version',
-				['required' => '2.0.1', ':version' => $version]);
-		}
-
 		return Image_GD::$_checked = TRUE;
 	}
 

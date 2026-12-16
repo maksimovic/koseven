@@ -40,16 +40,7 @@ class Kohana_File {
 
 		if (class_exists('finfo', FALSE))
 		{
-			if ($info = new finfo(defined('FILEINFO_MIME_TYPE') ? FILEINFO_MIME_TYPE : FILEINFO_MIME))
-			{
-				return $info->file($filename);
-			}
-		}
-
-		if (ini_get('mime_magic.magicfile') AND function_exists('mime_content_type'))
-		{
-			// The mime_content_type function is only useful with a magic file
-			return mime_content_type($filename);
+			return (new finfo(FILEINFO_MIME_TYPE))->file($filename);
 		}
 
 		if ( ! empty($extension))
