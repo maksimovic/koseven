@@ -126,11 +126,6 @@ return [
             // Type: integer, default: 0.
             ),
         ),
-    'apc' => array
-    (
-        'driver' => 'apc',
-        'default_expire' => 3600,
-    ),
     'file' => array
     (
         'driver' => 'file',
