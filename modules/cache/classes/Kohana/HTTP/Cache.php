@@ -462,12 +462,12 @@ class Kohana_HTTP_Cache {
 
 			if (isset($cache_control['max-age']))
 			{
-				$ttl = $cache_control['max-age'];
+				$ttl = (int) $cache_control['max-age'] - $current_age;
 			}
 
 			if (isset($cache_control['s-maxage']) AND in_array('private', $cache_control, TRUE) AND $this->_allow_private_cache)
 			{
-				$ttl = $cache_control['s-maxage'];
+				$ttl = (int) $cache_control['s-maxage'] - $current_age;
 			}
 
 			if (isset($cache_control['max-stale']) AND ! in_array('must-revalidate', $cache_control, TRUE))
@@ -476,14 +476,13 @@ class Kohana_HTTP_Cache {
 			}
 		}
 
-		// If we have a TTL at this point, return
-		if ($ttl !== NULL)
-			return $ttl;
+		if ($ttl === NULL AND $expires = $response->headers('expires'))
+		{
+			$ttl = strtotime($expires) - ($date ? strtotime($date) : $response_time) - $current_age;
+		}
 
-		if ($expires = $response->headers('expires'))
-			return strtotime($expires) - ($date ? strtotime($date) : $response_time) - $current_age;
-
-		return FALSE;
+		// Stale responses are not cached; caches keep an entry with a lifetime of 0 for good
+		return ($ttl !== NULL AND $ttl > 0) ? $ttl : FALSE;
 	}
 
 	/**
