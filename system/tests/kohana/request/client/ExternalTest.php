@@ -46,15 +46,6 @@ class Kohana_Request_Client_ExternalTest extends Unittest_TestCase {
 			];
 		}
 
-		if (extension_loaded('http'))
-		{
-			$return[] = [
-				[],
-				'Request_Client_HTTP',
-				'Request_Client_HTTP'
-			];
-		}
-
 		return $return;
 	}
 

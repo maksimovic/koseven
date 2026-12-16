@@ -6,7 +6,6 @@
  *
  * Supported out of the box:
  *  - Curl (default)
- *  - PECL HTTP
  *  - Streams
  *
  * To select a specific external driver to use as the default driver, set the
@@ -20,21 +19,19 @@
  *
  *       // Add client to request
  *       $request = Request::factory('http://some.host.tld/foo/bar')
- *           ->client(Request_Client_External::factory('Request_Client_HTTP));
+ *           ->client(Request_Client_External::factory([], 'Request_Client_Stream'));
  *
  * @package    Kohana
  * @category   Base
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
  * @license    https://koseven.ga/LICENSE.md
- * @uses       [PECL HTTP](http://php.net/manual/en/book.http.php)
  */
 abstract class Kohana_Request_Client_External extends Request_Client {
 
 	/**
 	 * Use:
 	 *  - Request_Client_Curl (default)
-	 *  - Request_Client_HTTP
 	 *  - Request_Client_Stream
 	 *
 	 * @var     string    defines the external client to use by default

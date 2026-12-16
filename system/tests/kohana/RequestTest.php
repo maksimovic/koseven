@@ -554,7 +554,7 @@ class Kohana_RequestTest extends Unittest_TestCase
 
 	/**
 	 * Test for Request_Client_External::options() to ensure options
-	 * can be set to the external client (for cURL and PECL_HTTP)
+	 * can be set to the external client
 	 *
 	 * @dataProvider provider_options_set_to_external_client
 	 * 

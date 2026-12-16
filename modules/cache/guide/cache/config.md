@@ -111,14 +111,6 @@ failure_callback | __NO__   | (_[callback](http://www.php.net/manual/en/language
 		'default_expire'     => 3600,
 	)
 
-## Wincache settings
-
-	'wincache' => array
-	(
-		'driver'             => 'wincache',
-		'default_expire'     => 3600,
-	),
-
 
 ## Override existing configuration group
 

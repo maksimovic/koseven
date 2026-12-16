@@ -42,10 +42,6 @@ return [
 		),
 		'instant_death'      => TRUE,
 	),
-	'wincache' => array(
-		'driver'             => 'wincache',
-		'default_expire'     => 3600,
-	),
 	'sqlite'   => array(
 		'driver'             => 'sqlite',
 		'default_expire'     => 3600,

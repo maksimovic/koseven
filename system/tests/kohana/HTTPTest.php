@@ -233,11 +233,6 @@ class Kohana_HTTPTest extends Unittest_TestCase {
 	 */
 	public function test_parse_header_string()
 	{
-		if (extension_loaded('http'))
-		{
-			$this->markTestSkipped('The http extension parses the headers.');
-		}
-
 		$headers = HTTP::parse_header_string("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nSet-Cookie: a=1\r\nSet-Cookie: b=2\r\nSet-Cookie: c=3\r\nX-Folded: one\r\n two\r\n\r\n");
 
 		$this->assertInstanceOf('HTTP_Header', $headers);
