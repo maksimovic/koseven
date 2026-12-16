@@ -38,7 +38,7 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 		}
 
 		// Load new Sqlite DB
-		$this->_db = new PDO('sqlite:'.$database);
+		$this->_db = new PDO('sqlite:'.$database, NULL, NULL, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 
 		// Test for existing DB
 		$result = $this->_db->query("SELECT * FROM sqlite_master WHERE name = 'caches' AND type = 'table'")->fetchAll();
