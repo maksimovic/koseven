@@ -280,10 +280,7 @@ class Kohana_ResponseTest extends Unittest_TestCase
 		$this->assertSame('8', $response->headers('content-length'));
 		$this->assertSame(Kohana::version(), $response->headers('user-agent'));
 
-		if ( ! extension_loaded('http'))
-		{
-			$this->assertSame(['name=value; expires='.date('l, d M Y H:i:s T', 0)], $response->headers('set-cookie'));
-		}
+		$this->assertSame(['name=value; expires='.date('l, d M Y H:i:s T', 0)], $response->headers('set-cookie'));
 	}
 
 	/**

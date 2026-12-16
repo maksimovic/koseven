@@ -272,14 +272,6 @@
         <table>
             <tbody>
                 <tr>
-                    <th>PECL HTTP Enabled</th>
-                    <?php if (extension_loaded('http')): ?>
-                    <td class="pass">Pass</td>
-                    <?php else: ?>
-                    <td class="fail">Koseven can use the <a href="http://php.net/http">http</a> extension for the Request_Client_External class.</td>
-                    <?php endif ?>
-                </tr>
-                <tr>
                     <th>cURL Enabled</th>
                     <?php if (extension_loaded('curl')): ?>
                     <td class="pass">Pass</td>

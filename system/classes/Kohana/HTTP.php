@@ -91,17 +91,6 @@ abstract class Kohana_HTTP {
 	 */
 	public static function parse_header_string($header_string)
 	{
-		// If the PECL HTTP extension is loaded
-		if (extension_loaded('http'))
-		{
-			// Use the fast method to parse header string
-			$headers = version_compare(phpversion('http'), '2.0.0', '>=') ?
-				\http\Header::parse($header_string) :
-				http_parse_headers($header_string);
-			return new HTTP_Header($headers);
-		}
-
-		// Otherwise we use the slower PHP parsing
 		$headers = [];
 
 		// Match all HTTP headers
@@ -158,15 +147,6 @@ abstract class Kohana_HTTP {
 		{
 			// Return the much faster method
 			return new HTTP_Header(apache_request_headers());
-		}
-		// If the PECL HTTP tools are installed
-		elseif (extension_loaded('http'))
-		{
-			// Return the much faster method
-			$headers = version_compare(phpversion('http'), '2.0.0', '>=') ?
-				\http\Env::getRequestHeader() :
-				http_get_request_headers();
-			return new HTTP_Header($headers);
 		}
 
 		// Setup the output

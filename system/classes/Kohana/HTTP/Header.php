@@ -2,8 +2,7 @@
 /**
  * The Kohana_HTTP_Header class provides an Object-Orientated interface
  * to HTTP headers. This can parse header arrays returned from the
- * PHP functions `apache_request_headers()` or the `http_parse_headers()`
- * function available within the PECL HTTP library.
+ * PHP function `apache_request_headers()`.
  *
  * @package    Kohana
  * @category   HTTP
