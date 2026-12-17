@@ -686,8 +686,8 @@ class Kohana_TextTest extends Unittest_TestCase
 	{
 		return [
 			[
-				'Hi there, my site is kohanaframework.org and you can email me at nobody@kohanaframework.org',
-				['kohanaframework.org'],
+				'Hi there, my site is example.org and you can email me at nobody@example.org',
+				['example.org'],
 			],
 
 			[

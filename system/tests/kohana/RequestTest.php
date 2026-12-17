@@ -771,7 +771,7 @@ class Kohana_RequestTest extends Unittest_TestCase
 
 		return [
 			[
-				new Request('http://kohanaframework.org'),
+				new Request('http://example.org'),
 				$internal_client,
 				$internal_client
 			],

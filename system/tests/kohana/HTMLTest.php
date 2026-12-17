@@ -23,7 +23,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 	// @codingStandardsIgnoreEnd
 	{
 		parent::setUp();
-		Kohana::$config->load('url')->set('trusted_hosts', ['www\.kohanaframework\.org']);
+		Kohana::$config->load('url')->set('trusted_hosts', ['www\.example\.org']);
 	}
 
 	/**
@@ -35,7 +35,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 		'Kohana::$base_url'    => '/kohana/',
 		'Kohana::$index_file'  => 'index.php',
 		'HTML::$strict' => TRUE,
-		'HTTP_HOST'	=> 'www.kohanaframework.org',
+		'HTTP_HOST'	=> 'www.example.org',
 	];
 	// @codingStandardsIgnoreStart
 
@@ -107,21 +107,21 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				'http://google.com/script.js',
 			],
 			[
-				'<script type="text/javascript" src="http://www.kohanaframework.org/kohana/index.php/my/script.js"></script>',
+				'<script type="text/javascript" src="http://www.example.org/kohana/index.php/my/script.js"></script>',
 				'my/script.js',
 				NULL,
 				'http',
 				TRUE
 			],
 			[
-				'<script type="text/javascript" src="https://www.kohanaframework.org/kohana/my/script.js"></script>',
+				'<script type="text/javascript" src="https://www.example.org/kohana/my/script.js"></script>',
 				'my/script.js',
 				NULL,
 				'https',
 				FALSE
 			],
 			[
-				'<script type="text/javascript" src="https://www.kohanaframework.org/kohana/my/script.js"></script>',
+				'<script type="text/javascript" src="https://www.example.org/kohana/my/script.js"></script>',
 				'/my/script.js', // Test absolute paths
 				NULL,
 				'https',
@@ -177,28 +177,28 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				FALSE
 			],
 			[
-				'<link type="text/css" href="https://www.kohanaframework.org/kohana/my/style.css" rel="stylesheet" />',
+				'<link type="text/css" href="https://www.example.org/kohana/my/style.css" rel="stylesheet" />',
 				'my/style.css',
 				[],
 				'https',
 				FALSE
 			],
 			[
-				'<link type="text/css" href="https://www.kohanaframework.org/kohana/index.php/my/style.css" rel="stylesheet" />',
+				'<link type="text/css" href="https://www.example.org/kohana/index.php/my/style.css" rel="stylesheet" />',
 				'my/style.css',
 				[],
 				'https',
 				TRUE
 			],
 			[
-				'<link type="text/css" href="https://www.kohanaframework.org/kohana/index.php/my/style.css" rel="stylesheet" />',
+				'<link type="text/css" href="https://www.example.org/kohana/index.php/my/style.css" rel="stylesheet" />',
 				'/my/style.css',
 				[],
 				'https',
 				TRUE
 			],
 			[
-				'<link type="text/css" href="https://www.kohanaframework.org/kohana/index.php/my/style.css" rel="stylesheet/less" />',
+				'<link type="text/css" href="https://www.example.org/kohana/index.php/my/style.css" rel="stylesheet/less" />',
 				'my/style.css',
 				[
 					'rel' => 'stylesheet/less'
@@ -258,9 +258,9 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				'Category A',
 			],
 			[
-				'<a href="http://kohanaframework.org">Kohana</a>',
+				'<a href="http://example.org">Kohana</a>',
 				[],
-				'http://kohanaframework.org',
+				'http://example.org',
 				'Kohana',
 			],
 			[
@@ -278,7 +278,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				'GOOGLE',
 			],
 			[
-				'<a href="https://www.kohanaframework.org/kohana/users/example">Kohana</a>',
+				'<a href="https://www.example.org/kohana/users/example">Kohana</a>',
 				[],
 				'users/example',
 				'Kohana',
@@ -287,7 +287,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				FALSE,
 			],
 			[
-				'<a href="https://www.kohanaframework.org/kohana/index.php/users/example">Kohana</a>',
+				'<a href="https://www.example.org/kohana/index.php/users/example">Kohana</a>',
 				[],
 				'users/example',
 				'Kohana',
@@ -296,7 +296,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				TRUE,
 			],
 			[
-				'<a href="https://www.kohanaframework.org/kohana/index.php/users/example">Kohana</a>',
+				'<a href="https://www.example.org/kohana/index.php/users/example">Kohana</a>',
 				[],
 				'users/example',
 				'Kohana',
@@ -304,7 +304,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				'https',
 			],
 			[
-				'<a href="https://www.kohanaframework.org/kohana/index.php/users/example">Kohana</a>',
+				'<a href="https://www.example.org/kohana/index.php/users/example">Kohana</a>',
 				[],
 				'users/example',
 				'Kohana',
@@ -313,7 +313,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				TRUE,
 			],
 			[
-				'<a href="https://www.kohanaframework.org/kohana/users/example">Kohana</a>',
+				'<a href="https://www.example.org/kohana/users/example">Kohana</a>',
 				[],
 				'users/example',
 				'Kohana',
@@ -322,7 +322,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				FALSE,
 			],
 			[
-				'<a href="https://www.kohanaframework.org/kohana/users/example">Kohana</a>',
+				'<a href="https://www.example.org/kohana/users/example">Kohana</a>',
 				[],
 				'/users/example',
 				'Kohana',
@@ -364,7 +364,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				'My picture file',
 			],
 			[
-				'<a href="https://www.kohanaframework.org/kohana/index.php/mypic.png" attr="value">My picture file</a>',
+				'<a href="https://www.example.org/kohana/index.php/mypic.png" attr="value">My picture file</a>',
 				['attr' => 'value'],
 				'mypic.png',
 				'My picture file',
@@ -372,7 +372,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				TRUE
 			],
 			[
-				'<a href="ftp://www.kohanaframework.org/kohana/mypic.png">My picture file</a>',
+				'<a href="ftp://www.example.org/kohana/mypic.png">My picture file</a>',
 				[],
 				'mypic.png',
 				'My picture file',
@@ -380,7 +380,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				FALSE
 			],
 			[
-				'<a href="ftp://www.kohanaframework.org/kohana/mypic.png">My picture file</a>',
+				'<a href="ftp://www.example.org/kohana/mypic.png">My picture file</a>',
 				[],
 				'/mypic.png',
 				'My picture file',
@@ -426,7 +426,7 @@ class Kohana_HTMLTest extends Unittest_TestCase {
 				'img/image.png',
 			],
 			[
-				'<img src="https://www.kohanaframework.org/kohana/index.php/img/image.png" alt="..." />',
+				'<img src="https://www.example.org/kohana/index.php/img/image.png" alt="..." />',
 				'img/image.png',
 				['alt' => '...',],
 				'https',

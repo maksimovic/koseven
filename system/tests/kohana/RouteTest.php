@@ -28,7 +28,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 	{
 		parent::setUp();
 
-		Kohana::$config->load('url')->set('trusted_hosts', ['kohanaframework\.org']);
+		Kohana::$config->load('url')->set('trusted_hosts', ['example\.org']);
 
 		$this->configureFileCache();
 		$this->cleanCacheDir();
@@ -687,7 +687,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 		return [
 			['/'],
 			['/news/view/42', ['controller' => 'news', 'action' => 'view', 'id' => 42]],
-			['http://kohanaframework.org/news', ['controller' => 'news'], 'http']
+			['http://example.org/news', ['controller' => 'news'], 'http']
 		];
 	}
 
@@ -711,7 +711,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 		);
 
 		$this->setEnvironment([
-			'_SERVER' => ['HTTP_HOST' => 'kohanaframework.org'],
+			'_SERVER' => ['HTTP_HOST' => 'example.org'],
 			'Kohana::$base_url' => '/',
 			'Kohana::$index_file' => '',
 		]);
@@ -758,7 +758,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 			->defaults([
 				'controller' => 'foo',
 				'action'     => 'bar',
-				'host'       => 'http://kohanaframework.org'
+				'host'       => 'http://example.org'
 				]
 			);
 
@@ -782,26 +782,26 @@ class Kohana_RouteTest extends Unittest_TestCase
 				[
 					'controller'  => 'foo',
 					'action'      => 'bar',
-					'host'        => 'kohanaframework.org'
+					'host'        => 'example.org'
 				],
-				'http://kohanaframework.org/foo/bar'
+				'http://example.org/foo/bar'
 			],
 			[
 				'<controller>/<action>',
 				[
 					'controller'  => 'foo',
 					'action'      => 'bar',
-					'host'        => 'http://kohanaframework.org'
+					'host'        => 'http://example.org'
 				],
-				'http://kohanaframework.org/foo/bar'
+				'http://example.org/foo/bar'
 			],
 			[
 				'foo/bar',
 				[
 					'controller'  => 'foo',
-					'host'        => 'http://kohanaframework.org'
+					'host'        => 'http://example.org'
 				],
-				'http://kohanaframework.org/foo/bar'
+				'http://example.org/foo/bar'
 			],
 		];
 	}
@@ -945,9 +945,9 @@ class Kohana_RouteTest extends Unittest_TestCase
 
 		try
 		{
-			Route::set('unittest_external', 'page/<name>')->defaults(['host' => 'kohanaframework.org']);
+			Route::set('unittest_external', 'page/<name>')->defaults(['host' => 'example.org']);
 
-			$this->assertSame('http://kohanaframework.org/page/about', Route::url('unittest_external', ['name' => 'about']));
+			$this->assertSame('http://example.org/page/about', Route::url('unittest_external', ['name' => 'about']));
 		}
 		finally
 		{

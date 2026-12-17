@@ -167,43 +167,27 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	}
 
 	/**
-	 * Evaluate an HTML or XML string and assert its structure and/or contents.
+	 * Asserts that an HTML or XML string has an element matching $matcher.
 	 *
-	 * NOTE:
-	 * Overriding this method to remove the deprecation error
-	 * when tested with PHPUnit 4.2.0+
+	 * The matcher takes the keys of PHPUnit's former assertTag():
 	 *
-	 * TODO:
-	 * this should be removed when phpunit-dom-assertions gets released
-	 * https://github.com/phpunit/phpunit-dom-assertions
+	 * Key                | Matches an element when
+	 * -------------------|--------------------------------------------------
+	 * `tag`              | it has this name
+	 * `id`, `class`      | it has this id, or each of these classes
+	 * `attributes`       | each attribute given has this value; for `class`, each class given is set
+	 * `content`          | its text contains this string, or is empty when the string is empty
+	 * `parent`           | its parent matches this matcher
+	 * `child`            | one of its child elements matches this matcher
+	 * `ancestor`         | one of its ancestors matches this matcher
+	 * `descendant`       | one of its descendants matches this matcher
+	 * `adjacent-sibling` | the next element matches this matcher
+	 * `children`         | its child elements, or those matching the `only` matcher, number `count`, or fewer than `less_than` and more than `greater_than`
 	 *
-	 * @param array $matcher
-	 * @param string $actual
-	 * @param string $message
-	 * @param bool $isHtml
-	 * @uses Unittest_TestCase::tag_match
-	 */
-	public static function assertTag($matcher, $actual, $message = '', $isHtml = true)
-	{
-		//trigger_error(__METHOD__ . ' is deprecated', E_USER_DEPRECATED);
-
-		$matched = static::tag_match($matcher, $actual, $message, $isHtml);
-		static::assertTrue($matched, $message);
-	}
-
-	/**
-	 * This assertion is the exact opposite of assertTag
+	 * An attribute or content value of the form `regexp:/pattern/` matches as
+	 * a regular expression.
 	 *
-	 * Rather than asserting that $matcher results in a match, it asserts that
-	 * $matcher does not match
-	 *
-	 * NOTE:
-	 * Overriding this method to remove the deprecation error
-	 * when tested with PHPUnit 4.2.0+
-	 *
-	 * TODO:
-	 * this should be removed when phpunit-dom-assertions gets released
-	 * https://github.com/phpunit/phpunit-dom-assertions
+	 *     $this->assertTag(['tag' => 'input', 'attributes' => ['name' => 'email']], $html);
 	 *
 	 * @param array $matcher
 	 * @param string $actual
@@ -211,34 +195,260 @@ abstract class Kohana_Unittest_TestCase extends TestCase {
 	 * @param bool $isHtml
 	 * @uses Unittest_TestCase::tag_match
 	 */
-	public static function assertNotTag($matcher, $actual, $message = '', $isHtml = true)
+	public static function assertTag($matcher, $actual, $message = '', $isHtml = TRUE)
 	{
-
-		//trigger_error(__METHOD__ . ' is deprecated', E_USER_DEPRECATED);
-        
-		$matched = static::tag_match($matcher, $actual, $message, $isHtml);
-		static::assertTrue($matched, $message);
+		static::assertTrue(static::tag_match($matcher, $actual, $message, $isHtml), $message);
 	}
 
 	/**
-	 * Helper function to match HTML string tags against certain criteria
-	 *
-	 * TODO:
-	 * this should be removed when phpunit-dom-assertions gets released
-	 * https://github.com/phpunit/phpunit-dom-assertions
+	 * Asserts that an HTML or XML string has no element matching $matcher,
+	 * which takes the keys [Unittest_TestCase::assertTag] takes.
 	 *
 	 * @param array $matcher
 	 * @param string $actual
 	 * @param string $message
 	 * @param bool $isHtml
-	 * @return bool TRUE if there is a match FALSE otherwise
+	 * @uses Unittest_TestCase::tag_match
 	 */
-	protected static function tag_match($matcher, $actual, $message = '', $isHtml = true)
+	public static function assertNotTag($matcher, $actual, $message = '', $isHtml = TRUE)
+	{
+		static::assertFalse(static::tag_match($matcher, $actual, $message, $isHtml), $message);
+	}
+
+	/**
+	 * @param array $matcher
+	 * @param string $actual
+	 * @param string $message
+	 * @param bool $isHtml
+	 * @return bool TRUE if an element matches
+	 */
+	protected static function tag_match($matcher, $actual, $message = '', $isHtml = TRUE)
 	{
 		$dom = (new PHPUnit\Util\Xml\Loader)->load($actual, $isHtml);
-        $tags = $dom->getElementsByTagName($matcher['tag']);
-        
-		return count($tags) > 0 && $tags[0] instanceof DOMNode;
+
+		return static::any_element_matches($dom->getElementsByTagName('*'), $matcher, $isHtml);
+	}
+
+	/**
+	 * @param iterable $elements
+	 * @param array $matcher
+	 * @param bool $isHtml
+	 * @return bool
+	 */
+	protected static function any_element_matches($elements, array $matcher, $isHtml)
+	{
+		foreach ($elements as $element)
+		{
+			if (static::element_matches($element, $matcher, $isHtml))
+				return TRUE;
+		}
+
+		return FALSE;
+	}
+
+	/**
+	 * @param DOMElement $element
+	 * @param array $matcher
+	 * @param bool $isHtml
+	 * @return bool
+	 * @throws InvalidArgumentException for a key the matcher does not take
+	 */
+	protected static function element_matches(DOMElement $element, array $matcher, $isHtml)
+	{
+		static::check_keys($matcher, ['tag', 'id', 'class', 'attributes', 'content', 'parent', 'child', 'ancestor', 'descendant', 'adjacent-sibling', 'children']);
+
+		if (isset($matcher['tag']))
+		{
+			$same_name = $isHtml
+				? strcasecmp($element->tagName, $matcher['tag']) === 0
+				: $element->tagName === $matcher['tag'];
+
+			if ( ! $same_name)
+				return FALSE;
+		}
+
+		$attributes = isset($matcher['attributes']) ? $matcher['attributes'] : [];
+
+		foreach (['id', 'class'] as $name)
+		{
+			if (isset($matcher[$name]))
+			{
+				$attributes[$name] = $matcher[$name];
+			}
+		}
+
+		foreach ($attributes as $name => $expected)
+		{
+			$expected = (string) $expected;
+			$actual = $element->getAttribute($name);
+
+			if (preg_match('/^regexp\s*:\s*(.*)$/is', $expected, $matches))
+			{
+				$matched = (bool) preg_match($matches[1], $actual);
+			}
+			elseif ($name === 'class')
+			{
+				$matched = ! array_diff(preg_split('/\s+/', trim($expected)), preg_split('/\s+/', trim($actual)));
+			}
+			else
+			{
+				$matched = ($actual === $expected);
+			}
+
+			if ( ! $matched)
+				return FALSE;
+		}
+
+		if (isset($matcher['content']))
+		{
+			$expected = (string) $matcher['content'];
+			$text = static::element_text($element);
+
+			if (preg_match('/^regexp\s*:\s*(.*)$/is', $expected, $matches))
+			{
+				$matched = (bool) preg_match($matches[1], $text);
+			}
+			else
+			{
+				$matched = ($expected === '') ? ($text === '') : (strpos($text, $expected) !== FALSE);
+			}
+
+			if ( ! $matched)
+				return FALSE;
+		}
+
+		if (isset($matcher['parent']))
+		{
+			if ( ! $element->parentNode instanceof DOMElement OR ! static::element_matches($element->parentNode, $matcher['parent'], $isHtml))
+				return FALSE;
+		}
+
+		if (isset($matcher['child']) AND ! static::any_element_matches(static::child_elements($element), $matcher['child'], $isHtml))
+			return FALSE;
+
+		if (isset($matcher['ancestor']))
+		{
+			$ancestors = [];
+
+			for ($node = $element->parentNode; $node instanceof DOMElement; $node = $node->parentNode)
+			{
+				$ancestors[] = $node;
+			}
+
+			if ( ! static::any_element_matches($ancestors, $matcher['ancestor'], $isHtml))
+				return FALSE;
+		}
+
+		if (isset($matcher['descendant']) AND ! static::any_element_matches($element->getElementsByTagName('*'), $matcher['descendant'], $isHtml))
+			return FALSE;
+
+		if (isset($matcher['adjacent-sibling']))
+		{
+			$sibling = $element->nextSibling;
+
+			while ($sibling !== NULL AND ! $sibling instanceof DOMElement)
+			{
+				$sibling = $sibling->nextSibling;
+			}
+
+			if ($sibling === NULL OR ! static::element_matches($sibling, $matcher['adjacent-sibling'], $isHtml))
+				return FALSE;
+		}
+
+		if (isset($matcher['children']))
+		{
+			$options = $matcher['children'];
+			static::check_keys($options, ['count', 'less_than', 'greater_than', 'only']);
+
+			$children = static::child_elements($element);
+
+			if (isset($options['only']))
+			{
+				$children = array_filter($children, function (DOMElement $child) use ($options, $isHtml) {
+					return static::element_matches($child, $options['only'], $isHtml);
+				});
+			}
+
+			$count = count($children);
+
+			if (isset($options['count']) AND $count !== (int) $options['count'])
+				return FALSE;
+
+			if (isset($options['less_than']) AND $count >= $options['less_than'])
+				return FALSE;
+
+			if (isset($options['greater_than']) AND $count <= $options['greater_than'])
+				return FALSE;
+		}
+
+		return TRUE;
+	}
+
+	/**
+	 * @param array $matcher
+	 * @param array $keys
+	 * @throws InvalidArgumentException
+	 */
+	protected static function check_keys(array $matcher, array $keys)
+	{
+		$unknown = array_diff(array_keys($matcher), $keys);
+
+		if ($unknown)
+			throw new InvalidArgumentException('Unknown matcher key(s): '.implode(', ', $unknown));
+	}
+
+	/**
+	 * @param DOMElement $element
+	 * @return array
+	 */
+	protected static function child_elements(DOMElement $element)
+	{
+		$children = [];
+
+		foreach ($element->childNodes as $child)
+		{
+			if ($child instanceof DOMElement)
+			{
+				$children[] = $child;
+			}
+		}
+
+		return $children;
+	}
+
+	/**
+	 * Returns the text of an element and its descendants, each piece trimmed
+	 * and joined by single spaces.
+	 *
+	 * @param DOMNode $node
+	 * @return string
+	 */
+	protected static function element_text(DOMNode $node)
+	{
+		$pieces = [];
+
+		foreach ($node->childNodes as $child)
+		{
+			if ($child instanceof DOMText)
+			{
+				$piece = trim($child->data);
+			}
+			elseif ($child instanceof DOMElement)
+			{
+				$piece = static::element_text($child);
+			}
+			else
+			{
+				continue;
+			}
+
+			if ($piece !== '')
+			{
+				$pieces[] = $piece;
+			}
+		}
+
+		return implode(' ', $pieces);
 	}
 
 	/**

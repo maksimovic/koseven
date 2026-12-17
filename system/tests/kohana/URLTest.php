@@ -327,17 +327,17 @@ class Kohana_URLTest extends Unittest_TestCase
 			],
 			// data set #2
 			[
-				'www.kohanaframework.org',
+				'www.example.org',
 				[
-					'.*\.kohanaframework\.org',
+					'.*\.example\.org',
 				],
 				TRUE
 			],
 			// data set #3
 			[
-				'kohanaframework.org',
+				'example.org',
 				[
-					'.*\.kohanaframework\.org',
+					'.*\.example\.org',
 				],
 				FALSE // because we are requesting a subdomain
 			],
