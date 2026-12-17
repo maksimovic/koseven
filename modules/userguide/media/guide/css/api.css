@@ -30,5 +30,5 @@ div.method h3 abbr.param { text-transform: none; font-size: 1em; }
 
 dl.tags { overflow: auto; background: #e8efcf; padding: 1em; border: solid 6px #d8dfbf; margin-bottom:1.5em; }
 	dl.tags dt { margin: 0; clear: both; float: left; width: 25%; }
-	dl.tags dd { margin: 0; padding: 0; clear: right; float: right; }
+	dl.tags dd { margin: 0; padding: 0; float: left; width: 75%; }
 	

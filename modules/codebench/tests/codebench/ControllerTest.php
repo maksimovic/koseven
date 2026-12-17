@@ -30,6 +30,7 @@ class Kohana_Codebench_ControllerTest extends Unittest_TestCase
 		$this->assertSame(200, $response->status());
 		$this->assertStringContainsString('Bench_Transliterate', $response->body());
 		$this->assertStringContainsString('bench_utf8', $response->body());
+		$this->assertStringNotContainsString('<script src=', $response->body());
 	}
 
 	/**

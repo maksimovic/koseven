@@ -76,76 +76,117 @@
 		.help { cursor:help; }
 	</style>
 
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.2/jquery.min.js"></script>
 	<script>
-		$(document).ready(function() {
-			// Insert "Toggle All" button
+		document.addEventListener('DOMContentLoaded', function() {
 			var expand_all_text   = '▸ Expand all';
 			var collapse_all_text = '▾ Collapse all';
-			$('#bench').before('<p id="toggle_all">'+expand_all_text+'</p>');
+			var all_expanded      = false;
 
-			// Cache these selection operations
-			var $runner       = $('#runner');
-			var $toggle_all   = $('#toggle_all');
-			var $bench_titles = $('#bench > li > h2');
-			var $bench_rows   = $('#bench > li > div > table > tbody > tr');
+			var runner       = document.getElementById('runner');
+			var bench        = document.getElementById('bench');
+			var toggle_all   = null;
+			var bench_titles = [];
+			var bench_rows   = [];
+
+			function siblings(element) {
+				return Array.prototype.filter.call(element.parentNode.children, function(child) {
+					return child !== element;
+				});
+			}
+
+			function show(element, visible) {
+				element.style.display = visible ? 'block' : 'none';
+			}
+
+			function is_visible(element) {
+				return getComputedStyle(element).display !== 'none';
+			}
 
 			// Runner form
-			$(':input:first', $runner).focus();
-			$runner.submit(function() {
-				$(':submit', this).attr('value', 'Running…').attr('disabled', 'disabled');
-				$('.alert', this).remove();
-			});
+			if (runner) {
+				runner.querySelector('input, select, textarea, button').focus();
+				runner.addEventListener('submit', function() {
+					Array.prototype.forEach.call(runner.querySelectorAll('[type="submit"]'), function(button) {
+						button.value = 'Running…';
+						button.disabled = true;
+					});
+					Array.prototype.forEach.call(runner.querySelectorAll('.alert'), function(alert) {
+						alert.remove();
+					});
+				});
+			}
+
+			if ( ! bench) {
+				return;
+			}
+
+			// Insert "Toggle All" button
+			toggle_all = document.createElement('p');
+			toggle_all.id = 'toggle_all';
+			toggle_all.textContent = expand_all_text;
+			bench.parentNode.insertBefore(toggle_all, bench);
+
+			bench_titles = Array.prototype.slice.call(bench.querySelectorAll(':scope > li > h2'));
+			bench_rows   = Array.prototype.slice.call(bench.querySelectorAll(':scope > li > div > table > tbody > tr'));
 
 			// Toggle details for all benchmarks
-			$('#toggle_all').click(function() {
-				if ($(this).data('expanded')) {
-					$(this).data('expanded', false);
-					$(this).text(expand_all_text);
-					$bench_titles.removeClass('expanded').siblings().hide();
-				}
-				else {
-					$(this).data('expanded', true);
-					$(this).text(collapse_all_text);
-					$bench_titles.addClass('expanded').siblings().show();
-				}
+			toggle_all.addEventListener('click', function() {
+				all_expanded = ! all_expanded;
+				toggle_all.textContent = all_expanded ? collapse_all_text : expand_all_text;
+
+				bench_titles.forEach(function(title) {
+					title.classList.toggle('expanded', all_expanded);
+					siblings(title).forEach(function(details) {
+						show(details, all_expanded);
+					});
+				});
 			});
 
 			<?php if (Kohana::$config->load('codebench')->expand_all) { ?>
 				// Expand all benchmark details by default
-				$toggle_all.click();
+				toggle_all.click();
 			<?php } ?>
 
 			// Toggle details for a single benchmark
-			$bench_titles.click(function() {
-				$(this).toggleClass('expanded').siblings().toggle();
+			bench_titles.forEach(function(title) {
+				title.addEventListener('click', function() {
+					title.classList.toggle('expanded');
+					siblings(title).forEach(function(details) {
+						show(details, ! is_visible(details));
+					});
 
-				// Counts of bench titles
-				var total_bench_titles    = $bench_titles.length;
-				var expanded_bench_titles = $bench_titles.filter('.expanded').length;
+					var expanded_bench_titles = bench_titles.filter(function(bench_title) {
+						return bench_title.classList.contains('expanded');
+					}).length;
 
-				// If no benchmark details are expanded, change "Collapse all" to "Expand all"
-				if (expanded_bench_titles == 0 && $toggle_all.data('expanded')) {
-					$toggle_all.click();
-				}
-				// If all benchmark details are expanded, change "Expand all" to "Collapse all"
-				else if (expanded_bench_titles == total_bench_titles && ! $toggle_all.data('expanded')) {
-					$toggle_all.click();
-				}
+					// If no benchmark details are expanded, change "Collapse all" to "Expand all"
+					if (expanded_bench_titles === 0 && all_expanded) {
+						toggle_all.click();
+					}
+					// If all benchmark details are expanded, change "Expand all" to "Collapse all"
+					else if (expanded_bench_titles === bench_titles.length && ! all_expanded) {
+						toggle_all.click();
+					}
+				});
 			});
 
-			// Highlight clicked rows
-			$bench_rows.click(function() {
-				$(this).toggleClass('highlight');
-			// Highlight doubleclicked rows globally
-			}).dblclick(function() {
-				var nth_row = $(this).parent().children().index(this) + 1;
-				if ($(this).hasClass('highlight')) {
-					$bench_rows.filter(':nth-child('+nth_row+')').removeClass('highlight');
-				}
-				else {
-					$bench_rows.filter(':nth-child('+nth_row+')').addClass('highlight');
-				}
+			bench_rows.forEach(function(row) {
+				// Highlight clicked rows
+				row.addEventListener('click', function() {
+					row.classList.toggle('highlight');
+				});
+
+				// Highlight doubleclicked rows globally
+				row.addEventListener('dblclick', function() {
+					var position    = Array.prototype.indexOf.call(row.parentNode.children, row);
+					var highlighted = row.classList.contains('highlight');
+
+					bench_rows.forEach(function(other) {
+						if (Array.prototype.indexOf.call(other.parentNode.children, other) === position) {
+							other.classList.toggle('highlight', ! highlighted);
+						}
+					});
+				});
 			});
 		});
 	</script>

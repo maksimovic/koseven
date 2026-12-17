@@ -266,18 +266,11 @@ abstract class Kohana_Controller_Userguide extends Controller_Template {
 				$media->uri(['file' => 'css/print.css'])  => 'print',
 				$media->uri(['file' => 'css/screen.css']) => 'screen',
 				$media->uri(['file' => 'css/kodoc.css'])  => 'screen',
-				$media->uri(['file' => 'css/shCore.css']) => 'screen',
-				$media->uri(['file' => 'css/shThemeKodoc.css']) => 'screen',
 			];
 
 			// Add scripts
 			$this->template->scripts = [
-				$media->uri(['file' => 'js/jquery.min.js']),
-				$media->uri(['file' => 'js/jquery.cookie.js']),
 				$media->uri(['file' => 'js/kodoc.js']),
-				// Syntax Highlighter
-				$media->uri(['file' => 'js/shCore.js']),
-				$media->uri(['file' => 'js/shBrushPhp.js']),
 			];
 
 			// Add languages

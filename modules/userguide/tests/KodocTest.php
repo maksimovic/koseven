@@ -41,7 +41,7 @@ COMMENT
  */
 COMMENT
 ,
-				["<p>Description including</p>\n\n<pre><code>a code block\n</code></pre>\n", []],
+				["<p>Description including</p>\n\n<pre><code><span class=\"php-html\"><span class=\"php-default\">a code block</span></span>\n</code></pre>\n", []],
 			],
 			[
 <<<'COMMENT'
@@ -358,5 +358,50 @@ COMMENT
 	{
 		$result = Kodoc::is_transparent($class, $classes);
 		$this->assertSame($expected,$result);
+	}
+
+	/**
+	 * @return array
+	 */
+	public function provider_highlight()
+	{
+		return [
+			'code without a PHP tag' => [
+				"\$a = 'b<c>'; // d",
+				'<span class="php-html"><span class="php-default">$a </span><span class="php-keyword">= </span>'
+				.'<span class="php-string">\'b&lt;c&gt;\'</span><span class="php-keyword">; </span><span class="php-comment">// d</span></span>',
+			],
+			'HTML with PHP in it' => [
+				'<p><?php echo $x ?></p>',
+				'<span class="php-html">&lt;p&gt;<span class="php-default">&lt;?php </span><span class="php-keyword">echo </span>'
+				.'<span class="php-default">$x ?&gt;</span>&lt;/p&gt;</span>',
+			],
+			'lines and tabs' => [
+				"if (\$x)\n{\n\techo \"&nbsp;\";\n}",
+				'<span class="php-html"><span class="php-keyword">if (</span><span class="php-default">$x</span><span class="php-keyword">)'
+				."\n{\n    echo </span><span class=\"php-string\">\"&amp;nbsp;\"</span><span class=\"php-keyword\">;\n}</span></span>",
+			],
+			'nothing' => ['', ''],
+		];
+	}
+
+	/**
+	 * @dataProvider provider_highlight
+	 *
+	 * @param string $code
+	 * @param string $expected
+	 */
+	public function test_highlight($code, $expected)
+	{
+		$this->assertSame($expected, Kodoc::highlight($code));
+	}
+
+	public function test_highlight_leaves_the_highlight_settings_as_they_were()
+	{
+		$before = ini_get('highlight.keyword');
+
+		Kodoc::highlight('echo 1;');
+
+		$this->assertSame($before, ini_get('highlight.keyword'));
 	}
 }
