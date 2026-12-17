@@ -3,11 +3,9 @@
 [!!] Before continuing, make sure you have a web server (like Apache) configured with the following requirements.
 
  - PHP 7.4 to 8.6.
- - [Iconv Extension](http://php.net/iconv)
+ - [Mbstring Extension](http://php.net/mbstring)
  - [Character Type (CTYPE) Extension](http://php.net/ctype)
  - [PCRE Extension](http://php.net/pcre)
- - [SPL Enabled](http://php.net/spl)
- - [Reflections Enabled](http://php.net/reflection)
  - [Filters Enabled](http://php.net/filter)
 
 # Download
