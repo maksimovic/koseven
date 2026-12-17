@@ -108,17 +108,8 @@ It is possible to retrieve values from cache grouped by tag, using the [Cache::f
      // Get an instance of cache
      $cache = Cache::instance('sqlite');
 
-     // Wrap in a try/catch statement to handle query errors gracefully
-     try
-     {
-          // Find values based on tag
-          return $cache->find('snafu');
-     }
-     catch (Cache_Exception $e)
-     {
-          // Handle gracefully
-          return FALSE;
-     }
+     // Find values based on tag
+     return $cache->find('snafu');
 
 ### Deleting values from cache
 

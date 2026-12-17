@@ -71,23 +71,17 @@ class Kohana_SqliteTest extends Kohana_CacheBasicMethodsTest {
 	}
 
 	/**
-	 * Returns a SQLite cache whose database prepares this statement for every query
+	 * Returns the database a cache keeps its entries in
 	 *
-	 * @param   PDOStatement  $statement
-	 * @return  Cache_Sqlite
+	 * @param   Cache_Sqlite  $cache
+	 * @return  PDO|NULL
 	 */
-	protected function _cache_with_statement(PDOStatement $statement)
+	protected function _database(Cache_Sqlite $cache)
 	{
-		$db = $this->getMockBuilder(PDO::class)->disableOriginalConstructor()->getMock();
-		$db->method('prepare')->willReturn($statement);
-
-		$cache = $this->_sqlite_cache(['database' => ':memory:', 'schema' => self::SCHEMA]);
-
 		$property = new ReflectionProperty('Kohana_Cache_Sqlite', '_db');
 		PHP_VERSION_ID < 80100 AND $property->setAccessible(TRUE);
-		$property->setValue($cache, $db);
 
-		return $cache;
+		return $property->getValue($cache);
 	}
 
 	/**
@@ -162,77 +156,112 @@ class Kohana_SqliteTest extends Kohana_CacheBasicMethodsTest {
 	}
 
 	/**
-	 * @test
-	 */
-	public function test_schema_that_fails()
-	{
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage('Failed to create new SQLite caches table with the following error : ');
-
-		$this->_sqlite_cache(['database' => ':memory:', 'schema' => 'CREATE TABLE']);
-	}
-
-	/**
 	 * @return  array
 	 */
-	public function provider_query_failures()
+	public function provider_operations()
 	{
 		return [
-			'get'             => ['get', ['id']],
-			'set'             => ['set', ['id', 'data']],
-			'delete'          => ['delete', ['id']],
-			'delete_all'      => ['delete_all', []],
-			'delete_tag'      => ['delete_tag', ['tag']],
-			'find'            => ['find', ['tag']],
-			'garbage_collect' => ['garbage_collect', []],
+			'get'             => ['get', ['id', 'default'], 'default'],
+			'set'             => ['set', ['id', 'data'], FALSE],
+			'set_with_tags'   => ['set_with_tags', ['id', 'data', NULL, ['tag']], FALSE],
+			'delete'          => ['delete', ['id'], FALSE],
+			'delete_all'      => ['delete_all', [], FALSE],
+			'delete_tag'      => ['delete_tag', ['tag'], FALSE],
+			'find'            => ['find', ['tag'], []],
+			'garbage_collect' => ['garbage_collect', [], NULL],
 		];
 	}
 
 	/**
 	 * @test
-	 * @dataProvider provider_query_failures
+	 * @dataProvider provider_operations
 	 */
-	public function test_query_failures_are_cache_exceptions($method, $arguments)
+	public function test_queries_that_fail_are_logged_not_thrown($method, $arguments, $expected)
 	{
-		$statement = $this->getMockBuilder(PDOStatement::class)->getMock();
-		$statement->method('execute')->willThrowException(new PDOException('synthetic failure'));
+		$cache = $this->_sqlite_cache(['database' => ':memory:', 'schema' => self::SCHEMA]);
+		$this->_database($cache)->exec('DROP TABLE caches');
+		$this->_record_the_log();
 
-		$cache = $this->_cache_with_statement($statement);
+		$this->assertSame($expected, call_user_func_array([$cache, $method], $arguments));
 
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage('There was a problem querying the local SQLite3 cache. synthetic failure');
+		$this->assertNotEmpty($this->logged);
 
-		call_user_func_array([$cache, $method], $arguments);
+		foreach ($this->logged as $message)
+		{
+			$this->assertSame(Log::ERROR, $message['level']);
+			$this->assertStringContainsString('PDOException', $message['body']);
+			$this->assertStringContainsString('no such table: caches', $message['body']);
+		}
 	}
 
 	/**
 	 * @test
 	 */
-	public function test_failure_to_store_is_a_cache_exception()
+	public function test_write_that_fails_returns_false()
 	{
-		$statement = $this->getMockBuilder(PDOStatement::class)->getMock();
-		$statement->method('fetchAll')->willReturn([]);
-		$statement->method('execute')->will($this->onConsecutiveCalls(TRUE, $this->throwException(new PDOException('synthetic failure'))));
+		$cache = $this->_sqlite_cache(['database' => ':memory:', 'schema' => self::SCHEMA]);
+		$this->_database($cache)->exec("CREATE TRIGGER refuse_inserts BEFORE INSERT ON caches BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END");
+		$this->_record_the_log();
 
-		$cache = $this->_cache_with_statement($statement);
+		$this->assertFalse($cache->set('id', 'data'));
+		$this->assertSame('default', $cache->get('id', 'default'));
 
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage('There was a problem querying the local SQLite3 cache. synthetic failure');
+		$this->assertCount(1, $this->logged);
+		$this->assertSame(Log::ERROR, $this->logged[0]['level']);
+		$this->assertStringContainsString('synthetic failure', $this->logged[0]['body']);
+	}
 
-		$cache->set_with_tags('id', 'data', NULL, ['tag']);
+	/**
+	 * @test
+	 * @dataProvider provider_operations
+	 */
+	public function test_database_that_cannot_be_opened($method, $arguments, $expected)
+	{
+		$this->_record_the_log();
+
+		$cache = $this->_sqlite_cache([
+			'database' => sys_get_temp_dir().DIRECTORY_SEPARATOR.'koseven-missing-'.uniqid().DIRECTORY_SEPARATOR.'cache.sql3',
+			'schema'   => self::SCHEMA,
+		]);
+
+		$this->assertSame($expected, call_user_func_array([$cache, $method], $arguments));
+
+		$this->assertCount(1, $this->logged);
+		$this->assertSame(Log::ERROR, $this->logged[0]['level']);
+		$this->assertStringContainsString('unable to open database file', $this->logged[0]['body']);
 	}
 
 	/**
 	 * @test
 	 */
-	public function test_find_when_the_query_fails_without_an_exception()
+	public function test_schema_that_fails()
 	{
-		$statement = $this->getMockBuilder(PDOStatement::class)->getMock();
-		$statement->method('execute')->willReturn(FALSE);
+		$this->_record_the_log();
 
-		$this->assertSame([], $this->_cache_with_statement($statement)->find('tag'));
+		$cache = $this->_sqlite_cache(['database' => ':memory:', 'schema' => 'CREATE TABLE']);
+
+		$this->assertCount(1, $this->logged);
+		$this->assertSame(Log::ERROR, $this->logged[0]['level']);
+		$this->assertStringContainsString('PDOException', $this->logged[0]['body']);
+
+		$this->assertFalse($cache->set('id', 'data'));
+		$this->assertNull($cache->get('id'));
+		$this->assertCount(1, $this->logged);
 	}
 
+	/**
+	 * @test
+	 */
+	public function test_failures_without_a_log()
+	{
+		$this->setEnvironment(['Kohana::$log' => NULL]);
+
+		$cache = $this->_sqlite_cache(['database' => ':memory:', 'schema' => self::SCHEMA]);
+		$this->_database($cache)->exec('DROP TABLE caches');
+
+		$this->assertFalse($cache->set('id', 'data'));
+		$this->assertSame([], $cache->find('tag'));
+	}
 
 	/**
 	 * @test
@@ -242,9 +271,7 @@ class Kohana_SqliteTest extends Kohana_CacheBasicMethodsTest {
 		$cache = $this->_sqlite_cache(['database' => ':memory:', 'schema' => self::SCHEMA]);
 		$cache->set_with_tags('id', 'data', NULL, ['unittest']);
 
-		$db = new ReflectionProperty('Kohana_Cache_Sqlite', '_db');
-		PHP_VERSION_ID < 80100 AND $db->setAccessible(TRUE);
-		$db->getValue($cache)->exec("UPDATE caches SET cache = 'garbage'");
+		$this->_database($cache)->exec("UPDATE caches SET cache = 'garbage'");
 
 		$this->assertFalse($cache->get('id'));
 		$this->assertSame([FALSE], array_values($cache->find('unittest')));
