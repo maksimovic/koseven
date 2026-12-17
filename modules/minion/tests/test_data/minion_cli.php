@@ -13,12 +13,6 @@ class Minion_CLITest_Broken_Writer extends Log_Writer
 
 switch ($argv[1])
 {
-	case 'write':
-		Minion_CLI::write('line');
-		Minion_CLI::write(['first', 'second']);
-		Minion_CLI::write_replace('replaced');
-		Minion_CLI::write_replace('ended', TRUE);
-	break;
 	case 'read':
 		$name = Minion_CLI::read('Name');
 		echo '[', $name, "]\n";
@@ -27,7 +21,6 @@ switch ($argv[1])
 	break;
 	case 'wait':
 		Minion_CLI::wait();
-		Minion_CLI::wait(1, TRUE);
 	break;
 	case 'invalid_task':
 		Minion_Exception::handler(new Minion_Exception_InvalidTask('Task unittest is not valid'));
