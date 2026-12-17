@@ -1,6 +1,6 @@
 @import url('api.css');
 
-html { background: #00262f; font-size: 70%; }
+html { background: #00262f; font-size: 80%; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
 body { margin: 0; }
 ol ol, ol ul, ul ul, ul ol { margin-bottom: 0; }
 a img { border: 0; }
@@ -16,18 +16,19 @@ dl dd { margin-left: 0; }
 
 code {
 	color: #156d83;
-	font-family: Consolas, 'Bitstream Vera Sans Mono', 'Courier New', Courier, monospace;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
 }
 
 pre {
-	background:#fff;
-	border-radius:10px;
-	padding:1.5em;
-	font-size:0.9em;
+	background:#f6f8fa;
+	border:1px solid #d8dee4;
+	border-radius:6px;
+	padding:1em 1.25em;
+	font-size:1em;
 	margin-top:1.5em;
 	margin-bottom:1.5em;
 	overflow:auto;
-	line-height:1.3;
+	line-height:1.5;
 }
 
 table {
@@ -96,7 +97,7 @@ h6:hover a.permalink {
 #kodoc-footer { float: left; clear: both; width: 100%; }
 
 #kodoc-header { padding: 20px 0 2em; background-color: #159957; background-image: linear-gradient(120deg, #155799, #159957);}
-	#kodoc-logo { display: block; float: left; color: #fff; font-size: 3em;  margin-left: 35px; text-decoration: none; font-weight: 600; line-height: 1.4em;}
+	#kodoc-logo { display: block; float: left; color: #fff; font-size: 3em; text-decoration: none; font-weight: 600; line-height: 1.4em;}
 	#kodoc-menu { float: right; margin-top: 24px; background: #113c32; -moz-border-radius: 5px; -webkit-border-radius: 5px; }
 	#kodoc-menu ul { float: left; margin: 0; padding: 0 0.5em 0 0; }
 		#kodoc-menu li { display: block; float: left; margin: 0; padding: 0; }
@@ -105,6 +106,15 @@ h6:hover a.permalink {
 			#kodoc-menu li.first a { border-left: 0; }
 			#kodoc-menu li.last a { border-right: 0; }
 			#kodoc-menu li a:hover { background: #164e41; border-left-color: #195a4b; color: #fff; text-shadow: #fff 0 0 1px; }
+
+/* Fluid layout, up to 1400px wide */
+.container { width: auto; max-width: 1400px; padding: 0 30px; box-sizing: border-box; }
+#kodoc-content .container > div,
+#kodoc-footer .container > div { float: left; margin: 0; padding: 0; }
+#kodoc-content .container > div.span-22 { width: 100%; }
+#kodoc-content .container > div.span-6 { width: 230px; padding-right: 40px; }
+#kodoc-body { width: calc(100% - 270px); }
+#kodoc-footer .container > div { width: 50%; }
 
 #kodoc-content { background: #fff; }
 	#kodoc-content .wrapper { min-height: 390px; padding: 1em 0; background: #fff; }
@@ -145,9 +155,9 @@ h6:hover a.permalink {
 @media (prefers-reduced-motion: reduce) { .kodoc-sliding { transition: none; } }
 
 /* Code coloured by Kodoc::highlight() */
-pre code { tab-size: 4; }
-.php-default { color: #a70; }
-.php-keyword { color: #069; }
-.php-string { color: #00f; }
-.php-comment { color: #008200; }
-.php-html { color: #666; }
+pre code { tab-size: 4; color: #24292f; }
+.php-default { color: #953800; }
+.php-keyword { color: #0550ae; }
+.php-string { color: #116329; }
+.php-comment { color: #57606a; }
+.php-html { color: #24292f; }

@@ -76,4 +76,14 @@ class Userguide_MarkdownTest extends Unittest_TestCase
 		$this->assertStringContainsString("<pre><code><span class=\"php-html\"><span class=\"php-default\">\$a </span><span class=\"php-keyword\">= </span><span class=\"php-default\">1</span><span class=\"php-keyword\">;</span></span>\n</code></pre>", $html);
 		$this->assertStringContainsString("<pre><code><span class=\"php-html\"><span class=\"php-keyword\">echo </span><span class=\"php-string\">'b'</span><span class=\"php-keyword\">;</span></span>\n</code></pre>", $html);
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_code_between_tildes_loses_the_indentation_every_line_shares()
+	{
+		$html = Kodoc_Markdown::markdown("~~~\n\tif (\$a)\n\t{\n\n\t\techo 1;\n\t}\n~~~\n");
+
+		$this->assertStringContainsString("<span class=\"php-keyword\">if (</span><span class=\"php-default\">\$a</span><span class=\"php-keyword\">)\n{\n\n    echo </span>", $html);
+	}
 }

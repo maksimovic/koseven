@@ -167,7 +167,15 @@ class Kohana_Kodoc_Markdown extends MarkdownExtra_Parser {
 	 */
 	function _doFencedCodeBlocks_callback($matches)
 	{
-		return $this->code_block($matches[2]);
+		$code = $matches[2];
+
+		// Remove the indentation every line shares
+		if (preg_match_all('/^ *(?=\S)/m', $code, $indents))
+		{
+			$code = preg_replace('/^ {'.min(array_map('strlen', $indents[0])).'}/m', '', $code);
+		}
+
+		return $this->code_block($code);
 	}
 
 	/**
