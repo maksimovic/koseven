@@ -177,29 +177,29 @@ COMMENT
 			[
 <<<'COMMENT'
 /**
- * @license http://kohanaframework.org/license
+ * @license http://example.org/license
  */
 COMMENT
 ,
-				['', ['license' => ['<a href="http://kohanaframework.org/license">http://kohanaframework.org/license</a>']]],
+				['', ['license' => ['<a href="http://example.org/license">http://example.org/license</a>']]],
 			],
 			[
 <<<'COMMENT'
 /**
- * @link http://kohanaframework.org
+ * @link http://example.org
  */
 COMMENT
 ,
-				['', ['link' => ['<a href="http://kohanaframework.org">http://kohanaframework.org</a>']]],
+				['', ['link' => ['<a href="http://example.org">http://example.org</a>']]],
 			],
 			[
 <<<'COMMENT'
 /**
- * @link http://kohanaframework.org Description
+ * @link http://example.org Description
  */
 COMMENT
 ,
-				['', ['link' => ['<a href="http://kohanaframework.org">Description</a>']]],
+				['', ['link' => ['<a href="http://example.org">Description</a>']]],
 			],
 			[
 <<<'COMMENT'

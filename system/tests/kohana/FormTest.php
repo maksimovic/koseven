@@ -22,7 +22,7 @@ class Kohana_FormTest extends Unittest_TestCase {
 	// @codingStandardsIgnoreStart
 	protected $environmentDefault = [
 		'Kohana::$base_url' => '/',
-		'HTTP_HOST' => 'kohanaframework.org',
+		'HTTP_HOST' => 'example.org',
 		'Kohana::$index_file' => '',
 	];
 	// @codingStandardsIgnoreEnd

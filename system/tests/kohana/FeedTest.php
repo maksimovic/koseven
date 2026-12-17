@@ -68,7 +68,7 @@ class Kohana_FeedTest extends Unittest_TestCase
 	 */
 	public function provider_create()
 	{
-		$info = ['pubDate' => 123, 'image' => ['link' => 'http://kohanaframework.org/image.png', 'url' => 'http://kohanaframework.org/', 'title' => 'title']];
+		$info = ['pubDate' => 123, 'image' => ['link' => 'http://example.org/image.png', 'url' => 'http://example.org/', 'title' => 'title']];
 
 		return [
 			// $source, $expected
