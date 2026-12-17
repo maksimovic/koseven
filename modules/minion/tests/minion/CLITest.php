@@ -1,4 +1,6 @@
 <?php
+include_once(Kohana::find_file('tests/test_data', 'output_capture'));
+
 /**
  * Tests Minion_CLI
  *
@@ -141,7 +143,27 @@ class Kohana_Minion_CLITest extends Unittest_TestCase
 	 */
 	public function test_write()
 	{
-		$this->assertSame("line\nfirst\nsecond\n\r\033[Kreplaced\r\033[Kended\n", $this->_run('write'));
+		$output = Kohana_OutputCapture::written_to(STDOUT, function ()
+		{
+			Minion_CLI::write('line');
+			Minion_CLI::write(['first', 'second']);
+		});
+
+		$this->assertSame('line'.PHP_EOL.'first'.PHP_EOL.'second'.PHP_EOL, $output);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_write_replace()
+	{
+		$output = Kohana_OutputCapture::written_to(STDOUT, function ()
+		{
+			Minion_CLI::write_replace('replaced');
+			Minion_CLI::write_replace('ended', TRUE);
+		});
+
+		$this->assertSame("\r\033[Kreplaced\r\033[Kended".PHP_EOL, $output);
 	}
 
 	/**
@@ -158,9 +180,25 @@ class Kohana_Minion_CLITest extends Unittest_TestCase
 	/**
 	 * @test
 	 */
-	public function test_wait()
+	public function test_wait_for_a_key()
 	{
-		$this->assertSame("Press any key to continue...\n: 1... \n", $this->_run('wait', "\n"));
+		$this->assertSame("Press any key to continue...\n: ", $this->_run('wait', "\n"));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_wait_counts_down()
+	{
+		$start = microtime(TRUE);
+
+		$output = Kohana_OutputCapture::written_to(STDOUT, function ()
+		{
+			Minion_CLI::wait(2, TRUE);
+		});
+
+		$this->assertSame('2... 1... '.PHP_EOL, $output);
+		$this->assertGreaterThanOrEqual(2, microtime(TRUE) - $start);
 	}
 
 	/**
