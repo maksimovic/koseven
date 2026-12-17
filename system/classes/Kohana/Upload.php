@@ -212,8 +212,8 @@ class Kohana_Upload {
 		{
 			try
 			{
-				// Get the width and height from the uploaded image
-				list($width, $height) = getimagesize($file['tmp_name']);
+				// Get the width and height from the uploaded image, if it is one
+				list($width, $height) = getimagesize($file['tmp_name']) ?: [NULL, NULL];
 			}
 			catch (ErrorException $e)
 			{

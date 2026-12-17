@@ -32,7 +32,8 @@ class Kohana_Upload_ImageTest extends Kohana_WebServerTestCase
 	}
 
 	/**
-	 * Uploads a file and returns whether Upload::image() accepted it
+	 * Uploads a file and returns whether Upload::image() accepted it, which
+	 * it must decide without raising warnings
 	 *
 	 * @param   string  $contents  file contents
 	 * @param   array   $fields    max_width, max_height and exact
@@ -56,7 +57,11 @@ class Kohana_Upload_ImageTest extends Kohana_WebServerTestCase
 
 		$this->assertIsString($body);
 
-		return json_decode($body, TRUE)['valid'];
+		$response = json_decode($body, TRUE);
+
+		$this->assertSame([], $response['warnings']);
+
+		return $response['valid'];
 	}
 
 	/**
