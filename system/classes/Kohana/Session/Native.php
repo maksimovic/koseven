@@ -70,12 +70,18 @@ class Kohana_Session_Native extends Session {
 		}
 
 		// Start the session
-        try {
-            session_start();
-        } catch(Exception $e) {
-            // PHP has already ended the session it could not start
-            session_start();
-        }
+		try
+		{
+			session_start();
+		}
+		catch (Exception $e)
+		{
+			// PHP ends a session it cannot decode, and leaves one open that only raised a notice
+			if (session_status() !== PHP_SESSION_ACTIVE)
+			{
+				session_start();
+			}
+		}
 
 		// Use the $_SESSION global for storing data
 		$this->_data =& $_SESSION;
