@@ -262,16 +262,30 @@ class Kohana_CookieTest extends Unittest_TestCase
 	}
 
 	/**
+	 * @return  array
+	 */
+	public function provider_samesite()
+	{
+		return [
+			'without samesite' => [NULL],
+			'with samesite'    => ['Strict'],
+		];
+	}
+
+	/**
 	 * Cookies are set and deleted through the real setcookie(), which PHP
-	 * refuses once output has started, so this runs in its own process
+	 * refuses once output has started, so this runs in its own process. The
+	 * headers it sends are checked in Kohana_Cookie_HeaderTest.
 	 *
 	 * @test
+	 * @dataProvider provider_samesite
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
 	 */
-	public function test_set_and_delete_through_setcookie()
+	public function test_set_and_delete_through_setcookie($samesite)
 	{
 		Cookie::$salt = 'some-random-salt';
+		Cookie::$samesite = $samesite;
 
 		$this->assertTrue(Cookie::set('name', 'value'));
 		$this->assertTrue(Cookie::delete('name'));

@@ -7,9 +7,8 @@ on:
 
 jobs:
   phpunit:
-    name: PHP ${{ matrix.php }}${{ !matrix.mcrypt && ' without mcrypt' || '' }}${{ matrix.mysql != '8.0' && format(', MySQL {0}', matrix.mysql) || '' }}${{ matrix.optional && ' (allowed to fail)' || '' }}
+    name: PHP ${{ matrix.php }}${{ !matrix.mcrypt && ' without mcrypt' || '' }}${{ matrix.mysql != '8.0' && format(', MySQL {0}', matrix.mysql) || '' }}
     runs-on: ubuntu-latest
-    continue-on-error: ${{ matrix.optional }}
 
     permissions:
       contents: read
@@ -49,16 +48,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
-        optional: [false]
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
         mcrypt: [true]
         mysql: ['8.0']
         include:
-          # Supporting 8.6 is optional for now: shown, but never blocks
-          - php: '8.6'
-            optional: true
-            mcrypt: true
-            mysql: '8.0'
           # These jobs save code coverage for the coverage job, which merges it:
           # 7.4 runs the code for PHP versions before 8.5
           - php: '7.4'
@@ -69,16 +62,13 @@ jobs:
             coverage: pcov
           # Without mcrypt, Encrypt defaults to openssl: test that path too
           - php: '8.5'
-            optional: false
             mcrypt: false
             mysql: '8.0'
           # The oldest supported MySQL and the current long-term version
           - php: '7.4'
-            optional: false
             mcrypt: true
             mysql: '5.6'
           - php: '8.5'
-            optional: false
             mcrypt: true
             mysql: '8.4'
 

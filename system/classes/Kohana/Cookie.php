@@ -41,6 +41,12 @@ class Kohana_Cookie {
 	public static $httponly = FALSE;
 
 	/**
+	 * @var  string  SameSite attribute: "Lax", "Strict" or "None" (which needs Cookie::$secure);
+	 *               NULL leaves cookies without it, and the session cookie to PHP's setting
+	 */
+	public static $samesite = NULL;
+
+	/**
 	 * Gets the value of a signed cookie. Cookies without signatures will not
 	 * be returned. If the cookie signature is present, but invalid, the cookie
 	 * will be deleted.
@@ -181,7 +187,20 @@ class Kohana_Cookie {
 	 */
 	protected static function _setcookie($name, $value, $expire, $path, $domain, $secure, $httponly)
 	{
-		return setcookie($name, $value ?? '', $expire, $path, $domain ?? '', $secure, $httponly);
+		$options = [
+			'expires'  => $expire,
+			'path'     => $path,
+			'domain'   => $domain ?? '',
+			'secure'   => $secure,
+			'httponly' => $httponly,
+		];
+
+		if (Cookie::$samesite !== NULL)
+		{
+			$options['samesite'] = Cookie::$samesite;
+		}
+
+		return setcookie($name, $value ?? '', $options);
 	}
 
 	/**
