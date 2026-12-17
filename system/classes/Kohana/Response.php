@@ -378,6 +378,7 @@ class Kohana_Response implements HTTP_Response {
 	 * `boolean` | inline    | Display inline instead of download | `FALSE`
 	 * `string`  | mime_type | Manual mime type                   | Automatic
 	 * `boolean` | delete    | Delete the file after sending      | `FALSE`
+	 * `boolean` | resumable | Send only the requested byte range | `FALSE`
 	 *
 	 * Download a file that already exists:
 	 *
@@ -502,8 +503,8 @@ class Kohana_Response implements HTTP_Response {
 		// Inline or download?
 		$disposition = empty($options['inline']) ? 'attachment' : 'inline';
 
-		// Calculate byte range to download.
-		list($start, $end) = $this->_calculate_byte_range($size);
+		// Only a resumable download sends the byte range the client asks for
+		list($start, $end) = empty($options['resumable']) ? [0, $size - 1] : $this->_calculate_byte_range($size);
 
 		if ( ! empty($options['resumable']))
 		{
