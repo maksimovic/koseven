@@ -13,7 +13,7 @@ If you use the tests.php testsuite loader then it will only whitelist the highes
 
 If you're writing a test for your application, place it in "application/tests".  Similarly, if you're writing a test for a module place it in modules/[modulefolder]/tests
 
-Rather than tell you how to write tests I'll point you in the direction of the [PHPUnit Manual](https://phpunit.readthedocs.io/en/7.0/).  One thing you should bear in mind when writing tests is that testcases should extend Unittest_Testcase rather than PHPUnit_Framework_TestCase, doing so gives you access to useful kohana specific helpers such as `setEnvironment()`.
+The unittest module runs on PHPUnit 9.6. Rather than tell you how to write tests I'll point you in the direction of the [PHPUnit Manual](https://docs.phpunit.de/en/9.6/).  One thing you should bear in mind when writing tests is that testcases should extend Unittest_TestCase rather than PHPUnit\Framework\TestCase, doing so gives you access to useful kohana specific helpers such as `setEnvironment()`.
 
 Here's a taster of some of the cool things you can do with phpunit:
 
@@ -51,7 +51,7 @@ The key thing to notice is the `@dataProvider` tag in the doccomment, this is wh
 
 For more info see:
 
-* [Data Providers](https://phpunit.readthedocs.io/en/7.0/writing-tests-for-phpunit.html#data-providers)
+* [Data Providers](https://docs.phpunit.de/en/9.6/writing-tests-for-phpunit.html#data-providers)
 
 
 ### Grouping tests

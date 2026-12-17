@@ -9,22 +9,13 @@ I've chosen to do this because it's part of the PHPUnit coding conventions and i
 
 ## Requirements and installation
 
-Dependencies are listed in the composer.json - run `composer install` to install the module and all external requirements.
-Note that more usually you will add this module to your own module's composer.json:
-
-```json
-{
-  "require-dev": {
-    "kohana/unittest": "3.3.*@dev"
-  }
-}
-```
+The module is part of Koseven and runs on PHPUnit 9.6, which is listed in the root composer.json - run `composer install` to install it.
 
 ## Usage
 
-	$ phpunit --bootstrap=modules/unittest/bootstrap.php modules/unittest/tests.php
+	$ vendor/bin/phpunit
 
-Alternatively you can use a `phpunit.xml` to have a more fine grained control
+The root `phpunit.xml` runs `modules/unittest/tests.php` with `modules/unittest/bootstrap.php`. You can use your own `phpunit.xml` to have a more fine grained control
 over which tests are included and which files are whitelisted.
 
 Make sure you only whitelist the highest files in the cascading filesystem, else

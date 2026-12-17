@@ -1,6 +1,6 @@
 # Upgrading from Kohana
 
-If you were using 3.3.x version, there are 4 breaking changes that may affect you, be aware.
+If you were using Kohana 3.3, there are 4 breaking changes that may affect you, be aware.
 
 - **Kohana_Kohana_Exception**, all functions that received parameter Exception $e have been replaced to just $e. If you are extending the class verify you have the same.
 - **Kohana_URL**, now function site has a new parameter `$subdomain = NULL`, if you are extending the class and this function add it.

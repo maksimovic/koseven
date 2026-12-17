@@ -8,7 +8,8 @@ instances of cache engines through a grouped singleton pattern.
 
  *  APCu ([Cache_Apcu])
  *  File ([Cache_File])
- *  Memcached ([Cache_Memcache])
+ *  Memcache ([Cache_Memcache])
+ *  Memcached ([Cache_Memcached])
  *  SQLite ([Cache_Sqlite])
 
 ## Introduction to caching
@@ -20,7 +21,7 @@ a complex set of instructions.
 Caching engines that use memory are considerably faster than file based alternatives. But
 memory is limited whereas disk space is plentiful. If caching large datasets, such as large database result sets, it is best to use file caching.
 
-[!!] Cache drivers require the relevant PHP extensions to be installed. APCu, Memcache and Memcached all require non-standard PHP extensions.
+[!!] Cache drivers require the relevant PHP extensions to be installed. APCu, Memcache and Memcached all require non-standard PHP extensions, and SQLite needs PDO with the pdo_sqlite driver.
 
 ## What the Kohana Cache module does (and does not do)
 
@@ -41,14 +42,14 @@ Getting and setting values to cache is very simple when using the _Kohana Cache_
 
 Driver           | Storage      | Speed     | Tags     | Distributed | Automatic Garbage Collection | Notes
 ---------------- | ------------ | --------- | -------- | ----------- | ---------------------------- | -----------------------
-APCu             | __Memory__   | Excellent | No       | No          | Yes | Widely available PHP opcode caching solution, improves php execution performance
+APCu             | __Memory__   | Excellent | No       | No          | Yes | Shared memory of one server, fastest for data that only that server needs
 File             | __Disk__     | Poor      | No       | No          | No  | Marginally faster than execution
 Memcache         | __Memory__   | Good      | No       | Yes         | Yes | Generally fast distributed solution, but has a speed hit due to variable network latency and serialization
+Memcached        | __Memory__   | Good      | No       | Yes         | Yes | Generally fast distributed solution, but has a speed hit due to variable network latency and serialization
 Sqlite           | __Disk__     | Poor      | Yes      | No          | No  | Marginally faster than execution
 
 It is possible to have hybrid cache solutions that use a combination of the engines above in different contexts. This is supported with _Kohana Cache_ as well
 
 ## Minimum requirements
 
- *  Kohana 3.0.4
- *  PHP 5.2.4 or greater
+ *  PHP 7.4 or greater
