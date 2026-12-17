@@ -72,11 +72,7 @@ If a key in a route is optional (or not present in the route), you can provide a
 
 In the default route, all the keys are optional, and the controller and action are given a default.   If we called an empty url, the defaults would fill in and `Controller_Welcome::action_index()` would be called.  If we called `foobar` then only the default for action would be used, so it would call `Controller_Foobar::action_index()` and finally, if we called `foobar/baz` then neither default would be used and `Controller_Foobar::action_baz()` would be called.
 
-TODO: need an example here
-
 You can also use defaults to set a key that isn't in the route at all.
-
-TODO: example of either using directory or controller where it isn't in the route, but set by defaults
 
 ### Directory
 
@@ -221,10 +217,6 @@ If a url matches the route, then `Controller_Ads::index()` will be called.  You 
 ## Where should routes be defined?
 
 The established convention is to either place your custom routes in the `MODPATH/<module>/init.php` file of your module if the routes belong to a module, or simply insert them into the `APPPATH/bootstrap.php` file (be sure to put them **above** the default route) if they are specific to the application. Of course, nothing stops you from including them from an external file, or even generating them dynamically.
-
-## A deeper look at how routes work
-
-TODO: talk about how routes are compiled
 
 ## Creating URLs and links using routes
 

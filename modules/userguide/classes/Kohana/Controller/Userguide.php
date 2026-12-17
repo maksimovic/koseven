@@ -36,9 +36,6 @@ abstract class Kohana_Controller_Userguide extends Controller_Template {
 			Kodoc_Markdown::$base_url  = URL::site($this->guide->uri()).'/';
 			Kodoc_Markdown::$image_url = URL::site($this->media->uri()).'/';
 		}
-
-		// Default show_comments to config value
-		$this->template->show_comments = Kohana::$config->load('userguide.show_comments');
 	}
 	
 	// List all modules that have userguides
@@ -48,9 +45,6 @@ abstract class Kohana_Controller_Userguide extends Controller_Template {
 		$this->template->breadcrumb = ['User Guide'];
 		$this->template->content = View::factory('userguide/index', ['modules' => $this->_modules()]);
 		$this->template->menu = View::factory('userguide/menu', ['modules' => $this->_modules()]);
-		
-		// Don't show disqus on the index page
-		$this->template->show_comments = FALSE;
 	}
 	
 	// Display an error if a page isn't found
@@ -59,9 +53,6 @@ abstract class Kohana_Controller_Userguide extends Controller_Template {
 		$this->response->status(404);
 		$this->template->title = "Userguide - Error";
 		$this->template->content = View::factory('userguide/error',['message' => $message]);
-		
-		// Don't show disqus on error pages
-		$this->template->show_comments = FALSE;
 
 		// If we are in a module and that module has a menu, show that
 		if ($module = $this->request->param('module') AND $menu = $this->file($module.'/menu') AND Kohana::$config->load('userguide.modules.'.$module.'.enabled'))
@@ -165,8 +156,6 @@ abstract class Kohana_Controller_Userguide extends Controller_Template {
 		$breadcrumb = [];
 		$breadcrumb[$this->guide->uri()] = 'User Guide';
 		$breadcrumb[$this->guide->uri(['module' => $module])] = Kohana::$config->load('userguide.modules.'.$module.'.name');
-		
-		// TODO try and get parent category names (from menu).  Regex magic or javascript dom stuff perhaps?
 		
 		// Only add the current page title to breadcrumbs if it isn't the index, otherwise we get repeats.
 		if ($page != 'index')

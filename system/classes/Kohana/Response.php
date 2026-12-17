@@ -529,13 +529,13 @@ class Kohana_Response implements HTTP_Response {
 			// Naturally, IE does not act like a real browser...
 			if (Request::$initial->secure())
 			{
-				// http://support.microsoft.com/kb/316431
+				// IE cannot save files sent over HTTPS with caching turned off
 				$this->_header['pragma'] = $this->_header['cache-control'] = 'public';
 			}
 
 			if (version_compare(Request::user_agent('version'), '8.0', '>='))
 			{
-				// http://ajaxian.com/archives/ie-8-security
+				// IE 8 and later guess the content type unless told not to
 				$this->_header['x-content-type-options'] = 'nosniff';
 			}
 		}
@@ -688,7 +688,6 @@ class Kohana_Response implements HTTP_Response {
 			return FALSE;
 		}
 
-		// TODO, speed this up with the use of string functions.
 		preg_match_all('/(-?[0-9]++(?:-(?![0-9]++))?)(?:-?([0-9]++))?/', $_SERVER['HTTP_RANGE'], $matches, PREG_SET_ORDER);
 
 		return $matches[0];

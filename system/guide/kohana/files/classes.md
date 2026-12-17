@@ -1,7 +1,5 @@
 # Classes
 
-TODO: Brief intro to classes.
-
 [Models](mvc/models) and [Controllers](mvc/controllers) are classes as well, but are treated slightly differently by Kohana.  Read their respective pages to learn more.
 
 ## Helper or Library?
@@ -35,7 +33,3 @@ We can also put classes in subdirectories.
 We could now call `Professor_Baxter::teach()` any where we want.
 
 For examples of how to create and use classes, simply look at the 'classes' folder in `system` or any module.
-
-## Namespacing your classes
-
-TODO: Discuss namespacing to provide transparent extension functionality in your own classes/modules.

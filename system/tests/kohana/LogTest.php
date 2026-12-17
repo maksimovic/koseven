@@ -46,8 +46,6 @@ class Kohana_LogTest extends Unittest_TestCase
 	/**
 	 * Test that attaching a log writer using an array of levels adds it to the array of log writers
 	 *
-	 * @TODO Is this test too specific?
-	 *
 	 * @test
 	 */
 	public function test_attach_attaches_log_writer_and_returns_this()
@@ -66,8 +64,6 @@ class Kohana_LogTest extends Unittest_TestCase
 
 	/**
 	 * Test that attaching a log writer using a min/max level adds it to the array of log writers
-	 *
-	 * @TODO Is this test too specific?
 	 *
 	 * @test
 	 */

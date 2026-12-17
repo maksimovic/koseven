@@ -77,11 +77,12 @@ class Kohana_RouteTest extends Unittest_TestCase
 	 * Route::name() should fetch the name of a passed route
 	 * If route is not found then it should return FALSE
 	 *
-	 * @TODO: This test needs to segregate the Route::$_routes singleton
 	 * @test
 	 */
 	public function test_name_returns_routes_name_or_false_if_dnx()
 	{
+		$this->setEnvironment(['Route::$_routes' => Route::all()]);
+
 		$route = Route::set('flamingo_people', 'flamingo/dance');
 
 		$this->assertSame('flamingo_people', Route::name($route));
@@ -118,7 +119,7 @@ class Kohana_RouteTest extends Unittest_TestCase
 	}
 
 	/**
-	 * Check appending cached routes. See http://dev.kohanaframework.org/issues/4347
+	 * Check appending cached routes.
 	 *
 	 * @test
 	 */
@@ -892,8 +893,6 @@ class Kohana_RouteTest extends Unittest_TestCase
 	}
 
 	/**
-	 * http://dev.kohanaframework.org/issues/4079
-	 *
 	 * @test
 	 * @ticket 4079
 	 * @dataProvider provider_route_uri_encode_parameters

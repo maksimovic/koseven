@@ -342,7 +342,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	function provider_similar()
 	{
 		return [
-				// TODO: add some more cases
 				['foo', ['foobar', 'food', 'fooberry']],
 			];
 	}
@@ -366,7 +365,6 @@ class Kohana_TextTest extends Unittest_TestCase
 	public function provider_bytes()
 	{
 		return [
-				// TODO: cover the other units
 				['256.00 B', 256, NULL, NULL, TRUE],
 				['1.02 kB', 1024, NULL, NULL, TRUE],
 

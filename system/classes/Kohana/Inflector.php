@@ -37,7 +37,7 @@ class Kohana_Inflector {
 	 *
 	 * If you find a word is being pluralized improperly, it has probably not
 	 * been defined as uncountable in `config/inflector.php`. If this is the
-	 * case, please report [an issue](http://dev.kohanaphp.com/projects/kohana3/issues).
+	 * case, please report [an issue](https://github.com/maksimovic/koseven/issues).
 	 *
 	 * @param   string  $str    word to check
 	 * @return  boolean

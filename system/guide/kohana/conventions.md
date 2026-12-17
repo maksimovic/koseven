@@ -395,7 +395,7 @@ When performing a regular expression search and replace, please use the $n notat
 	// Incorrect:
 	preg_replace('/(\d+) dollar/', '\\1 euro', $str);
 
-Finally, please note that the $ character for matching the position at the end of the line allows for a following newline character. Use the D modifier to fix this if needed. [More info](http://blog.php-security.org/archives/76-Holes-in-most-preg_match-filters.html).
+Finally, please note that the $ character for matching the position at the end of the line allows for a following newline character. Use the D modifier to fix this if needed.
 
 	$str = "email@example.com\n";
 

@@ -466,8 +466,7 @@ class Kohana_Text {
 
 	/**
 	 * Returns human readable sizes. Based on original functions written by
-	 * [Aidan Lister](http://aidanlister.com/repos/v/function.size_readable.php)
-	 * and [Quentin Zervaas](http://www.phpriot.com/d/code/strings/filesize-format/).
+	 * Aidan Lister and Quentin Zervaas.
 	 *
 	 *     echo Text::bytes(filesize($file));
 	 *
@@ -586,13 +585,13 @@ class Kohana_Text {
 	}
 
 	/**
-	 * Prevents [widow words](http://www.shauninman.com/archive/2006/08/22/widont_wordpress_plugin)
+	 * Prevents widow words
 	 * by inserting a non-breaking space between the last two words.
 	 *
 	 *     echo Text::widont($text);
 	 *
 	 * regex courtesy of the Typogrify project
-	 * @link http://code.google.com/p/typogrify/
+	 * @link https://github.com/mintchaos/typogrify
 	 *
 	 * @param   string  $str    text to remove widows from
 	 * @return  string

@@ -7,7 +7,7 @@
 class Bench_AutoLinkEmails extends Codebench {
 
 	public $description =
-		'Fixing <a href="http://dev.kohanaphp.com/issues/2772">#2772</a>, and comparing some possibilities.';
+		'Ways to turn email addresses into links in <code>Text::auto_link_emails()</code>.';
 
 	public $loops = 1000;
 

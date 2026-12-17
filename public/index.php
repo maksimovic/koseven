@@ -13,7 +13,7 @@ $modules = 'modules';
 
 /**
  * The directory in which the Kohana resources are located. The system
- * directory must contain the classes/kohana.php file.
+ * directory must contain the classes/Kohana.php file.
  */
 $system = 'system';
 

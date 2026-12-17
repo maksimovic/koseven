@@ -29,44 +29,12 @@ This allows [Kohana::auto_load] to attempt to find and include any class that do
     spl_autoload_register(array('Kohana', 'auto_load_lowercase'));
 
 
-### Example: Zend
+### Example: Composer packages
 
-You can easily gain access to other libraries if they include an autoloader.  For example, here is how to enable Zend's autoloader so you can use Zend libraries in your Kohana application.
+`application/bootstrap.php` includes Composer's autoloader from `vendor/autoload.php` in the document root when that file exists, so packages installed with Composer load without further setup:
 
-#### Download and install the Zend Framework files
+	composer require dompdf/dompdf
 
-- [Download the latest Zend Framework files](http://framework.zend.com/download/latest).
-- Create a `vendor` directory at `application/vendor`. This keeps third party software separate from your application classes.
-- Move the decompressed Zend folder containing Zend Framework to `application/vendor/Zend`.
+You can then use the package's classes anywhere in your application:
 
-
-#### Include Zend's Autoloader in your bootstrap
-
-Somewhere in `application/bootstrap.php`, copy the following code:
-
-	/**
-	 * Enable Zend Framework autoloading
-	 */
-	if ($path = Kohana::find_file('vendor', 'Zend/Loader'))
-	{
-	    ini_set('include_path',
-	    ini_get('include_path').PATH_SEPARATOR.dirname(dirname($path)));
-	
-	    require_once 'Zend/Loader/Autoloader.php';
-	    Zend_Loader_Autoloader::getInstance();
-	}
-	
-#### Usage example
-
-You can now autoload any Zend Framework classes from inside your Kohana application.
-
-	if ($validate($this->request->post()))
-	{
-		$mailer = new Zend_Mail;
-		
-		$mailer->setBodyHtml($view)
-			->setFrom(Kohana::$config->load('site')->email_from)
-			->addTo($email)
-			->setSubject($message)
-			->send();
-	}
+	$pdf = new Dompdf\Dompdf;

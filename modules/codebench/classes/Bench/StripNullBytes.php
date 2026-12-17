@@ -7,7 +7,7 @@
 class Bench_StripNullBytes extends Codebench {
 
 	public $description =
-		'String replacement comparisons related to <a href="http://dev.kohanaphp.com/issues/2676">#2676</a>.';
+		'Ways to strip null bytes from a string.';
 
 	public $loops = 1000;
 

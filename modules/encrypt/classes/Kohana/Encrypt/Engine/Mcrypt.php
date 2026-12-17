@@ -155,10 +155,8 @@ class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 	}
 
 	/**
-	 * Normalize key for PHP 5.6 for backwards compatibility
-	 *
-	 * This method is a shim to make PHP 5.6 behave in a B/C way for
-	 * legacy key padding when shorter-than-supported keys are used
+	 * Pads a short key with NUL bytes to the next key size the cipher supports,
+	 * and cuts a longer key to the largest size it supports, so keys of any length work.
 	 *
 	 * @param   string  $key    encryption key
 	 * @param   string  $cipher mcrypt cipher

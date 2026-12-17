@@ -35,7 +35,6 @@ class Kohana_ArrTest extends Unittest_TestCase
 			['kohana::appify(this)', [['kohana', 'appify'], ['this']]],
 			// Spaces are preserved in parameters
 			['deal::make(me, my mate )', [['deal', 'make'], ['me', ' my mate ']]]
-			// TODO: add more cases
 		];
 	}
 

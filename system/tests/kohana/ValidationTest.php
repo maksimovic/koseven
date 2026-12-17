@@ -224,8 +224,7 @@ class Kohana_ValidationTest extends Unittest_TestCase
 						// Tests the Class::method syntax for callbacks
 						['Valid::exact_length', [':value', 3]],
 						// Tests the lambda function syntax for callbacks
-						// Commented out for PHP 5.2 support
-						// array(function($value){return TRUE;}, array(':value')),
+						[function($value){return TRUE;}, [':value']],
 						// Tests using a function as a rule
 						['is_string', [':value']],
 					],
@@ -631,8 +630,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	}
 
 	/**
-	 * http://dev.kohanaframework.org/issues/4365
-	 *
 	 * @test
 	 */
 	public function test_error_type_check()
@@ -680,8 +677,6 @@ class Kohana_ValidationTest extends Unittest_TestCase
 	}
 
 	/**
-	 * http://dev.kohanaframework.org/issues/4201
-	 *
 	 * @test
 	 * @ticket 4201
 	 * @dataProvider provider_rule_label_regex

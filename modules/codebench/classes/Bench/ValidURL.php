@@ -7,8 +7,7 @@
 class Bench_ValidURL extends Codebench {
 
 	public $description =
-		'filter_var vs regex:
-		 http://dev.kohanaframework.org/issues/2847';
+		'filter_var vs regex.';
 
 	public $loops = 1000;
 
@@ -50,7 +49,7 @@ class Bench_ValidURL extends Codebench {
 
 	public function bench_regex($url)
 	{
-		// Based on http://www.apps.ietf.org/rfc/rfc1738.html#sec-5
+		// Based on https://www.rfc-editor.org/rfc/rfc1738#section-5
 		if ( ! preg_match(
 			'~^
 

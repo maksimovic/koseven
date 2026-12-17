@@ -40,7 +40,7 @@ class Kohana_Debug {
 	/**
 	 * Returns an HTML string of information about a single variable.
 	 *
-	 * Borrows heavily on concepts from the Debug class of [Nette](http://nettephp.com/).
+	 * Borrows heavily on concepts from the Debug class of [Nette](https://nette.org/).
 	 *
 	 * @param   mixed   $value              variable to dump
 	 * @param   integer $length             maximum length of strings
@@ -104,7 +104,7 @@ class Kohana_Debug {
 		}
 		elseif (is_string($var))
 		{
-			// Clean invalid multibyte characters. iconv is only invoked
+			// Clean invalid multibyte characters. mbstring is only invoked
 			// if there are non ASCII characters in the string, so this
 			// isn't too much of a hit.
 			$var = UTF8::clean($var, Kohana::$charset);

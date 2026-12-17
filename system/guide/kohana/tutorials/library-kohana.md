@@ -4,7 +4,7 @@ If you're working with an existing codebase it's often difficult to modernise th
 
 This tutorial describes how to include the Kohana PHP framework into existing PHP applications, without having to use the routing and HMVC request handling features.
 
-[!!] The code modified in this tutorial was copied from Kohana version 3.1.x. You may need to update it to work with future releases.
+[!!] The code in this tutorial is based on `public/index.php`. Compare it with that file when you upgrade.
 
 In normal usage of the Kohana framework, the `index.php` file acts as the request handler; it sets up the environment, loads the system configuration, and then handles the request (see [Request Flow](flow)).
 We'll walk you through the steps required to create a file we'll call `include.php` which will allow you to include Kohana from exiting PHP applications.
@@ -47,31 +47,23 @@ The new file creates the initial request object, rather than fully executing the
 	/**
 	 * The directory in which your application specific resources are located.
 	 * The application directory must contain the bootstrap.php file.
-	 *
-	 * @link http://kohanaframework.org/guide/about.install#application
 	 */
 	$application = 'application';
 
 	/**
 	 * The directory in which your modules are located.
-	 *
-	 * @link http://kohanaframework.org/guide/about.install#modules
 	 */
 	$modules = 'modules';
 
 	/**
 	 * The directory in which the Kohana resources are located. The system
-	 * directory must contain the classes/kohana.php file.
-	 *
-	 * @link http://kohanaframework.org/guide/about.install#system
+	 * directory must contain the classes/Kohana.php file.
 	 */
 	$system = 'system';
 
 	/**
 	 * The default extension of resource files. If you change this, all resources
 	 * must be renamed to use the new extension.
-	 *
-	 * @link http://kohanaframework.org/guide/about.install#ext
 	 */
 	define('EXT', '.php');
 
@@ -93,8 +85,6 @@ The new file creates the initial request object, rather than fully executing the
 	/**
 	 * End of standard configuration! Changing any of the code below should only be
 	 * attempted by those with a working knowledge of Kohana internals.
-	 *
-	 * @link http://kohanaframework.org/guide/using.configuration
 	 */
 
 	// Set the full path to the docroot
@@ -165,8 +155,7 @@ Having moved most of the code from Kohana's `index.php` to `common.php` the new 
 	require_once 'common.php';
 
 	// Execute the request
-	Request::$initial->execute()
-		->execute()
+	echo Request::$initial->execute()
 		->send_headers(TRUE)
 		->body();
 ~~~
@@ -202,7 +191,7 @@ Now that we're set up, we can add Kohana into our application using a single inc
 		require_once 'kohana/include.php';
 
 		$content = 'Hello World';
-		$content = HTML::anchor('http://kohanaframework.org/', $content);
+		$content = HTML::anchor('https://github.com/maksimovic/koseven', $content);
 	?>
 	<html>
 	<head>

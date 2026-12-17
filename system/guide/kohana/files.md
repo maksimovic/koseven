@@ -71,14 +71,14 @@ If the file doesn't have a `.php` extension, pass the extension as the third par
 
 ## Vendor Extensions
 
-We call extensions or external libraries that are not specific to Kohana "vendor" extensions, and they go in the vendor folder, either in application or in a module.  Because these libraries do not follow Kohana's file naming conventions, they cannot be autoloaded by Kohana, so you will have to manually included them. Some examples of vendor libraries are [Markdown](http://daringfireball.net/projects/markdown/), [DOMPDF](http://code.google.com/p/dompdf),  [Mustache](http://github.com/bobthecow/mustache.php) and [Swiftmailer](http://swiftmailer.org/).
+We call extensions or external libraries that are not specific to Kohana "vendor" extensions, and they go in the vendor folder, either in application or in a module.  Because these libraries do not follow Kohana's file naming conventions, they cannot be autoloaded by Kohana, so you will have to manually included them. Some examples of vendor libraries are [Markdown](http://daringfireball.net/projects/markdown/), [DOMPDF](https://github.com/dompdf/dompdf),  [Mustache](http://github.com/bobthecow/mustache.php) and [Swiftmailer](http://swiftmailer.org/).
 
-For example, if you wanted to use [DOMPDF](http://code.google.com/p/dompdf), you would copy it to `application/vendor/dompdf` and include the DOMPDF autoloading class.  It can be useful to do this in a controller's before method, as part of a module's init.php, or the contstructor of a singleton class.
+For example, if you wanted to use [DOMPDF](https://github.com/dompdf/dompdf), you would copy it to `application/vendor/dompdf` and include the DOMPDF autoloader.  It can be useful to do this in a controller's before method, as part of a module's init.php, or the contstructor of a singleton class.
 
-    require Kohana::find_file('vendor', 'dompdf/dompdf/dompdf_config','inc');
+    require Kohana::find_file('vendor', 'dompdf/autoload.inc');
 
 Now you can use DOMPDF without loading any more files:
 
-    $pdf = new DOMPDF;
+    $pdf = new Dompdf\Dompdf;
 
-[!!] If you want to convert views into PDFs using DOMPDF, try the [PDFView](http://github.com/shadowhand/pdfview) module.
+[!!] Libraries installed with Composer need none of this, see [Loading Classes](autoloading).

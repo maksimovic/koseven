@@ -6,7 +6,7 @@
  */
 class Bench_URLSite extends Codebench {
 
-	public $description = 'http://dev.kohanaframework.org/issues/3110';
+	public $description = 'Ways to extract and rebuild the URI path in <code>URL::site()</code>.';
 
 	public $loops = 1000;
 

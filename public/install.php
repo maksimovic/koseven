@@ -133,12 +133,12 @@
             <tbody>
                 <tr>
                     <th>PHP Version</th>
-                    <?php if (version_compare(PHP_VERSION, '7', '>=')): ?>
+                    <?php if (version_compare(PHP_VERSION, '7.4', '>=')): ?>
                     <td class="pass">
                         <?php echo PHP_VERSION ?>
                     </td>
                     <?php else: $failed = TRUE ?>
-                    <td class="fail">Koseven requires PHP 7 or newer, this version is
+                    <td class="fail">Koseven requires PHP 7.4 or newer, this version is
                         <?php echo PHP_VERSION ?>.</td>
                     <?php endif ?>
                 </tr>
@@ -193,22 +193,6 @@
                     <?php endif ?>
                 </tr>
                 <tr>
-                    <th>SPL Enabled</th>
-                    <?php if (function_exists('spl_autoload_register')): ?>
-                    <td class="pass">Pass</td>
-                    <?php else: $failed = TRUE ?>
-                    <td class="fail">PHP <a href="http://www.php.net/spl">SPL</a> is either not loaded or not compiled in.</td>
-                    <?php endif ?>
-                </tr>
-                <tr>
-                    <th>Reflection Enabled</th>
-                    <?php if (class_exists('ReflectionClass')): ?>
-                    <td class="pass">Pass</td>
-                    <?php else: $failed = TRUE ?>
-                    <td class="fail">PHP <a href="http://www.php.net/reflection">reflection</a> is either not loaded or not compiled in.</td>
-                    <?php endif ?>
-                </tr>
-                <tr>
                     <th>Filters Enabled</th>
                     <?php if (function_exists('filter_list')): ?>
                     <td class="pass">Pass</td>
@@ -217,14 +201,14 @@
                     <?php endif ?>
                 </tr>
                 <tr>
-                    <th>Iconv Extension Loaded</th>
-                    <?php if (extension_loaded('iconv')): ?>
+                    <th>Mbstring Extension Loaded</th>
+                    <?php if (extension_loaded('mbstring')): ?>
                     <td class="pass">Pass</td>
                     <?php else: $failed = TRUE ?>
-                    <td class="fail">The <a href="http://php.net/iconv">iconv</a> extension is not loaded.</td>
+                    <td class="fail">The <a href="http://php.net/mbstring">mbstring</a> extension is not loaded.</td>
                     <?php endif ?>
                 </tr>
-                <?php if (extension_loaded('mbstring')): ?>
+                <?php if (extension_loaded('mbstring') AND defined('MB_OVERLOAD_STRING')): ?>
                 <tr>
                     <th>Mbstring Not Overloaded</th>
                     <?php if (ini_get('mbstring.func_overload') & MB_OVERLOAD_STRING): $failed = TRUE ?>
@@ -240,14 +224,6 @@
                     <td class="fail">The <a href="http://php.net/ctype">ctype</a> extension is not enabled.</td>
                     <?php else: ?>
                     <td class="pass">Pass</td>
-                    <?php endif ?>
-                </tr>
-                <tr>
-                    <th>URI Determination</th>
-                    <?php if (isset($_SERVER['REQUEST_URI']) OR isset($_SERVER['PHP_SELF']) OR isset($_SERVER['PATH_INFO'])): ?>
-                    <td class="pass">Pass</td>
-                    <?php else: $failed = TRUE ?>
-                    <td class="fail">Neither <code>$_SERVER['REQUEST_URI']</code>, <code>$_SERVER['PHP_SELF']</code>, or <code>$_SERVER['PATH_INFO']</code> is available.</td>
                     <?php endif ?>
                 </tr>
             </tbody>
@@ -276,7 +252,7 @@
                     <?php if (extension_loaded('curl')): ?>
                     <td class="pass">Pass</td>
                     <?php else: ?>
-                    <td class="fail">Koseven can use the <a href="http://php.net/curl">cURL</a> extension for the Request_Client_External class.</td>
+                    <td class="fail">External requests use the <a href="http://php.net/curl">cURL</a> extension by default. Without it, set <code>Request_Client_External::$client</code> to <code>Request_Client_Stream</code>.</td>
                     <?php endif ?>
                 </tr>
                 <tr>
@@ -284,7 +260,15 @@
                     <?php if (function_exists('gd_info')): ?>
                     <td class="pass">Pass</td>
                     <?php else: ?>
-                    <td class="fail">Koseven requires <a href="http://php.net/gd">GD</a> v2 for the Image class.</td>
+                    <td class="fail">The Image module uses <a href="http://php.net/gd">GD</a> as its default driver.</td>
+                    <?php endif ?>
+                </tr>
+                <tr>
+                    <th>Imagick Enabled</th>
+                    <?php if (extension_loaded('imagick')): ?>
+                    <td class="pass">Pass</td>
+                    <?php else: ?>
+                    <td class="fail">The Image module can use <a href="http://php.net/imagick">Imagick</a> as its driver.</td>
                     <?php endif ?>
                 </tr>
                 <tr>
@@ -301,6 +285,14 @@
                     <td class="pass">Pass</td>
                     <?php else: ?>
                     <td class="fail">Koseven can use <a href="http://php.net/pdo">PDO</a> to support additional databases.</td>
+                    <?php endif ?>
+                </tr>
+                <tr>
+                    <th>OpenSSL Enabled</th>
+                    <?php if (extension_loaded('openssl')): ?>
+                    <td class="pass">Pass</td>
+                    <?php else: ?>
+                    <td class="fail">The Encrypt module can use <a href="http://php.net/openssl">OpenSSL</a>. Keys without a type use it when the mcrypt extension is not loaded.</td>
                     <?php endif ?>
                 </tr>
             </tbody>

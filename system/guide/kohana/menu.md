@@ -3,7 +3,7 @@
 - [Installation](install)
 - Getting Started
    - [Conventions and Style](conventions)
-   - [Model View Controller](mvc)
+   - Model View Controller
       - [Controllers](mvc/controllers)
       - [Models](mvc/models)
       - [Views](mvc/views)
@@ -30,17 +30,14 @@
    - [Cookies](cookies)
    - [Fragments](fragments)
    - [Profiling](profiling)
-- [Security](security)
+- Security
    - [XSS](security/xss)
    - [Validation](security/validation)
-   - [Cookies](security/cookies)
-   - [Database](security/database)
    - [Encryption](security/encryption)
    - [Deploying](security/deploying)
 - Tutorials
    - [Hello World](tutorials/hello-world)
    - [Base controller for application](tutorials/basic-controller)
-   - [Simple MVC](tutorials/simple-mvc)
    - [Custom Error Pages](tutorials/error-pages)
    - [Clean URLs](tutorials/clean-urls)
    - [Sharing Kohana](tutorials/sharing-kohana)
