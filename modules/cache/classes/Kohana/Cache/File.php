@@ -31,6 +31,10 @@
  *
  * *  PHP 7.4 or greater
  *
+ * A cache directory or an entry that cannot be read or written does not stop
+ * the application: the failure is logged, reads return the default and
+ * writes return FALSE.
+ *
  * @package    Kohana/Cache
  * @category   Base
  * @author     Kohana Team
@@ -111,18 +115,16 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 	 * @param   string   $id       id of cache to entry
 	 * @param   string   $default  default value to return if cache miss
 	 * @return  mixed
-	 * @throws  Cache_Exception
 	 */
 	public function get($id, $default = NULL)
 	{
-		$this->_cache_dir_usable or $this->_check_cache_dir();
-
-		$filename = Cache_File::filename($this->_sanitize_id($id));
-		$directory = $this->_resolve_directory($filename);
-
-		// Wrap operations in try/catch to handle notices
 		try
 		{
+			$this->_cache_dir_usable or $this->_check_cache_dir();
+
+			$filename = Cache_File::filename($this->_sanitize_id($id));
+			$directory = $this->_resolve_directory($filename);
+
 			// Open file
 			$file = new SplFileInfo($directory.$filename);
 
@@ -132,41 +134,49 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 				// Return default value
 				return $default;
 			}
-			else
+
+			// Test the expiry
+			if ($this->_is_expired($file))
 			{
-				// Test the expiry
-				if ($this->_is_expired($file))
-				{
-					// Delete the file
-					$this->_delete_file($file, FALSE, TRUE);
-					return $default;
-				}
-
-				// open the file to read data
-				$data = $file->openFile();
-
-				// Run first fgets(). Cache data starts from the second line
-				// as the first contains the lifetime timestamp
-				$data->fgets();
-
-				$cache = '';
-
-				while ($data->eof() === FALSE)
-				{
-					$cache .= $data->fgets();
-				}
-
-				return unserialize($cache);
+				// Delete the file
+				$this->_delete_file($file, FALSE, TRUE);
+				return $default;
 			}
 
+			// open the file to read data
+			$data = $file->openFile();
+
+			// Run first fgets(). Cache data starts from the second line
+			// as the first contains the lifetime timestamp
+			$data->fgets();
+
+			$cache = '';
+
+			while ($data->eof() === FALSE)
+			{
+				$cache .= $data->fgets();
+			}
+		}
+		catch (Exception $e)
+		{
+			Kohana_Exception::log($e, Log::ERROR);
+
+			return $default;
+		}
+
+		try
+		{
+			return unserialize($cache);
 		}
 		catch (ErrorException $e)
 		{
-			// Handle ErrorException caused by failed unserialization, a notice
-			// before PHP 8.3 and a warning since
+			// Data that cannot be unserialized raises a notice before PHP 8.3
+			// and a warning since
 			if ($e->getCode() === E_NOTICE OR $e->getCode() === E_WARNING)
 			{
-				throw new Cache_Exception(__METHOD__.' failed to unserialize cached object with message : '.$e->getMessage());
+				Kohana_Exception::log($e, Log::ERROR);
+
+				return $default;
 			}
 
 			// Otherwise throw the exception
@@ -192,11 +202,6 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 	 */
 	public function set($id, $data, $lifetime = NULL)
 	{
-		$this->_cache_dir_usable or $this->_check_cache_dir();
-
-		$filename = Cache_File::filename($this->_sanitize_id($id));
-		$directory = $this->_resolve_directory($filename);
-
 		// If lifetime is NULL
 		if ($lifetime === NULL)
 		{
@@ -204,24 +209,9 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 			$lifetime = Arr::get($this->_config, 'default_expire', Cache::DEFAULT_EXPIRE);
 		}
 
-		// Open directory
-		$dir = new SplFileInfo($directory);
-
-		// If the directory path is not a directory
-		if ( ! $dir->isDir())
-		{
-			$this->_make_directory($directory, 0777, TRUE);
-		}
-
-		// Open file to inspect
-		$resouce = new SplFileInfo($directory.$filename);
-		$file = $resouce->openFile('w');
-
 		try
 		{
 			$data = $lifetime."\n".serialize($data);
-			$file->fwrite($data, strlen($data));
-			return (bool) $file->fflush();
 		}
 		catch (ErrorException $e)
 		{
@@ -236,6 +226,36 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 			// Else rethrow the error exception
 			throw $e;
 		}
+
+		try
+		{
+			$this->_cache_dir_usable or $this->_check_cache_dir();
+
+			$filename = Cache_File::filename($this->_sanitize_id($id));
+			$directory = $this->_resolve_directory($filename);
+
+			// Open directory
+			$dir = new SplFileInfo($directory);
+
+			// If the directory path is not a directory
+			if ( ! $dir->isDir())
+			{
+				$this->_make_directory($directory, 0777, TRUE);
+			}
+
+			// Open file to inspect
+			$resouce = new SplFileInfo($directory.$filename);
+			$file = $resouce->openFile('w');
+
+			$file->fwrite($data, strlen($data));
+			return (bool) $file->fflush();
+		}
+		catch (Exception $e)
+		{
+			Kohana_Exception::log($e, Log::ERROR);
+
+			return FALSE;
+		}
 	}
 
 	/**
@@ -249,12 +269,21 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 	 */
 	public function delete($id)
 	{
-		$this->_cache_dir_usable or $this->_check_cache_dir();
+		try
+		{
+			$this->_cache_dir_usable or $this->_check_cache_dir();
 
-		$filename = Cache_File::filename($this->_sanitize_id($id));
-		$directory = $this->_resolve_directory($filename);
+			$filename = Cache_File::filename($this->_sanitize_id($id));
+			$directory = $this->_resolve_directory($filename);
 
-		return $this->_delete_file(new SplFileInfo($directory.$filename), FALSE, TRUE);
+			return $this->_delete_file(new SplFileInfo($directory.$filename), FALSE, TRUE);
+		}
+		catch (Exception $e)
+		{
+			Kohana_Exception::log($e, Log::ERROR);
+
+			return FALSE;
+		}
 	}
 
 	/**
@@ -271,9 +300,18 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 	 */
 	public function delete_all()
 	{
-		$this->_cache_dir_usable or $this->_check_cache_dir();
+		try
+		{
+			$this->_cache_dir_usable or $this->_check_cache_dir();
 
-		return $this->_delete_file($this->_cache_dir, TRUE);
+			return $this->_delete_file($this->_cache_dir, TRUE);
+		}
+		catch (Exception $e)
+		{
+			Kohana_Exception::log($e, Log::ERROR);
+
+			return FALSE;
+		}
 	}
 
 	/**
@@ -284,10 +322,16 @@ class Kohana_Cache_File extends Cache implements Cache_GarbageCollect {
 	 */
 	public function garbage_collect()
 	{
-		$this->_cache_dir_usable or $this->_check_cache_dir();
+		try
+		{
+			$this->_cache_dir_usable or $this->_check_cache_dir();
 
-		$this->_delete_file($this->_cache_dir, TRUE, FALSE, TRUE);
-		return;
+			$this->_delete_file($this->_cache_dir, TRUE, FALSE, TRUE);
+		}
+		catch (Exception $e)
+		{
+			Kohana_Exception::log($e, Log::ERROR);
+		}
 	}
 
 	/**
