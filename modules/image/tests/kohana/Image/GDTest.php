@@ -191,8 +191,6 @@ class Kohana_Image_GDTest extends Unittest_TestCase
 	}
 
 	/**
-	 * A resize to less than half first shrinks the image with a plain copy
-	 *
 	 * @test
 	 */
 	public function test_resize_to_less_than_half_keeps_the_colours()
@@ -202,6 +200,30 @@ class Kohana_Image_GDTest extends Unittest_TestCase
 		$this->assertSame([20, 10], [$image->width, $image->height]);
 		$this->assertSame([255, 0, 0], $this->_rgb($image, 0, 0));
 		$this->assertSame([0, 0, 255], $this->_rgb($image, 19, 9));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_resize_averages_every_pixel_of_the_source()
+	{
+		$stripes = imagecreatetruecolor(100, 50);
+		$white = imagecolorallocate($stripes, 255, 255, 255);
+
+		for ($x = 1; $x < 100; $x += 2)
+		{
+			imageline($stripes, $x, 0, $x, 49, $white);
+		}
+
+		$file = $this->directory.DIRECTORY_SEPARATOR.'stripes.png';
+		imagepng($stripes, $file);
+
+		$image = Image::factory($file, 'GD')->resize(20, 10);
+
+		// Five columns of the source make one of the result: black, white, black, white, black
+		$this->assertEqualsWithDelta([102, 102, 102], $this->_rgb($image, 0, 0), 2);
+		$this->assertEqualsWithDelta([153, 153, 153], $this->_rgb($image, 1, 5), 2);
+		$this->assertEqualsWithDelta([102, 102, 102], $this->_rgb($image, 18, 9), 2);
 	}
 
 	/**
