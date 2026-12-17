@@ -4,6 +4,10 @@
  *
  * Requires SQLite3 and PDO
  *
+ * A database that cannot be opened, read or written does not stop the
+ * application: the failure is logged, reads return the default and writes
+ * return FALSE.
+ *
  * @package    Kohana/Cache
  * @category   Base
  * @author     Kohana Team
@@ -13,9 +17,9 @@
 class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageCollect {
 
 	/**
-	 * Database resource
+	 * Database resource, NULL when the database could not be opened
 	 *
-	 * @var  PDO
+	 * @var  PDO|NULL
 	 */
 	protected $_db;
 
@@ -37,31 +41,33 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 			throw new Cache_Exception('Database path not available in Kohana Cache configuration');
 		}
 
-		// Load new Sqlite DB
-		$this->_db = new PDO('sqlite:'.$database, NULL, NULL, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-
-		// Test for existing DB
-		$result = $this->_db->query("SELECT * FROM sqlite_master WHERE name = 'caches' AND type = 'table'")->fetchAll();
-
-		// If there is no table, create a new one
-		if (0 == count($result))
+		try
 		{
-			$database_schema = Arr::get($this->_config, 'schema', NULL);
+			// Load new Sqlite DB
+			$db = new PDO('sqlite:'.$database, NULL, NULL, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 
-			if ($database_schema === NULL)
-			{
-				throw new Cache_Exception('Database schema not found in Kohana Cache configuration');
-			}
+			// Test for existing DB
+			$result = $db->query("SELECT * FROM sqlite_master WHERE name = 'caches' AND type = 'table'")->fetchAll();
 
-			try
+			// If there is no table, create a new one
+			if (0 == count($result))
 			{
+				$database_schema = Arr::get($this->_config, 'schema', NULL);
+
+				if ($database_schema === NULL)
+				{
+					throw new Cache_Exception('Database schema not found in Kohana Cache configuration');
+				}
+
 				// Create the caches table
-				$this->_db->query(Arr::get($this->_config, 'schema', NULL));
+				$db->query($database_schema);
 			}
-			catch (PDOException $e)
-			{
-				throw new Cache_Exception('Failed to create new SQLite caches table with the following error : :error', [':error' => $e->getMessage()]);
-			}
+
+			$this->_db = $db;
+		}
+		catch (PDOException $e)
+		{
+			Kohana_Exception::log($e, Log::ERROR);
 		}
 	}
 
@@ -71,27 +77,18 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 * @param   string  $id       id
 	 * @param   string  $default  default [Optional] Default value to return if id not found
 	 * @return  mixed
-	 * @throws  Cache_Exception
 	 */
 	public function get($id, $default = NULL)
 	{
-		// Prepare statement
-		$statement = $this->_db->prepare('SELECT id, expiration, cache FROM caches WHERE id = :id LIMIT 0, 1');
-
 		// Try and load the cache based on id
-		try
-		{
-			$statement->execute([':id' => $this->_sanitize_id($id)]);
-		}
-		catch (PDOException $e)
-		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
+		$rows = $this->_query('SELECT id, expiration, cache FROM caches WHERE id = :id LIMIT 0, 1', [':id' => $this->_sanitize_id($id)]);
 
-		if ( ! $result = $statement->fetch(PDO::FETCH_OBJ))
+		if ( ! $rows)
 		{
 			return $default;
 		}
+
+		$result = $rows[0];
 
 		// If the cache has expired
 		if ($result->expiration != 0 and $result->expiration <= time())
@@ -135,24 +132,10 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 *
 	 * @param   string  $id  id
 	 * @return  boolean
-	 * @throws  Cache_Exception
 	 */
 	public function delete($id)
 	{
-		// Prepare statement
-		$statement = $this->_db->prepare('DELETE FROM caches WHERE id = :id');
-
-		// Remove the entry
-		try
-		{
-			$statement->execute([':id' => $this->_sanitize_id($id)]);
-		}
-		catch (PDOException $e)
-		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
-
-		return (bool) $statement->rowCount();
+		return (bool) $this->_query('DELETE FROM caches WHERE id = :id', [':id' => $this->_sanitize_id($id)]);
 	}
 
 	/**
@@ -162,20 +145,7 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 */
 	public function delete_all()
 	{
-		// Prepare statement
-		$statement = $this->_db->prepare('DELETE FROM caches');
-
-		// Remove the entry
-		try
-		{
-			$statement->execute();
-		}
-		catch (PDOException $e)
-		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
-
-		return (bool) $statement->rowCount();
+		return (bool) $this->_query('DELETE FROM caches');
 	}
 
 	/**
@@ -186,7 +156,6 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 * @param   integer  $lifetime  lifetime [Optional]
 	 * @param   array    $tags      tags [Optional]
 	 * @return  boolean
-	 * @throws  Cache_Exception
 	 */
 	public function set_with_tags($id, $data, $lifetime = NULL, ?array $tags = NULL)
 	{
@@ -206,21 +175,9 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 			$lifetime = (0 === $lifetime) ? 0 : ($lifetime + time());
 		}
 
-		// Prepare statement
-		// $this->exists() may throw Cache_Exception, no need to catch/rethrow
-		$statement = $this->exists($id) ? $this->_db->prepare('UPDATE caches SET expiration = :expiration, cache = :cache, tags = :tags WHERE id = :id') : $this->_db->prepare('INSERT INTO caches (id, cache, expiration, tags) VALUES (:id, :cache, :expiration, :tags)');
+		$sql = $this->exists($id) ? 'UPDATE caches SET expiration = :expiration, cache = :cache, tags = :tags WHERE id = :id' : 'INSERT INTO caches (id, cache, expiration, tags) VALUES (:id, :cache, :expiration, :tags)';
 
-		// Try to insert
-		try
-		{
-			$statement->execute([':id' => $this->_sanitize_id($id), ':cache' => $data, ':expiration' => $lifetime, ':tags' => $tags]);
-		}
-		catch (PDOException $e)
-		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
-
-		return (bool) $statement->rowCount();
+		return (bool) $this->_query($sql, [':id' => $this->_sanitize_id($id), ':cache' => $data, ':expiration' => $lifetime, ':tags' => $tags]);
 	}
 
 	/**
@@ -228,24 +185,10 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 *
 	 * @param   string  $tag  tag
 	 * @return  boolean
-	 * @throws  Cache_Exception
 	 */
 	public function delete_tag($tag)
 	{
-		// Prepare the statement
-		$statement = $this->_db->prepare('DELETE FROM caches WHERE tags LIKE :tag');
-
-		// Try to delete
-		try
-		{
-			$statement->execute([':tag' => "%<{$tag}>%"]);
-		}
-		catch (PDOException $e)
-		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
-
-		return (bool) $statement->rowCount();
+		return (bool) $this->_query('DELETE FROM caches WHERE tags LIKE :tag', [':tag' => "%<{$tag}>%"]);
 	}
 
 	/**
@@ -253,29 +196,14 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 *
 	 * @param   string  $tag  tag
 	 * @return  array
-	 * @throws  Cache_Exception
 	 */
 	public function find($tag)
 	{
-		// Prepare the statement
-		$statement = $this->_db->prepare('SELECT id, cache FROM caches WHERE tags LIKE :tag');
-
-		// Try to find
-		try
-		{
-			if ( ! $statement->execute([':tag' => "%<{$tag}>%"]))
-			{
-				return [];
-			}
-		}
-		catch (PDOException $e)
-		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
+		$rows = $this->_query('SELECT id, cache FROM caches WHERE tags LIKE :tag', [':tag' => "%<{$tag}>%"]);
 
 		$result = [];
 
-		while ($row = $statement->fetchObject())
+		foreach ($rows ?: [] as $row)
 		{
 			// Disable notices and warnings (PHP 8.3+) for unserializing
 			$ER = error_reporting(~(E_NOTICE | E_WARNING));
@@ -297,17 +225,7 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 */
 	public function garbage_collect()
 	{
-		// Create the sequel statement
-		$statement = $this->_db->prepare('DELETE FROM caches WHERE expiration < :expiration');
-
-		try
-		{
-			$statement->execute([':expiration' => time()]);
-		}
-		catch (PDOException $e)
-		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
+		$this->_query('DELETE FROM caches WHERE expiration < :expiration', [':expiration' => time()]);
 	}
 
 	/**
@@ -315,20 +233,40 @@ class Kohana_Cache_Sqlite extends Cache implements Cache_Tagging, Cache_GarbageC
 	 *
 	 * @param   string  $id  id
 	 * @return  boolean
-	 * @throws  Cache_Exception
 	 */
 	protected function exists($id)
 	{
-		$statement = $this->_db->prepare('SELECT id FROM caches WHERE id = :id');
+		return (bool) $this->_query('SELECT id FROM caches WHERE id = :id', [':id' => $this->_sanitize_id($id)]);
+	}
+
+	/**
+	 * Runs a statement. A statement that selects returns its rows as
+	 * objects, any other the number of rows it changed. A statement that
+	 * fails is logged and returns FALSE.
+	 *
+	 * @param   string  $sql
+	 * @param   array   $parameters
+	 * @return  array|integer|FALSE
+	 */
+	protected function _query($sql, array $parameters = [])
+	{
+		if ($this->_db === NULL)
+		{
+			return FALSE;
+		}
+
 		try
 		{
-			$statement->execute([':id' => $this->_sanitize_id($id)]);
+			$statement = $this->_db->prepare($sql);
+			$statement->execute($parameters);
+
+			return $statement->columnCount() ? $statement->fetchAll(PDO::FETCH_OBJ) : $statement->rowCount();
 		}
 		catch (PDOException $e)
 		{
-			throw new Cache_Exception('There was a problem querying the local SQLite3 cache. :error', [':error' => $e->getMessage()]);
-		}
+			Kohana_Exception::log($e, Log::ERROR);
 
-		return (bool) $statement->fetchAll();
+			return FALSE;
+		}
 	}
 }

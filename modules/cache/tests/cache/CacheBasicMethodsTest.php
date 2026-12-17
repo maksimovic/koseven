@@ -16,6 +16,30 @@ abstract class Kohana_CacheBasicMethodsTest extends Unittest_TestCase {
 	protected $_cache_driver;
 
 	/**
+	 * @var  array  messages written to the log since _record_the_log()
+	 */
+	protected $logged = [];
+
+	/**
+	 * Replaces the log by one that keeps what is written to it in $logged
+	 *
+	 * @return  void
+	 */
+	protected function _record_the_log()
+	{
+		$writer = $this->getMockForAbstractClass(Log_Writer::class);
+		$writer->method('write')->willReturnCallback(function (array $messages)
+		{
+			$this->logged = array_merge($this->logged, $messages);
+		});
+
+		$log = new Log;
+		$log->attach($writer);
+
+		$this->setEnvironment(['Kohana::$log' => $log]);
+	}
+
+	/**
 	 * This method MUST be implemented by each driver to setup the `Cache`
 	 * instance for each test.
 	 * 

@@ -305,11 +305,11 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 	{
 		$file = $this->_temporary_directory().DIRECTORY_SEPARATOR.'file';
 		touch($file);
+		$this->_record_the_log();
 
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage('Unable to create cache directory as a file already exists : '.$file);
+		$this->assertSame('default', $this->_file_cache($file)->get('id', 'default'));
 
-		$this->_file_cache($file)->get('id');
+		$this->_assert_logged_once('Unable to create cache directory as a file already exists : '.$file);
 	}
 
 	/**
@@ -333,11 +333,67 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 
 		$directory = $this->_temporary_directory();
 		chmod($directory, $mode);
+		$this->_record_the_log();
 
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage($message.$directory);
+		$this->assertSame('default', $this->_file_cache($directory)->get('id', 'default'));
 
-		$this->_file_cache($directory)->get('id');
+		$this->_assert_logged_once($message.$directory);
+	}
+
+	/**
+	 * @return  array
+	 */
+	public function provider_operations()
+	{
+		return [
+			'get'             => ['get', ['id', 'default'], 'default'],
+			'set'             => ['set', ['id', 'data'], FALSE],
+			'delete'          => ['delete', ['id'], FALSE],
+			'delete_all'      => ['delete_all', [], FALSE],
+			'garbage_collect' => ['garbage_collect', [], NULL],
+		];
+	}
+
+	/**
+	 * @test
+	 * @dataProvider provider_operations
+	 */
+	public function test_cache_directory_that_cannot_be_used($method, $arguments, $expected)
+	{
+		$this->_skip_without_permissions();
+
+		$directory = $this->_temporary_directory();
+		chmod($directory, 0500);
+		$this->_record_the_log();
+
+		$this->assertSame($expected, call_user_func_array([$this->_file_cache($directory), $method], $arguments));
+
+		$this->_assert_logged_once('Unable to write to the cache directory '.$directory);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_failures_without_a_log()
+	{
+		$file = $this->_temporary_directory().DIRECTORY_SEPARATOR.'file';
+		touch($file);
+		$this->setEnvironment(['Kohana::$log' => NULL]);
+
+		$cache = $this->_file_cache($file);
+
+		$this->assertFalse($cache->set('id', 'data'));
+		$this->assertNull($cache->get('id'));
+	}
+
+	/**
+	 * @param  string  $message  text the only log entry has to contain
+	 */
+	protected function _assert_logged_once($message)
+	{
+		$this->assertCount(1, $this->logged);
+		$this->assertSame(Log::ERROR, $this->logged[0]['level']);
+		$this->assertStringContainsString($message, $this->logged[0]['body']);
 	}
 
 	/**
@@ -351,11 +407,11 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 
 		$cache->set('id', 'data');
 		file_put_contents($this->_entry_file($directory), "3600\ngarbage");
+		$this->_record_the_log();
 
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage('Kohana_Cache_File::get failed to unserialize cached object with message : unserialize(): Error at offset 0 of 7 bytes');
+		$this->assertSame('default', $cache->get('id', 'default'));
 
-		$cache->get('id');
+		$this->_assert_logged_once('unserialize(): Error at offset 0 of 7 bytes');
 	}
 
 	/**
@@ -375,6 +431,26 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 	/**
 	 * @test
 	 */
+	public function test_data_that_cannot_be_serialized_leaves_the_entry_as_it_was()
+	{
+		$this->_use_kohana_error_handler();
+		$cache = $this->_file_cache($this->_temporary_directory());
+		$cache->set('id', 'data');
+
+		try
+		{
+			$cache->set('id', new Kohana_Cache_FileTest_Unserializable);
+			$this->fail('Data that cannot be serialized was stored');
+		}
+		catch (Cache_Exception $e)
+		{
+			$this->assertSame('data', $cache->get('id'));
+		}
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_entry_without_data_is_corrupted()
 	{
 		$directory = $this->_temporary_directory();
@@ -382,11 +458,33 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 
 		$cache->set('id', 'data');
 		file_put_contents($this->_entry_file($directory), '3600');
+		$this->_record_the_log();
 
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage('Kohana_Cache_File::_is_expired corrupted cache file!');
+		$this->assertSame('default', $cache->get('id', 'default'));
 
-		$cache->get('id');
+		$this->_assert_logged_once('Kohana_Cache_File::_is_expired corrupted cache file!');
+	}
+
+	/**
+	 * A request that reads while another one writes finds the file empty
+	 *
+	 * @test
+	 */
+	public function test_entry_that_is_being_written()
+	{
+		$directory = $this->_temporary_directory();
+		$cache = $this->_file_cache($directory);
+
+		$cache->set('id', 'data');
+		file_put_contents($this->_entry_file($directory), '');
+		$this->_record_the_log();
+
+		$this->assertSame('default', $cache->get('id', 'default'));
+		$this->assertNull($cache->garbage_collect());
+
+		$this->assertCount(2, $this->logged);
+		$this->assertStringContainsString('corrupted cache file!', $this->logged[0]['body']);
+		$this->assertStringContainsString('corrupted cache file!', $this->logged[1]['body']);
 	}
 
 	/**
@@ -460,12 +558,14 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 		$file = $this->_entry_file($directory);
 		chmod(dirname($file), 0500);
 
+		$this->_record_the_log();
+
 		$this->assertFalse($cache->delete('id'));
+		$this->assertSame([], $this->logged);
 
-		$this->expectException(Cache_Exception::class);
-		$this->expectExceptionMessage('Kohana_Cache_File::_delete_file failed to delete file : '.$file);
+		$this->assertFalse($cache->delete_all());
 
-		$cache->delete_all();
+		$this->_assert_logged_once('Kohana_Cache_File::_delete_file failed to delete file : '.$file);
 	}
 
 	/**
@@ -489,19 +589,20 @@ class Kohana_Cache_FileTest extends Kohana_CacheBasicMethodsTest {
 		$file = $this->_temporary_directory().DIRECTORY_SEPARATOR.'file';
 		touch($file);
 
+		$this->_record_the_log();
+
 		$level = error_reporting(error_reporting() & ~E_WARNING);
 
 		try
 		{
-			$this->expectException(Cache_Exception::class);
-			$this->expectExceptionMessage('Failed to create the defined cache directory : '.$file.DIRECTORY_SEPARATOR.'cache');
-
-			$this->_file_cache($file.DIRECTORY_SEPARATOR.'cache')->get('id');
+			$this->assertSame('default', $this->_file_cache($file.DIRECTORY_SEPARATOR.'cache')->get('id', 'default'));
 		}
 		finally
 		{
 			error_reporting($level);
 		}
+
+		$this->_assert_logged_once('Failed to create the defined cache directory : '.$file.DIRECTORY_SEPARATOR.'cache');
 	}
 
 	/**

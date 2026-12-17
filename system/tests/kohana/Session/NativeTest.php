@@ -163,4 +163,48 @@ class Kohana_Session_NativeTest extends Unittest_TestCase
 		$this->assertSame(PHP_SESSION_ACTIVE, session_status());
 		$this->assertNull($session->get('name'));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_session_that_starts_with_a_notice_keeps_its_data()
+	{
+		if (function_exists('posix_geteuid') AND posix_geteuid() === 0)
+		{
+			$this->markTestSkipped('root can list a directory without the permission to');
+		}
+
+		$session = new Session_Native(['name' => 'unittest_session']);
+		$id = $session->id();
+		$session->set('name', 'value');
+		$session->write();
+
+		// Session files can still be opened, but garbage collection cannot list them
+		chmod($this->directory, 0333);
+		ini_set('session.gc_probability', '1');
+		ini_set('session.gc_divisor', '1');
+
+		$notices = [];
+		set_error_handler(function ($code, $error, $file = NULL, $line = NULL) use ( & $notices)
+		{
+			$notices[] = $error;
+
+			return Kohana::error_handler($code, $error, $file, $line);
+		});
+
+		try
+		{
+			$again = new Session_Native(['name' => 'unittest_session'], $id);
+		}
+		finally
+		{
+			restore_error_handler();
+			chmod($this->directory, 0700);
+		}
+
+		$this->assertCount(1, $notices);
+		$this->assertStringContainsString('ps_files_cleanup_dir', $notices[0]);
+		$this->assertSame($id, $again->id());
+		$this->assertSame('value', $again->get('name'));
+	}
 }
