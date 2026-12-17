@@ -1,97 +1,227 @@
-$(document).ready(function()
+document.addEventListener('DOMContentLoaded', function()
 {
+	'use strict';
 
-// Syntax highlighter
-
-	$('pre:not(.debug) code').each(function()
+	function each(selector, callback)
 	{
-		$(this).addClass('brush: php, class-name: highlighted');
+		Array.prototype.forEach.call(document.querySelectorAll(selector), callback);
+	}
+
+	function children(element, selector)
+	{
+		return Array.prototype.filter.call(element.children, function(child)
+		{
+			return child.matches(selector);
+		});
+	}
+
+	// Opens or closes an element by animating its height, with the transition set in kodoc.css
+	function slide(element, open)
+	{
+		if (element.kodocFinishSlide)
+		{
+			element.kodocFinishSlide();
+		}
+
+		element.style.display = '';
+		var height = element.scrollHeight;
+
+		element.classList.add('kodoc-sliding');
+		element.style.height = (open ? 0 : height) + 'px';
+		element.getBoundingClientRect();
+		element.style.height = (open ? height : 0) + 'px';
+
+		var timer;
+
+		function finish()
+		{
+			clearTimeout(timer);
+			element.removeEventListener('transitionend', ended);
+			element.kodocFinishSlide = null;
+			element.classList.remove('kodoc-sliding');
+			element.style.height = '';
+			element.style.display = open ? '' : 'none';
+		}
+
+		function ended(event)
+		{
+			if (event.target === element && event.propertyName === 'height')
+			{
+				finish();
+			}
+		}
+
+		element.addEventListener('transitionend', ended);
+		timer = setTimeout(finish, parseFloat(getComputedStyle(element).transitionDuration) * 1000 + 50);
+		element.kodocFinishSlide = finish;
+	}
+
+	function is_open(element)
+	{
+		return element.style.display !== 'none';
+	}
+
+	// Any link that has the current page as its href should be class="current"
+	each('a[href]', function(link)
+	{
+		if (link.getAttribute('href') === window.location.pathname)
+		{
+			link.classList.add('current');
+		}
 	});
 
-	SyntaxHighlighter.config.tagName = 'code';
-	// Don't show the toolbar or line-numbers.
-	SyntaxHighlighter.defaults.gutter = false;
-	SyntaxHighlighter.all();
-	
-	// Any link that has the current page as its href should be class="current"
-	$('a[href="'+ window.location.pathname +'"]').addClass('current');
-
-	// Breadcrumbs magic
-	$('#kodoc-breadcrumb li.last').each(function()
+	// Breadcrumbs from the menu items above the current page
+	each('#kodoc-breadcrumb li.last', function(last)
 	{
-		var $this = $(this);
-		var $topics = $('#kodoc-topics li').has('a.current').slice(0, -1);
-
-		$topics.each(function()
+		var topics = Array.prototype.filter.call(document.querySelectorAll('#kodoc-topics li'), function(item)
 		{
-			// Create a copy of the menu link
-			var $crumb = $(this).children('a:first, span:not(.toggle):first').clone();
+			return item.querySelector('a.current') !== null;
+		}).slice(0, -1);
 
-			// Insert the menu link into the breadcrumbs
-			$('<li></li>').html($crumb).insertBefore($this);
+		topics.forEach(function(item)
+		{
+			var crumb = document.createElement('li');
+			var link = children(item, 'a')[0];
+			var label = children(item, 'span:not(.toggle)')[0];
+
+			[link, label].forEach(function(element)
+			{
+				if (element)
+				{
+					crumb.appendChild(element.cloneNode(true));
+				}
+			});
+
+			last.parentNode.insertBefore(crumb, last);
 		});
 	});
 
 	// Collapsing menus
-	$('#kodoc-topics li:has(li)').each(function()
+	each('#kodoc-topics li', function(item)
 	{
-		var $this = $(this);
-		var toggle = $('<span class="toggle"></span>');
-		var menu = $this.find('>ul,>ol');
+		if (item.querySelector('li') === null)
+			return;
 
-		toggle.click(function()
+		var menus = children(item, 'ul, ol');
+		var toggle = document.createElement('span');
+		toggle.className = 'toggle';
+
+		toggle.addEventListener('click', function()
 		{
-			if (menu.is(':visible'))
+			var open = ! menus.some(is_open);
+
+			menus.forEach(function(menu)
 			{
-				menu.stop(true, true).slideUp('fast');
-				toggle.html('+');
-			}
-			else
-			{
-				menu.stop(true, true).slideDown('fast');
-				toggle.html('&ndash;');
-			}
+				slide(menu, open);
+			});
+
+			toggle.textContent = open ? '–' : '+';
 		});
 
-		$this.find('>span').click(function()
+		children(item, 'span').forEach(function(label)
 		{
 			// Menu without a link
-			toggle.click();
+			label.addEventListener('click', function()
+			{
+				toggle.click();
+			});
 		});
 
-		if ( ! $this.is(':has(a.current)'))
+		if (item.querySelector('a.current') === null)
 		{
-			menu.hide();
+			menus.forEach(function(menu)
+			{
+				menu.style.display = 'none';
+			});
 		}
 
-		toggle.html(menu.is(':visible') ? '&ndash;' : '+').prependTo($this);
+		toggle.textContent = menus.some(is_open) ? '–' : '+';
+		item.insertBefore(toggle, item.firstChild);
 	});
 
-// Show source links
+	// Show source links
 
-	$('#kodoc-main .method-source').each(function()
+	each('#kodoc-body .method-source', function(source)
 	{
-		var self = $(this);
-		var togg = $(' <a class="sourcecode-toggle">[show]</a>').appendTo($('h4', self));
-		var code = self.find('pre').hide();
+		var heading = source.querySelector('h4');
+		var code = source.querySelector('pre');
 
-		togg.toggle(function()
+		if ( ! heading || ! code)
+			return;
+
+		var wrapper = document.createElement('div');
+		wrapper.className = 'kodoc-source';
+		wrapper.style.display = 'none';
+		code.parentNode.insertBefore(wrapper, code);
+		wrapper.appendChild(code);
+
+		var toggle = document.createElement('a');
+		toggle.className = 'sourcecode-toggle';
+		toggle.textContent = '[show]';
+		heading.appendChild(document.createTextNode(' '));
+		heading.appendChild(toggle);
+
+		toggle.addEventListener('click', function()
 		{
-			togg.html('[hide]');
-			code.stop(true, true).slideDown();
-		},
-		function()
-		{
-			togg.html('[show]');
-			code.stop(true, true).slideUp();
+			var open = ! is_open(wrapper);
+
+			toggle.textContent = open ? '[hide]' : '[show]';
+			slide(wrapper, open);
 		});
+	});
+
+	// Filter box on the API index: shows the methods that match, and their classes
+	each('#kodoc-api-filter-box', function(box)
+	{
+		var timeout = null;
+
+		function filter_content()
+		{
+			var search = box.value;
+			var pattern;
+
+			try
+			{
+				pattern = new RegExp(search, 'i');
+			}
+			catch (error)
+			{
+				pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+			}
+
+			each('#kodoc-body .class', function(item)
+			{
+				var matched = false;
+
+				Array.prototype.forEach.call(item.querySelectorAll('.methods li'), function(method)
+				{
+					var shown = search === '' || pattern.test(method.textContent);
+
+					method.style.display = shown ? '' : 'none';
+					matched = matched || shown;
+				});
+
+				item.style.display = (search === '' || matched) ? '' : 'none';
+			});
+		}
+
+		box.addEventListener('input', function()
+		{
+			clearTimeout(timeout);
+			timeout = setTimeout(filter_content, 300);
+		});
+
+		filter_content();
+		box.focus();
 	});
 
 	// "Link to this" link that appears when you hover over a header
-	$('#kodoc-body')
-		.find('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]')
-		.append(function(){
-			var $this = $(this);
-			return '<a href="#' + $this.attr('id') + '" class="permalink">link to this</a>';
-		});
+	each('#kodoc-body h1[id], #kodoc-body h2[id], #kodoc-body h3[id], #kodoc-body h4[id], #kodoc-body h5[id], #kodoc-body h6[id]', function(heading)
+	{
+		var link = document.createElement('a');
+		link.href = '#' + heading.id;
+		link.className = 'permalink';
+		link.textContent = 'link to this';
+		heading.appendChild(link);
+	});
 });

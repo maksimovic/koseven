@@ -27,11 +27,7 @@ pre {
 	margin-top:1.5em;
 	margin-bottom:1.5em;
 	overflow:auto;
-}
-
-.highlighted div.line {
-	font-size:1em;
-	line-height:1.3 !important;
+	line-height:1.3;
 }
 
 table {
@@ -141,3 +137,17 @@ h6:hover a.permalink {
 #kodoc-footer { padding: 1em 0; background: #00262f; color: #405c63; text-shadow: #00262f 0.1em 0.1em 1px; font-size: 0.9em; }
 	#kodoc-footer a { color: #809397; }
 	#kodoc-footer div.last { text-align: right; }
+
+/* Menus and method source slide open and closed (kodoc.js) */
+.kodoc-sliding { overflow: hidden; transition: height 0.2s ease; }
+.kodoc-source { display: flow-root; }
+.kodoc-source.kodoc-sliding { transition-duration: 0.4s; }
+@media (prefers-reduced-motion: reduce) { .kodoc-sliding { transition: none; } }
+
+/* Code coloured by Kodoc::highlight() */
+pre code { tab-size: 4; }
+.php-default { color: #a70; }
+.php-keyword { color: #069; }
+.php-string { color: #00f; }
+.php-comment { color: #008200; }
+.php-html { color: #666; }

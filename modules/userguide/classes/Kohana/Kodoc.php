@@ -374,6 +374,65 @@ class Kohana_Kodoc {
 	}
 
 	/**
+	 * Returns PHP code as HTML, coloured by PHP's [highlight_string]: each
+	 * token is in a span of the class `php-keyword`, `php-string`,
+	 * `php-comment`, `php-default` or `php-html`. Code without a PHP tag is
+	 * read as PHP all the same. Tabs become four spaces.
+	 *
+	 *     echo '<pre><code>'.Kodoc::highlight($code).'</code></pre>';
+	 *
+	 * @param   string  $code
+	 * @return  string
+	 */
+	public static function highlight($code)
+	{
+		if ($code === '')
+			return '';
+
+		$add_open_tag = (strpos($code, '<?php') === FALSE AND strpos($code, '<?=') === FALSE);
+		$saved = [];
+
+		// The colours become placeholders that are turned into classes below
+		foreach (['comment', 'default', 'html', 'keyword', 'string'] as $name)
+		{
+			$saved[$name] = ini_set('highlight.'.$name, 'kodoc-'.$name);
+		}
+
+		try
+		{
+			$html = highlight_string($add_open_tag ? "<?php\n".$code : $code, TRUE);
+		}
+		finally
+		{
+			foreach ($saved as $name => $value)
+			{
+				ini_set('highlight.'.$name, $value);
+			}
+		}
+
+		if (preg_match('#^<pre><code style="color: kodoc-html">(.*)</code></pre>$#s', $html, $matches))
+		{
+			// PHP 8.3 and newer
+			$html = $matches[1];
+		}
+		elseif (preg_match('#^<code><span style="color: kodoc-html">(.*)</span>\n</code>$#s', $html, $matches))
+		{
+			// Before PHP 8.3 every line break in the code is a <br />, so a "\n" is part of the wrapping
+			$html = str_replace(["\n", '<br />', '&nbsp;'], ['', "\n", ' '], $matches[1]);
+		}
+
+		if ($add_open_tag)
+		{
+			$html = preg_replace('#&lt;\?php\n#', '', $html, 1);
+		}
+
+		$html = '<span style="color: kodoc-html">'.$html.'</span>';
+		$html = preg_replace('#<span style="color: kodoc-[a-z]+"></span>#', '', $html);
+
+		return preg_replace('#<span style="color: kodoc-([a-z]+)">#', '<span class="php-$1">', $html);
+	}
+
+	/**
 	 * Test whether a class should be shown, based on the api_packages config option
 	 *
 	 * @param  Kodoc_Class  the class to test

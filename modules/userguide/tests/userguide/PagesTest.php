@@ -143,6 +143,8 @@ class Userguide_PagesTest extends Unittest_TestCase
 		$this->assertStringContainsString('<title>Kohana_Arr', $response->body());
 		$this->assertStringContainsString('id="get"', $response->body());
 		$this->assertStringContainsString('$delimiter', $response->body());
+		$this->assertStringContainsString('<div class="method-source">', $response->body());
+		$this->assertStringContainsString('<span class="php-keyword">public static function ', $response->body());
 	}
 
 	/**
@@ -200,5 +202,42 @@ class Userguide_PagesTest extends Unittest_TestCase
 		$this->assertSame(file_get_contents(Kohana::find_file('media/guide', 'css/kodoc', 'css')), $response->body());
 
 		$this->assertSame(404, $this->_get('guide-media/css/missing.css')->status());
+	}
+
+	/**
+	 * @return array
+	 */
+	public function provider_pages_with_media()
+	{
+		return [
+			'guide page' => ['guide/userguide/adding'],
+			'API page'   => ['guide-api/Kohana_Arr'],
+		];
+	}
+
+	/**
+	 * @dataProvider provider_pages_with_media
+	 *
+	 * @param string $uri
+	 */
+	public function test_every_script_and_stylesheet_a_page_loads_is_served($uri)
+	{
+		preg_match_all('#(?:src|href)="/(guide-media/[^"]+)"#', $this->_get($uri)->body(), $matches);
+
+		$this->assertContains('guide-media/js/kodoc.js', $matches[1]);
+		$this->assertContains('guide-media/css/kodoc.css', $matches[1]);
+
+		foreach ($matches[1] as $media)
+		{
+			$this->assertSame(200, $this->_get($media)->status(), $media);
+		}
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_pages_load_no_script_from_another_site()
+	{
+		$this->assertDoesNotMatchRegularExpression('#<script[^>]+src="(https?:)?//#', $this->_get('guide/userguide/adding')->body());
 	}
 }

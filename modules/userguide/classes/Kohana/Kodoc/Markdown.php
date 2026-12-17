@@ -148,7 +148,40 @@ class Kohana_Kodoc_Markdown extends MarkdownExtra_Parser {
 		return "\n".$this->hashBlock($block)."\n\n";
 	}
 
-	
+	/**
+	 * Callback for indented code blocks, coloured by [Kodoc::highlight]
+	 *
+	 * @param   array   Matches from regex call
+	 * @return  string  Generated html
+	 */
+	function _doCodeBlocks_callback($matches)
+	{
+		return $this->code_block($this->outdent($matches[1]));
+	}
+
+	/**
+	 * Callback for code blocks between ~~~ lines, coloured by [Kodoc::highlight]
+	 *
+	 * @param   array   Matches from regex call
+	 * @return  string  Generated html
+	 */
+	function _doFencedCodeBlocks_callback($matches)
+	{
+		return $this->code_block($matches[2]);
+	}
+
+	/**
+	 * @param   string  $code
+	 * @return  string  Generated html
+	 */
+	protected function code_block($code)
+	{
+		$code = preg_replace('/\A\n+|\n+\z/', '', $code);
+
+		return "\n\n".$this->hashBlock('<pre><code>'.Kodoc::highlight($code)."\n</code></pre>")."\n\n";
+	}
+
+
 	/**
 	 * Makes a heading id from the heading text
 	 * If any heading share the same name then subsequent headings will have an integer appended

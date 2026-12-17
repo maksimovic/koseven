@@ -65,4 +65,15 @@ class Userguide_MarkdownTest extends Unittest_TestCase
 	{
 		$this->assertStringNotContainsString('<h2', Kodoc_Markdown::markdown("- item\n-\n"));
 	}
+
+	/**
+	 * @test
+	 */
+	public function test_code_blocks_are_coloured()
+	{
+		$html = Kodoc_Markdown::markdown("Indented:\n\n    \$a = 1;\n\nBetween tildes:\n\n~~~\n\necho 'b';\n\n~~~\n");
+
+		$this->assertStringContainsString("<pre><code><span class=\"php-html\"><span class=\"php-default\">\$a </span><span class=\"php-keyword\">= </span><span class=\"php-default\">1</span><span class=\"php-keyword\">;</span></span>\n</code></pre>", $html);
+		$this->assertStringContainsString("<pre><code><span class=\"php-html\"><span class=\"php-keyword\">echo </span><span class=\"php-string\">'b'</span><span class=\"php-keyword\">;</span></span>\n</code></pre>", $html);
+	}
 }

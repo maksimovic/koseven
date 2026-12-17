@@ -38,7 +38,7 @@
 <?php if ($doc->source): ?>
 <div class="method-source">
 <h4><?php echo 'Source Code'; ?></h4>
-<pre><code><?php echo HTML::chars($doc->source) ?></code></pre>
+<pre><code><?php echo Kodoc::highlight($doc->source) ?></code></pre>
 </div>
 <?php endif ?>
 
