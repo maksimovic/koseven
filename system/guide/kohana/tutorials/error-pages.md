@@ -9,8 +9,6 @@ Custom error pages allow you to display a friendly error message to users, rathe
 
 ## Extending the HTTP_Exception classes
 
-Handling [HTTP_Exception]'s in Kohana has become easier with the changes introduced in 3.3.
-
 For each [HTTP_Exception] class we can individually override the generation of the [Response] instance.
 
 [!!] Note: We can also use HMVC to issue a sub-request to another page rather than generating the [Response] in the [HTTP_Exception] itself.

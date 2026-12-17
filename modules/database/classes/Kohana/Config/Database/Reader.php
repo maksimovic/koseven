@@ -7,7 +7,7 @@
  * @category   Configuration
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Config_Database_Reader implements Kohana_Config_Reader
 {
@@ -50,8 +50,6 @@ class Kohana_Config_Database_Reader implements Kohana_Config_Reader
 		/**
 		 * Prevents the catch-22 scenario where the database config reader attempts to load the 
 		 * database connections details from the database.
-		 *
-		 * @link http://dev.kohanaframework.org/issues/4316
 		 */
 		if ($group === 'database')
 			return FALSE;

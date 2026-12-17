@@ -5,7 +5,7 @@
  * @package    Kohana/Codebench
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 ?>
 <!DOCTYPE html>
@@ -252,7 +252,7 @@
 	<p id="footer">
 		Page executed in <strong><?php echo round(microtime(TRUE) - KOHANA_START_TIME, 2) ?>&nbsp;s</strong>
 		using <strong><?php echo Text::widont(Text::bytes(memory_get_usage(), 'MB')) ?></strong> of memory.<br />
-		<a href="http://github.com/kohana/codebench">Codebench</a>, a <a href="http://kohanaframework.org/">Kohana</a> module
+		<a href="http://github.com/kohana/codebench">Codebench</a>, a <a href="https://github.com/kohana">Kohana</a> module
 		by <a href="http://www.geertdedeckere.be/article/introducing-codebench">Geert De Deckere</a>.
 	</p>
 

@@ -1,6 +1,6 @@
 # Filters
 
-Filters in ORM work much like they used to when they were part of the Validate class in 3.0.x. However, they have been modified to match the flexible syntax of [Validation] rules in 3.1.x.
+Filters in ORM use the same flexible syntax as [Validation] rules.
 
 Filters run as soon as the field is set in your model and should be used to format the data before it is inserted into the Database. Filters are defined the same way you define [rules](validation), as an array returned by the `ORM::filters()` method, like the following:
 
@@ -28,7 +28,7 @@ Filters run as soon as the field is set in your model and should be used to form
 				array(array($this, 'change_other_field')),
 				// PHP function callback with explicit params
 				array('str_replace', array('luango', 'thomas', ':value'),
-				// Function as the callback (PHP 5.3+)
+				// Function as the callback
 				array(function($value) {
 					// Do something to $value and return it.
 					return some_function($value);

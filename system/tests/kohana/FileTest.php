@@ -12,7 +12,7 @@
  * @author     Kohana Team
  * @author     Jeremy Bush <contractfrombelow@gmail.com>
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_FileTest extends Unittest_TestCase
 {

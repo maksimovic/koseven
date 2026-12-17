@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
  * @author     Kohana Team
  * @copyright  (c) 2007-2012 Kohana Team
  * @copyright  (c) 2016-2018 Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 abstract class Kohana_Unittest_TestCase extends TestCase {
 	

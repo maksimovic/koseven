@@ -10,7 +10,7 @@
  * @package    Kohana
  * @category   Tests
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Response_SendFileTest extends Unittest_TestCase
 {

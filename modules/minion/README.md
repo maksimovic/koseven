@@ -48,7 +48,7 @@ as documentation on the cli.
 
 ## Testing
 
-This module is unittested using the [unittest module](http://github.com/kohana/unittest).
+This module is unittested using the unittest module.
 You can use the `minion` group to only run minion tests.
 
 i.e.
@@ -59,4 +59,4 @@ Feel free to contribute tests(!), they can be found in the `tests/minion` direct
 
 ## License
 
-This is licensed under the [same license as Kohana](http://kohanaframework.org/license).
+This is licensed under the [same license as Koseven](../../LICENSE.md).

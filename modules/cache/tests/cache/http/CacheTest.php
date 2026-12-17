@@ -7,7 +7,7 @@
  * @group      kohana.cache
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_HTTP_CacheTest extends Unittest_TestCase
 {

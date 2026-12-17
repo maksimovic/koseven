@@ -8,7 +8,7 @@
  * @group      kohana.database.mysql
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_ORMDatabase_MySQLiTest extends ORMDatabase_MySQLTestCase
 {

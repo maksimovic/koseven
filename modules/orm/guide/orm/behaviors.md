@@ -66,7 +66,7 @@ The function takes up to two arguments; the first argument contains the type of 
 			TRUE => array('MyClass::static_method'),
 			// Callback method
 			TRUE => array($this, 'custom_behavior')),
-			// Function as the callback (PHP 5.3+)
+			// Function as the callback
 			TRUE => function($action) {
 				// Do something to $value and return it.
 				return some_function($action);

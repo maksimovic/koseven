@@ -29,7 +29,7 @@ default_expire | __NO__   | (_string_) The driver type to use
 		'default_expire'     => 3600,
 	),
 
-## Memcache & Memcached-tag settings
+## Memcache settings
 
 Name           | Required | Description
 -------------- | -------- | ---------------------------------------------------------------
@@ -66,6 +66,26 @@ failure_callback | __NO__   | (_[callback](http://www.php.net/manual/en/language
 			),
 		),
 	),
+## Memcached settings
+
+Name           | Required | Description
+-------------- | -------- | ---------------------------------------------------------------
+driver         | __YES__  | (_string_) The driver type to use, __memcached__
+servers        | __YES__  | (_array_) List of servers, each with a __host__ and optional __port__, __weight__ and __status__ (a server with status FALSE is left out)
+options        | __NO__   | (_array_) [Memcached options](http://php.net/manual/memcached.constants.php) to set, as `Memcached::OPT_*` => value
+
+	'memcached' => array
+	(
+		'driver'             => 'memcached',
+		'default_expire'     => 3600,
+		'servers'            => array(
+			array(
+				'host'             => 'localhost',
+				'port'             => 11211,
+			),
+		),
+	),
+
 ## APCu settings
 
 	'apcu'      => array

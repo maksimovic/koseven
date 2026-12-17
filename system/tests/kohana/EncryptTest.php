@@ -15,7 +15,7 @@
  * @author     Kohana Team
  * @author     Samuel Demirdjian <sam@enov.ws>
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_EncryptTest extends Unittest_TestCase
 {

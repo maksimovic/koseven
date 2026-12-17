@@ -7,7 +7,7 @@
  * @group      kohana.database
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Database_Driver_SQLiteTest extends Database_DriverTestCase
 {

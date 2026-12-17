@@ -8,7 +8,7 @@
  * @group      kohana.orm
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_ORM_BehaviorTest extends Unittest_TestCase
 {

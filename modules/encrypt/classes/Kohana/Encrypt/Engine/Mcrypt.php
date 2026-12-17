@@ -20,7 +20,7 @@
  * @package    Kohana/Encrypt
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Encrypt_Engine_Mcrypt extends Kohana_Encrypt_Engine {
 

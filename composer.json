@@ -1,10 +1,9 @@
 {
   "name": "maksimovic/koseven",
-  "description": "Koseven 3.3 kept running on PHP 7.4 to 8.5",
+  "description": "The Koseven HMVC framework, kept running on PHP 7.4 to 8.6",
   "license": "BSD-3-Clause",
   "keywords": [
     "kohana",
-    "kohana-php7",
     "koseven"
   ],
   "homepage": "https://github.com/maksimovic/koseven",
@@ -16,8 +15,6 @@
     },
     {
       "name": "Kohana Team",
-      "email": "team@kohanaframework.org",
-      "homepage": "http://kohanaframework.org/team",
       "role": "developer"
     }
   ],

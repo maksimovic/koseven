@@ -1,77 +1,37 @@
-[![Koseven Logo](https://i.imgur.com/2CeT8JL.png)](https://koseven.dev/)
+# Koseven
 
-[![Latest Stable Version](https://poser.pugx.org/koseven/koseven/v/stable)](https://packagist.org/packages/koseven/koseven)
-[![Build Status](https://action-badges.now.sh/koseven/koseven?workflow=test)](https://github.com/koseven/koseven/actions)
-[![License](https://poser.pugx.org/koseven/koseven/license.svg)](https://packagist.org/packages/koseven/koseven)
-[![Github Issues](https://img.shields.io/github/issues/koseven/koseven.svg)](https://github.com/koseven/koseven/issues)
-[![Forum](https://img.shields.io/badge/Discourse-Join%20Forum-ff9c08.svg?logo=discourse)](https://koseven.discourse.group)
+[![Tests](https://github.com/maksimovic/koseven/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/maksimovic/koseven/actions/workflows/tests.yml)
 
-## [Download 3.3.9](https://github.com/koseven/koseven/releases/tag/3.3.9)
+Koseven is an object oriented HMVC framework for PHP, built on Kohana. This repository continues Koseven from its last release, 3.3.10, and runs on PHP 7.4 to 8.6.
 
-## [Join our Forum](https://koseven.discourse.group/)
+Released under a [BSD license](LICENSE.md), Koseven can be used for any open source, commercial, or personal project.
 
-Koseven is an elegant, open source, and object oriented HMVC framework built using PHP7, by a team of volunteers. It aims to be swift, secure, and small. It is based and [nearly](https://koseven.discourse.group/t/upgrading-kohana-to-koseven/15) full compatible on defunct [Kohana](http://kohanaframework.org/) 3.3.X.
+## Requirements
 
-Released under a [BSD license](LICENSE.md), Koseven can be used legally for any open source, commercial, or personal project.
+PHP 7.4 to 8.6, with the extensions listed in the [installation guide](system/guide/kohana/install.md). Modules such as cache, database, encrypt and image need the extensions of the drivers you use.
 
-## Will work as dropin of Kohana?
+## Installation
 
-If you were using 3.3.x version you may need to make some small changes. Please refer to [upgrading from kohana](https://koseven.dev/guide/kohana/upgrading-from-kohana) section of the documentation.
+Install it with Composer:
 
-## I Need help!
+    composer require maksimovic/koseven
 
-You need Help, How-To's, Guides,...?
-Please consider to **[use our Forum](https://koseven.discourse.group/).**, maybe your answer is already there. If not feel free to open a topic and ask for it. If you want to you can also Join our **[Telegram](https://telegram.me/koseven)** Group, but keep in mind that this wan't guarantee you faster answer times, as we get also notified via Telegram if you open a Forum Topic.
+The package holds the framework (`system/`), the modules (`modules/`) and a sample application (`application/`, `public/`). Point the `$system` and `$modules` paths in your `index.php` at `vendor/maksimovic/koseven/system` and `vendor/maksimovic/koseven/modules`.
 
-## History/Why a Kohana alternative?
+To start a new application, clone the repository instead and build on its `application/` and `public/` directories:
 
-Kohana 3.3.x is used by us in many live projects, and the original team (where @neo22s belonged too) stopped the development a while ago and on Feb 4, 2017 Shadowhand announced the final retirement [Kohana is DEAD](http://discourse.kohanaframework.org/t/kohana-retirement-2017-07-01/1277).
+    git clone https://github.com/maksimovic/koseven.git
 
-Before the final announcement everyone started to check if it was possible to migrate existing projects to other alternative PHP frameworks. As it turned out switching would be a complex and lengthy job.
-So it became clear that keeping the project alive and updated is a priority.
-
-And so the Koseven repository was born and will keep this repository updated for future releases of PHP, giving the framework a clear perspective for the future.
-
-## Are modules of the original Kohana compatible?
-
-Yes they are, just be sure that they are compatible with Kohana 3.3.X. An overview of Koseven's team own modules can be found on [modules](https://koseven.dev/modules.html) page. There's also a list online with a nice overview of existing kohana modules maintained (or abandoned) by others. You can consult this list at [kohana-modules.com](https://kohana-modules.com)
-
-### Why all modules in 1 repo?
-
-This was personal choice of @neo22s to keep the project as simple and easier to manage. The modules are commonly used and are not enabled by default. If not used they can be removed from the codebase.
-
-## What are the future plans for the project?
-
-Our focus is to keep the framework compatible with new releases of PHP, fix bugs and try to improve the speed. New features can be added using modules.
-
-There is a dedicated [versions and roadmap](https://koseven.discourse.group/t/roadmap-koseven/13) page for the supported versions and plans.
+The package replaces `koseven/koseven` and `kohana/core`, so modules that require either of them install with it.
 
 ## Documentation
 
-Koseven documentation can be found at [koseven.dev](https://koseven.dev) which also contains an API browser.
-
-The `userguide` module included in all Kohana/Koseven releases allows you to view the documentation locally. To use it you need to enable the`userguide` module in the bootstrap.php file (found in the `application` directory). Next you should be able to read the documentation from your own site via `/index.php/guide` (or just `/guide` if you are rewriting your URLs).
-
-## Reporting Bugs / Security Issues
-If you've stumbled across a bug or a security issue, please help us out by [reporting](https://github.com/koseven/koseven/issues/new) what you have found. Simply log in or register and submit a new issue, leaving as much information as possible, e.g.
-
-* Steps to reproduce
-* Expected result
-* Actual result
-
-This will help us to fix the issue as quickly as possible, and if you'd like to fix it yourself feel free to [fork us on GitHub](https://github.com/koseven) and submit a pull request!
+The guide is in `system/guide` and in each module's `guide` directory, written in Markdown. Enable the `userguide` module in `application/bootstrap.php` to read it, along with an API browser, at `/guide` in your application.
 
 ## Contributing
 
-Any help is more than welcome! Please see [Contributing](CONTRIBUTING.md) for detailed Instructions.
+Bug reports and pull requests are welcome on [GitHub](https://github.com/maksimovic/koseven/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the tests.
 
-## Special Thanks
+## History
 
-Special Thanks to all our Contibuters and our Community!
-
-## Sponsors
-Many thanks to our Sponsors:
-
-[Discourse Team](https://discourse.org/) for offering us a free Discourse Hosting of their great software!
-
-[JetBrains](https://www.jetbrains.com/) for offering us their awesome IDE(s)!
+Kohana was developed by the Kohana Team until it was retired in 2017. The Koseven Team then carried Kohana 3.3 forward as Koseven, kept it running on PHP 7, and archived the project in 2026. This repository picks it up from Koseven 3.3.10 so applications built on it can move to PHP 8. Thanks to both teams and everyone who contributed to them.

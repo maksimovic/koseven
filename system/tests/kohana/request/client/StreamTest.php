@@ -11,7 +11,7 @@ include_once(Kohana::find_file('tests/kohana/request/client', 'ServerTestCase'))
  * @package    Kohana
  * @category   Tests
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Request_Client_StreamTest extends Request_Client_ServerTestCase
 {

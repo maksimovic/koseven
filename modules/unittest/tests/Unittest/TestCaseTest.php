@@ -7,7 +7,7 @@
  * @group      kohana.unittest
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Unittest_TestCaseTest extends Unittest_TestCase
 {

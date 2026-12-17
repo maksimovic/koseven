@@ -8,7 +8,7 @@
  * @group      kohana.database.mysql
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Database_Driver_MySQLiTest extends Database_Driver_MySQLTestCase
 {

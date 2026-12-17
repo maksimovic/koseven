@@ -6,7 +6,7 @@
  * @package    Kohana
  * @category   Tests
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 abstract class Kohana_WebServerTestCase extends Unittest_TestCase
 {
