@@ -53,20 +53,6 @@
 				</div>
 				<div id="kodoc-body" class="span-16 suffix-1 last">
 					<?php echo $content ?>
-
-					<?php if ($show_comments): ?>
-					<div id="disqus_thread" class="clear"></div>
-					<script type="text/javascript">
-						var disqus_identifier = '<?php echo HTML::chars(Request::current()->uri()) ?>';
-						(function() {
-							var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-							dsq.src = 'http://kohana.disqus.com/embed.js';
-							(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-							})();
-					</script>
-					<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript=kohana">comments powered by Disqus.</a></noscript>
-					<a href="http://disqus.com" class="dsq-brlink">Documentation comments powered by <span class="logo-disqus">Disqus</span></a>
-					<?php endif ?>
 				</div>
 			</div>
 		</div>
@@ -87,21 +73,5 @@
 		</div>
 	</div>
 
-<?php if (Kohana::$environment === Kohana::PRODUCTION): ?>
-<script type="text/javascript">
-//<![CDATA[
-(function() {
-	var links = document.getElementsByTagName('a');
-	var query = '?';
-	for(var i = 0; i < links.length; i++) {
-	if(links[i].href.indexOf('#disqus_thread') >= 0) {
-		query += 'url' + i + '=' + encodeURIComponent(links[i].href) + '&';
-	}
-	}
-	document.write('<script charset="utf-8" type="text/javascript" src="http://disqus.com/forums/kohana/get_num_replies.js' + query + '"></' + 'script>');
-})();
-//]]>
-</script>
-<?php endif ?>
 </body>
 </html>
