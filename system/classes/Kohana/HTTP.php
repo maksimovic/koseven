@@ -45,6 +45,11 @@ abstract class Kohana_HTTP {
 	 * execution will halt and a 304 Not Modified will be sent if the
 	 * browser cache is up to date.
 	 *
+	 * A response without a Cache-Control header gets `no-cache`, so caches
+	 * keep it but check the ETag before every use. One with a Cache-Control
+	 * header, such as a max-age, gets `must-revalidate` added. The 304 carries
+	 * the same ETag and Cache-Control headers.
+	 *
 	 * @param  Request   $request   Request
 	 * @param  Response  $response  Response
 	 * @param  string    $etag      Resource ETag
@@ -62,22 +67,23 @@ abstract class Kohana_HTTP {
 		// Set the ETag header
 		$response->headers('etag', $etag);
 
-		// Add the Cache-Control header if it is not already set
-		// This allows etags to be used with max-age, etc
 		if ($response->headers('cache-control'))
 		{
 			$response->headers('cache-control', $response->headers('cache-control').', must-revalidate');
 		}
 		else
 		{
-			$response->headers('cache-control', 'must-revalidate');
+			$response->headers('cache-control', 'no-cache');
 		}
 
 		// Check if we have a matching etag
 		if ($request->headers('if-none-match') AND (string) $request->headers('if-none-match') === $etag)
 		{
 			// No need to send data again
-			throw HTTP_Exception::factory(304)->headers('etag', $etag);
+			throw HTTP_Exception::factory(304)->headers([
+				'etag'          => $etag,
+				'cache-control' => $response->headers('cache-control'),
+			]);
 		}
 
 		return $response;
