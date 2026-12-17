@@ -65,15 +65,14 @@
  *
  * ### System requirements
  *
- * *  Kohana 3.0.x
- * *  PHP 5.2.4 or greater
+ * *  PHP 7.4 or greater
  *
  * @package    Kohana/Cache
  * @category   Base
  * @version    2.0
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 abstract class Kohana_Cache {
 

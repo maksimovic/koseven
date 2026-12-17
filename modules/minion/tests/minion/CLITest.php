@@ -9,7 +9,7 @@ include_once(Kohana::find_file('tests/test_data', 'output_capture'));
  * @group      kohana.minion
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Minion_CLITest extends Unittest_TestCase
 {

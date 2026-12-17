@@ -4,7 +4,7 @@
  * @package    Kohana/ORM
  * @author     Koseven Team
  * @copyright  (c) 2016-2018 Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_ORM_Behavior_LocalBehavior extends ORM_Behavior {
 

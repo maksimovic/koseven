@@ -7,7 +7,7 @@
  * @package    Kohana/Minion
  * @category   Tests
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Minion_ExceptionTest extends Unittest_TestCase
 {

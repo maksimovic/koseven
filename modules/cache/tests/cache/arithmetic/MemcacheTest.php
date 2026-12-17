@@ -8,7 +8,7 @@ include_once(Kohana::find_file('tests/cache/arithmetic', 'CacheArithmeticMethods
  * @category   Test
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_CacheArithmeticMemcacheTest extends Kohana_CacheArithmeticMethodsTest {
 
@@ -88,7 +88,6 @@ class Kohana_CacheArithmeticMemcacheTest extends Kohana_CacheArithmeticMethodsTe
 	 * 
 	 * This is to test #4110
 	 *
-	 * @link    http://dev.kohanaframework.org/issues/4110
 	 * @return  void
 	 */
 	public function test_multiple_set()

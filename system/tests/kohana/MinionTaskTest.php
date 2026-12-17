@@ -12,7 +12,7 @@
  * @author     Koseven Team
  * @author     Piotr Gołasz <pgolasz@gmail.com>
  * @copyright  (c) Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class MinionTaskTest extends Unittest_TestCase {
 

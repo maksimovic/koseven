@@ -8,7 +8,7 @@
  * @group      kohana.userguide
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Userguide_ApiTest extends Unittest_TestCase
 {

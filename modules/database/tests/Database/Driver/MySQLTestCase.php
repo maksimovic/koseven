@@ -10,7 +10,7 @@
  * @group      kohana.database.mysql
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 abstract class Database_Driver_MySQLTestCase extends Database_DriverTestCase
 {

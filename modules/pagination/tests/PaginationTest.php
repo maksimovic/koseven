@@ -7,7 +7,7 @@
  * @group      kohana.pagination
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_PaginationTest extends Unittest_TestCase
 {

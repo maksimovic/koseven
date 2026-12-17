@@ -11,7 +11,7 @@ include_once(Kohana::find_file('tests/test_data', 'output_capture'));
  * @package    Kohana
  * @category   Tests
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Log_StdTest extends Unittest_TestCase
 {

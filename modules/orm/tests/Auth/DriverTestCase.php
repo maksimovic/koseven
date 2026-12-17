@@ -9,7 +9,7 @@ include_once(Kohana::find_file('tests', 'AuthTestCase'));
  * @group      kohana.orm
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 abstract class Auth_DriverTestCase extends AuthTestCase
 {

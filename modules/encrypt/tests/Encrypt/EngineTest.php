@@ -8,7 +8,7 @@
  * @group      kohana.encrypt
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Encrypt_EngineTest extends Unittest_TestCase
 {

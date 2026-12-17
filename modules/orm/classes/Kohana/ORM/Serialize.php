@@ -11,7 +11,7 @@
  * @package    Kohana/ORM
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 if (PHP_VERSION_ID >= 80100)
 {

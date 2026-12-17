@@ -5,7 +5,7 @@
  * @package    Kohana/Auth
  * @author     Kohana Team
  * @copyright  (c) Kohana Team
- * @license    http://kohanaframework.org/license
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Auth_Bcrypt extends Auth {
 

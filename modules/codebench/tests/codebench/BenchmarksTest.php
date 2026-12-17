@@ -7,7 +7,7 @@
  * @group      kohana.codebench
  * @category   Test
  * @author     Koseven Team
- * @license    https://koseven.ga/LICENSE.md
+ * @license    https://github.com/maksimovic/koseven/blob/master/LICENSE.md
  */
 class Kohana_Codebench_BenchmarksTest extends Unittest_TestCase
 {
