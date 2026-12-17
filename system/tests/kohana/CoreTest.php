@@ -107,6 +107,17 @@ class Kohana_CoreTest extends Unittest_TestCase
 	}
 
 	/**
+	 * @test
+	 */
+	public function test_find_file_does_not_find_a_name_with_a_nul_byte()
+	{
+		$this->assertFalse(Kohana::find_file('classes', "Kohana/Core\0"));
+		$this->assertFalse(Kohana::find_file('classes', 'Kohana/Core', "php\0"));
+		$this->assertSame([], Kohana::find_file('config', "url\0"));
+		$this->assertSame([], Kohana::find_file('classes', "Kohana/Core\0", NULL, TRUE));
+	}
+
+	/**
 	 * Kohana::list_files() should return an array on success and an empty array on failure
 	 *
 	 * @test

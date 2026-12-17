@@ -578,6 +578,15 @@ class Kohana_Core {
 		// Create a partial path of the filename
 		$path = $dir.DIRECTORY_SEPARATOR.$file.$ext;
 
+		// Config, i18n and messages files are looked for in every path, as are all files when asked
+		$every_path = ($array OR $dir === 'config' OR $dir === 'i18n' OR $dir === 'messages');
+
+		if (strpos($path, "\0") !== FALSE)
+		{
+			// No file name holds a NUL byte, and PHP 8.6 throws for one
+			return $every_path ? [] : FALSE;
+		}
+
 		if (Kohana::$caching === TRUE AND isset(Kohana::$_files[$path.($array ? '_array' : '_path')]))
 		{
 			// This path has been cached
@@ -590,7 +599,7 @@ class Kohana_Core {
 			$benchmark = Profiler::start('Kohana', __FUNCTION__);
 		}
 
-		if ($array OR $dir === 'config' OR $dir === 'i18n' OR $dir === 'messages')
+		if ($every_path)
 		{
 			// Include paths must be searched in reverse
 			$paths = array_reverse(Kohana::$_paths);
