@@ -1,0 +1,4 @@
+/.github export-ignore
+/phpunit.xml export-ignore
+/system/tests export-ignore
+/modules/*/tests export-ignore
