@@ -1,9 +1,7 @@
 <?php
-include_once(Kohana::find_file('tests/kohana', 'WebServerTestCase'));
-
 /**
- * Tests Response::send_file(), through PHP's built-in web server since it
- * ends the request it sends the file in
+ * Tests Response::send_file() up to the headers it sends. What it sends after
+ * them is tested in Kohana_Response_SendFileOutputTest.
  *
  * @group      kohana
  * @group      kohana.core
@@ -14,17 +12,12 @@ include_once(Kohana::find_file('tests/kohana', 'WebServerTestCase'));
  * @author     Koseven Team
  * @license    https://koseven.ga/LICENSE.md
  */
-class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
+class Kohana_Response_SendFileTest extends Unittest_TestCase
 {
 	/**
 	 * @var  string  directory for the files of a test
 	 */
 	protected $directory;
-
-	protected static function _router()
-	{
-		return SYSPATH.'tests'.DIRECTORY_SEPARATOR.'test_data'.DIRECTORY_SEPARATOR.'send_file_server.php';
-	}
 
 	public function setUp(): void
 	{
@@ -49,29 +42,36 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	}
 
 	/**
-	 * Asks the web server to send a file
+	 * Calls send_file() on a response that stops when it sends the headers
 	 *
-	 * @param   array  $query    what to send, see tests/test_data/send_file_server.php
-	 * @param   array  $headers  request headers
+	 * @param   string|resource|bool  $file      what to send
+	 * @param   string                $download  download name
+	 * @param   array                 $options
+	 * @param   string                $body      response body, to send it as a file
 	 * @return  Response
 	 */
-	protected function _send(array $query, array $headers = [])
+	protected function _send($file, $download = NULL, array $options = [], $body = NULL)
 	{
-		if ( ! extension_loaded('curl'))
+		$response = new Kohana_Response_SendFileTest_Response;
+
+		if ($body !== NULL)
 		{
-			$this->markTestSkipped('The curl extension is not available.');
+			$response->body($body);
 		}
 
-		$request = Request::factory(static::$url)
-			->client(Request_Client_External::factory([], 'Request_Client_Curl'))
-			->query($query);
-
-		foreach ($headers as $name => $value)
+		try
 		{
-			$request->headers($name, $value);
+			$response->send_file($file, $download, $options);
+		}
+		catch (Exception $e)
+		{
+			if ( ! $response->headers_sent)
+			{
+				throw $e;
+			}
 		}
 
-		return $request->execute();
+		return $response;
 	}
 
 	/**
@@ -87,13 +87,14 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	 */
 	public function test_file_is_sent_as_an_attachment()
 	{
-		$response = $this->_send(['source' => 'file', 'path' => $this->_numbers()]);
+		$response = $this->_send($this->_numbers());
 
 		$this->assertSame(200, $response->status());
-		$this->assertSame('0123456789', $response->body());
 		$this->assertSame('attachment; filename="numbers.txt"', $response->headers('content-disposition'));
-		$this->assertStringStartsWith('text/plain', $response->headers('content-type'));
+		$this->assertSame('text/plain', $response->headers('content-type'));
 		$this->assertSame('10', $response->headers('content-length'));
+		$this->assertNull($response->headers('content-range'));
+		$this->assertNull($response->headers('accept-ranges'));
 	}
 
 	/**
@@ -101,14 +102,8 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	 */
 	public function test_download_name_inline_and_mime_type()
 	{
-		$response = $this->_send([
-			'source'   => 'file',
-			'path'     => $this->_numbers(),
-			'download' => 'report.csv',
-			'options'  => ['inline' => 1, 'mime_type' => 'application/x-unittest'],
-		]);
+		$response = $this->_send($this->_numbers(), 'report.csv', ['inline' => TRUE, 'mime_type' => 'application/x-unittest']);
 
-		$this->assertSame('0123456789', $response->body());
 		$this->assertSame('inline; filename="report.csv"', $response->headers('content-disposition'));
 		$this->assertSame('application/x-unittest', $response->headers('content-type'));
 	}
@@ -118,11 +113,10 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	 */
 	public function test_body_is_sent_as_a_file()
 	{
-		$response = $this->_send(['source' => 'body', 'body' => 'hello', 'download' => 'greeting.txt']);
+		$response = $this->_send(TRUE, 'greeting.txt', [], 'hello');
 
-		$this->assertSame('hello', $response->body());
 		$this->assertSame('attachment; filename="greeting.txt"', $response->headers('content-disposition'));
-		$this->assertStringStartsWith('text/plain', $response->headers('content-type'));
+		$this->assertSame('text/plain', $response->headers('content-type'));
 		$this->assertSame('5', $response->headers('content-length'));
 	}
 
@@ -131,15 +125,20 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	 */
 	public function test_stream_is_sent_as_a_file()
 	{
-		$response = $this->_send([
-			'source'   => 'stream',
-			'path'     => $this->_numbers(),
-			'download' => 'digits.txt',
-		]);
+		$stream = fopen($this->_numbers(), 'rb');
 
-		$this->assertSame('0123456789', $response->body());
+		try
+		{
+			$response = $this->_send($stream, 'digits.txt');
+		}
+		finally
+		{
+			fclose($stream);
+		}
+
 		$this->assertSame('attachment; filename="digits.txt"', $response->headers('content-disposition'));
-		$this->assertStringStartsWith('text/plain', $response->headers('content-type'));
+		$this->assertSame('text/plain', $response->headers('content-type'));
+		$this->assertSame('10', $response->headers('content-length'));
 	}
 
 	/**
@@ -148,9 +147,9 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	public function provider_byte_ranges()
 	{
 		return [
-			'from and to'   => ['bytes=2-5', '2345', 'bytes 2-5/10'],
-			'from'          => ['bytes=7-', '789', 'bytes 7-9/10'],
-			'last bytes'    => ['bytes=-3', '789', 'bytes 7-9/10'],
+			'from and to'   => ['bytes=2-5', 'bytes 2-5/10', '4'],
+			'from'          => ['bytes=7-', 'bytes 7-9/10', '3'],
+			'last bytes'    => ['bytes=-3', 'bytes 7-9/10', '3'],
 		];
 	}
 
@@ -158,18 +157,16 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	 * @test
 	 * @dataProvider provider_byte_ranges
 	 */
-	public function test_byte_ranges_of_resumable_downloads($range, $body, $content_range)
+	public function test_byte_ranges_of_resumable_downloads($range, $content_range, $length)
 	{
-		$response = $this->_send(
-			['source' => 'file', 'path' => $this->_numbers(), 'options' => ['resumable' => 1]],
-			['range' => $range]
-		);
+		$this->setEnvironment(['_SERVER' => ['HTTP_RANGE' => $range] + $_SERVER]);
+
+		$response = $this->_send($this->_numbers(), NULL, ['resumable' => TRUE]);
 
 		$this->assertSame(206, $response->status());
-		$this->assertSame($body, $response->body());
 		$this->assertSame($content_range, $response->headers('content-range'));
 		$this->assertSame('bytes', $response->headers('accept-ranges'));
-		$this->assertSame((string) strlen($body), $response->headers('content-length'));
+		$this->assertSame($length, $response->headers('content-length'));
 	}
 
 	/**
@@ -177,32 +174,12 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	 */
 	public function test_whole_file_of_a_resumable_download()
 	{
-		$response = $this->_send(['source' => 'file', 'path' => $this->_numbers(), 'options' => ['resumable' => 1]]);
+		$response = $this->_send($this->_numbers(), NULL, ['resumable' => TRUE]);
 
 		$this->assertSame(200, $response->status());
-		$this->assertSame('0123456789', $response->body());
 		$this->assertSame('bytes 0-9/10', $response->headers('content-range'));
-	}
-
-	/**
-	 * @test
-	 */
-	public function test_file_is_deleted_after_sending()
-	{
-		$file = $this->directory.DIRECTORY_SEPARATOR.'temporary.txt';
-		file_put_contents($file, 'gone soon');
-
-		$response = $this->_send(['source' => 'file', 'path' => $file, 'options' => ['delete' => 1]]);
-
-		$this->assertSame('gone soon', $response->body());
-
-		// The server deletes the file after the response is complete
-		for ($tries = 0; $tries < 50 AND file_exists($file); $tries++)
-		{
-			usleep(20000);
-		}
-
-		$this->assertFileDoesNotExist($file);
+		$this->assertSame('bytes', $response->headers('accept-ranges'));
+		$this->assertSame('10', $response->headers('content-length'));
 	}
 
 	/**
@@ -210,15 +187,31 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 	 */
 	public function test_internet_explorer_does_not_sniff_the_type()
 	{
-		// Exposing Kohana sends its version as the user agent
-		$this->setEnvironment(['Kohana::$expose' => FALSE]);
+		$this->setEnvironment([
+			'Request::$user_agent' => 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)',
+			'Request::$initial'    => Request::factory('download'),
+		]);
 
-		$response = $this->_send(
-			['source' => 'file', 'path' => $this->_numbers()],
-			['user-agent' => 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)']
-		);
+		$response = $this->_send($this->_numbers());
 
 		$this->assertSame('nosniff', $response->headers('x-content-type-options'));
+		$this->assertNull($response->headers('pragma'));
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_internet_explorer_may_cache_a_file_sent_over_https()
+	{
+		$this->setEnvironment([
+			'Request::$user_agent' => 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)',
+			'Request::$initial'    => Request::factory('download')->secure(TRUE),
+		]);
+
+		$response = $this->_send($this->_numbers());
+
+		$this->assertSame('public', $response->headers('pragma'));
+		$this->assertSame('public', $response->headers('cache-control'));
 	}
 
 	/**
@@ -323,5 +316,24 @@ class Kohana_Response_SendFileTest extends Kohana_WebServerTestCase
 			error_reporting($level);
 			restore_error_handler();
 		}
+	}
+}
+
+/**
+ * Stops send_file() when it sends the headers, as it sends the file and ends
+ * the script after them
+ */
+class Kohana_Response_SendFileTest_Response extends Response
+{
+	/**
+	 * @var  bool  whether send_file() got as far as sending the headers
+	 */
+	public $headers_sent = FALSE;
+
+	public function send_headers($replace = FALSE, $callback = NULL)
+	{
+		$this->headers_sent = TRUE;
+
+		throw new Exception('Unittest stops send_file() before it sends the file');
 	}
 }
