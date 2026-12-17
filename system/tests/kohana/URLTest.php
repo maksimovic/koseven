@@ -269,7 +269,6 @@ class Kohana_URLTest extends Unittest_TestCase
 			[['_GET' => ['more' => 'data']], '?more=data&test=data', ['test' => 'data']],
 			[['_GET' => ['sort' => 'down']], '?test=data', ['test' => 'data'], FALSE],
 
-			// http://dev.kohanaframework.org/issues/3362
 			[[], '', ['key' => NULL]],
 			[[], '?key=0', ['key' => FALSE]],
 			[[], '?key=1', ['key' => TRUE]],

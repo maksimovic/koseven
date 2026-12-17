@@ -145,10 +145,6 @@ class Kohana_CookieTest extends Unittest_TestCase
 		$this->assertDeletedCookie('cookie');
 	}
 
-	/**
-	 * @link    http://dev.kohanaframework.org/issues/3501
-	 * @link    http://dev.kohanaframework.org/issues/3020
-	 */
 	public function test_delete_does_not_require_configured_salt()
 	{
 		Cookie::$salt = NULL;

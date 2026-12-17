@@ -1,9 +1,7 @@
 <?php
 
 /**
- * Tests Kohana Core
- *
- * @TODO Use a virtual filesystem (see phpunit doc on mocking fs) for find_file etc.
+ * Tests Kohana Debug
  *
  * @group kohana
  * @group kohana.core

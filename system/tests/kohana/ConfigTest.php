@@ -341,7 +341,6 @@ class Kohana_ConfigTest extends Unittest_TestCase
 	/**
 	 * When we call copy() we expect it to copy the merged config to all writers
 	 *
-	 * @TODO This test sucks due to limitations in the phpunit mock generator.  MAKE THIS AWESOME AGAIN!
 	 * @test
 	 */
 	public function test_copy_copies_merged_config_to_all_writers()
