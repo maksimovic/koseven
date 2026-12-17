@@ -7,8 +7,7 @@
 class Bench_ArrCallback extends Codebench {
 
 	public $description =
-		'Parsing <em>command[param,param]</em> strings in <code>Arr::callback()</code>:
-		 http://github.com/shadowhand/kohana/commit/c3aaae849164bf92a486e29e736a265b350cb4da#L0R127';
+		'Parsing <em>command[param,param]</em> strings in <code>Arr::callback()</code>.';
 
 	public $loops = 10000;
 
@@ -41,7 +40,7 @@ class Bench_ArrCallback extends Codebench {
 
 	public function bench_geert_regex_2($subject)
 	{
-		// A rather experimental approach using \K which requires PCRE 7.2 ~ PHP 5.2.4
+		// A rather experimental approach using \K
 		// Note: $matches[0] = params, $matches[1] = command
 		if (preg_match('/^([^\[]*+)\[\K.*(?=\]$)/', $subject, $matches))
 			return $matches;

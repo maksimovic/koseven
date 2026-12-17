@@ -72,18 +72,6 @@ If you are using the [Cookie](cookies) class, and want to change a setting, you 
 		
 	}
 
-## Example: TODO: an example
-
-Just post the code and brief description of what function it adds, you don't have to do the "How it works" like above.
-
-## Example: TODO: something else
-
-Just post the code and brief description of what function it adds, you don't have to do the "How it works" like above.
-
-## More examples
-
-TODO: Provide some links to modules on github, etc that have examples of transparent extension in use.
-
 ## Multiple Levels of Extension
 
 If you are extending a Kohana class in a module, you should maintain transparent extensions. In other words, do not include any variables or function in the "base" class (eg. Cookie). Instead make your own namespaced class, and have the "base" class extend that one. With our Encrypted cookie example we can create `MODPATH/mymod/Encrypted/Cookie.php`:

@@ -1,7 +1,6 @@
 ## [Userguide]()
 
 - Getting Started
-   - [Using the Userguide](using)
    - [How the Userguide works](works)
    - [Configuration](config)
 - Learning More

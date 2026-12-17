@@ -122,7 +122,7 @@ class Kohana_Valid {
 	 * Validate the domain of an email address by checking if the domain has a
 	 * valid MX record.
 	 *
-	 * @link  http://php.net/checkdnsrr  not added to Windows until PHP 5.3.0
+	 * @link  http://php.net/checkdnsrr
 	 *
 	 * @param   string  $email  email address
 	 * @return  boolean
@@ -144,7 +144,7 @@ class Kohana_Valid {
 	 */
 	public static function url($url)
 	{
-		// Based on http://www.apps.ietf.org/rfc/rfc1738.html#sec-5
+		// Based on https://www.rfc-editor.org/rfc/rfc1738#section-5
 		if ( ! preg_match(
 			'~^
 

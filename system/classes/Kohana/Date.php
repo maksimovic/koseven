@@ -30,7 +30,7 @@ class Kohana_Date {
 
 	/**
 	 * Timezone for formatted_time
-	 * @link http://uk2.php.net/manual/en/timezones.php
+	 * @link https://www.php.net/manual/en/timezones.php
 	 * @var  string
 	 */
 	public static $timezone;
@@ -611,9 +611,7 @@ class Kohana_Date {
 		$tz   = new DateTimeZone($timezone ? $timezone : date_default_timezone_get());
 		$time = new DateTime($datetime_str, $tz);
 
-		// Convert the time back to the expected timezone if required (in case the datetime_str provided a timezone,
-		// offset or unix timestamp. This also ensures that the timezone reported by the object is correct on HHVM
-		// (see https://github.com/facebook/hhvm/issues/2302).
+		// Convert the time back to the expected timezone, in case datetime_str gave a timezone, offset or unix timestamp
 		$time->setTimeZone($tz);
 
 		return $time->format($timestamp_format);

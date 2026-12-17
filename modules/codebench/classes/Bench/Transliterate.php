@@ -7,8 +7,7 @@
 class Bench_Transliterate extends Codebench {
 
 	public $description =
-		'Inspired by:
-		 http://forum.kohanaframework.org/comments.php?DiscussionID=6113';
+		'<code>UTF8::transliterate_to_ascii()</code> compared with <code>iconv()</code> transliteration.';
 
 	public $loops = 10;
 

@@ -143,8 +143,6 @@ You can easily alter this behaviour by configuring your own 'Location' header ca
 
 ## Request Cache Control
 
-You can cache requests for fast execution by passing a cache instance in as the second parameter of factory:
+You can cache requests for fast execution by passing an [HTTP_Cache] instance as the `cache` client option of factory:
 
-	$request = Request::factory('welcome', array('cache'=>Cache::instance()));
-
-TODO
+	$request = Request::factory('welcome', array('cache' => HTTP_Cache::factory('file')));

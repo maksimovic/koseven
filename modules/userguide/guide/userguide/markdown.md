@@ -42,13 +42,13 @@ end of a line.
 
 ## Links
 ~~~
-This is a normal link: [Kohana](http://kohanaframework.org).
+This is a normal link: [Koseven](https://github.com/maksimovic/koseven).
 
-This link has a title: [Kohana](http://kohanaframework.org "The swift PHP framework")
+This link has a title: [Koseven](https://github.com/maksimovic/koseven "Koseven on GitHub")
 ~~~
-This is a normal link: [Kohana](http://kohanaframework.org)
+This is a normal link: [Koseven](https://github.com/maksimovic/koseven)
 
-This link has a title: [Kohana](http://kohanaframework.org "The swift PHP framework")
+This link has a title: [Koseven](https://github.com/maksimovic/koseven "Koseven on GitHub")
 
 ## Code blocks
 

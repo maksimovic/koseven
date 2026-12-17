@@ -6,13 +6,11 @@ You can make your own helpers by simply making a class and putting it in the `cl
 
  - **[Arr]** - Array functions.  Get an array key or default to a set value, get an array key by path, etc.
 
- - **[CLI]** - Parse command line options.
-
  - **[Cookie]** - Covered in more detail on the [Cookies](cookies) page.
 
  - **[Date]** - Useful date functions and constants. Time between two dates, convert between am/pm and military, date offset, etc.
  
- - **[Encrypt]** - Covered in more detail on the [Security](security) page.
+ - **[Encrypt]** - Part of the encrypt module. Covered in more detail on the [Encryption](security/encryption) page.
  
  - **[Feed]** - Parse and create RSS feeds.
  
@@ -34,13 +32,11 @@ You can make your own helpers by simply making a class and putting it in the `cl
  
  - **[Profiler]** - Covered in more detail on the [Profiling](profiling) page.
 
- - **[Remote]** - Remote server access helper using [CURL](http://php.net/curl).
- 
  - **[Request]** - Get the current request url, create expire tags, send a file, get the user agent, etc. 
  
  - **[Route]** - Create routes, create an internal link using a route.
  
- - **[Security]** - Covered in more detail on the [Security](security) page.
+ - **[Security]** - Create and check CSRF tokens, compare strings in constant time, strip image tags and encode PHP tags.
  
  - **[Session]** - Covered in more detail on the [Sessions](sessions) page.
  

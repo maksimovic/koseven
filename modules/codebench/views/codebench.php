@@ -76,7 +76,7 @@
 		.help { cursor:help; }
 	</style>
 
-	<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.4.2/jquery.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.2/jquery.min.js"></script>
 	<script>
 		$(document).ready(function() {
 			// Insert "Toggle All" button
@@ -253,7 +253,7 @@
 		Page executed in <strong><?php echo round(microtime(TRUE) - KOHANA_START_TIME, 2) ?>&nbsp;s</strong>
 		using <strong><?php echo Text::widont(Text::bytes(memory_get_usage(), 'MB')) ?></strong> of memory.<br />
 		<a href="http://github.com/kohana/codebench">Codebench</a>, a <a href="https://github.com/kohana">Kohana</a> module
-		by <a href="http://www.geertdedeckere.be/article/introducing-codebench">Geert De Deckere</a>.
+		by Geert De Deckere.
 	</p>
 
 </body>

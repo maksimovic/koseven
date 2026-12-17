@@ -175,7 +175,3 @@ In general, you should not have to change the `__construct()` function, as anyth
 		
 		// Do whatever else you want
 	}
-
-## Extending other controllers
-
-TODO: More description and examples of extending other controllers, multiple extension, etc.

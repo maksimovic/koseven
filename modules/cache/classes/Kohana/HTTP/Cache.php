@@ -254,7 +254,7 @@ class Kohana_HTTP_Cache {
 	 *      // Set the cache key callback
 	 *      $http_cache->cache_key_callback('Foo::cache_key');
 	 * 
-	 *      // Alternatively, in PHP 5.3 use a closure
+	 *      // Or use a closure
 	 *      $http_cache->cache_key_callback(function (Request $request) {
 	 *            return sha1($request->render());
 	 *      });

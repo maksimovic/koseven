@@ -30,7 +30,7 @@ return [
             //    Memcached::SERIALIZER_PHP     : The default PHP serializer.
             //    Memcached::SERIALIZER_IGBINARY: The igbinary serializer. Instead of textual representation it stores PHP data structures in a
             //                                    compact binary form, resulting in space and time gains.
-            //    Memcached::SERIALIZER_JSON    : The JSON serializer. Requires PHP 5.2.10+.
+            //    Memcached::SERIALIZER_JSON    : The JSON serializer.
 
             //Memcached::OPT_PREFIX_KEY => '',
             // This can be used to create a "domain" for your item keys. The value specified here will be prefixed to each of the keys. It cannot be

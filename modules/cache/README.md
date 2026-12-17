@@ -1,7 +1,7 @@
 Kohana Cache library
 ====================
 
-The cache library for Kohana 3 provides a simple interface to the most common cache solutions. Developers are free to add their own caching solutions that follow the cache design pattern defined within this module.
+The cache module for Koseven provides a simple interface to the most common cache solutions. Developers are free to add their own caching solutions that follow the cache design pattern defined within this module.
 
 Supported cache solutions
 -------------------------
@@ -9,16 +9,10 @@ Supported cache solutions
 Currently this module supports the following cache methods.
 
 1. APCu
-2. Memcache
-3. SQLite (Supports tags)
-4. File
-
-Planned support
----------------
-
-In the near future, additional support for the following methods will be included.
-
-1. Memcached
+2. File
+3. Memcache
+4. Memcached
+5. SQLite (Supports tags)
 
 Introduction to caching
 -----------------------
@@ -30,12 +24,12 @@ There are many different caching methods available for PHP, from the very basic 
 Using Cache
 -----------
 
-To use Kohana Cache, download and extract the latest stable release of Kohana Cache from [Github](http://github.com/samsoir/kohana-cache). Place the module into your Kohana instances modules folder. Finally enable the module within the application bootstrap within the section entitled _modules_.
+The cache module comes with Koseven. Enable it in the modules section of `application/bootstrap.php`.
 
 Quick example
 -------------
 
-The following is a quick example of how to use Kohana Cache. The example is using the SQLite driver.
+The following is a quick example of how to use the cache module. The example is using the SQLite driver.
 
 	<?php
 	// Get a Sqlite Cache instance  

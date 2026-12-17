@@ -2,10 +2,6 @@
 
 Here are some "real world" examples of using the database library to construct your queries and use the results.
 
-## Examples of Parameterized Statements
-
-TODO: 4-6 examples of parameterized statements of varying complexity, including a good bind() example.
-
 ## Pagination and search/filter
 
 In this example, we loop through an array of whitelisted input fields and for each allowed non-empty value we add it to the search query. We make a clone of the query and then execute that query to count the total number of results. The count is then passed to the [Pagination](../pagination) class to determine the search offset. The last few lines search with Pagination's items_per_page and offset values to return a page of results based on the current page the user is on.
@@ -44,9 +40,3 @@ In this example, we loop through an array of whitelisted input fields and for ea
 		->limit($pagination->items_per_page)
 		->offset($pagination->offset);
 	$results = $query->execute()->as_array();
-
-## Having
-
-TODO: example goes here
-
-[!!]  We could use more examples on this page. 

@@ -286,8 +286,6 @@ class Kohana_Arr {
 		$key = $key ?? '';
 
 		if ($array instanceof ArrayObject) {
-			// This is a workaround for inconsistent implementation of isset between PHP and HHVM
-			// See https://github.com/facebook/hhvm/issues/3437
 			return $array->offsetExists($key) ? $array->offsetGet($key) : $default;
 		} else {
 			return isset($array[$key]) ? $array[$key] : $default;
