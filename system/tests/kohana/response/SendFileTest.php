@@ -172,6 +172,20 @@ class Kohana_Response_SendFileTest extends Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_download_that_is_not_resumable_ignores_byte_ranges()
+	{
+		$this->setEnvironment(['_SERVER' => ['HTTP_RANGE' => 'bytes=2-5'] + $_SERVER]);
+
+		$response = $this->_send($this->_numbers());
+
+		$this->assertSame(200, $response->status());
+		$this->assertSame('10', $response->headers('content-length'));
+		$this->assertNull($response->headers('content-range'));
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_whole_file_of_a_resumable_download()
 	{
 		$response = $this->_send($this->_numbers(), NULL, ['resumable' => TRUE]);

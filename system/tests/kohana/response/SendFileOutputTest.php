@@ -144,6 +144,17 @@ class Kohana_Response_SendFileOutputTest extends Kohana_WebServerTestCase
 	/**
 	 * @test
 	 */
+	public function test_whole_file_of_a_download_that_is_not_resumable()
+	{
+		$response = $this->_send(['source' => 'file', 'path' => $this->_numbers()], ['range' => 'bytes=2-5']);
+
+		$this->assertSame(200, $response->status());
+		$this->assertSame('0123456789', $response->body());
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_file_is_deleted_after_sending()
 	{
 		$file = $this->directory.DIRECTORY_SEPARATOR.'temporary.txt';
