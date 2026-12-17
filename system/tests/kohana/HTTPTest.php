@@ -199,32 +199,66 @@ class Kohana_HTTPTest extends Unittest_TestCase {
 
 		$this->assertSame($response, HTTP::check_cache(Request::factory('/'), $response));
 		$this->assertSame($etag, $response->headers('etag'));
-		$this->assertSame('must-revalidate', $response->headers('cache-control'));
-
-		$response = Response::factory()->headers('cache-control', 'max-age=60');
-		HTTP::check_cache(Request::factory('/'), $response, '"given"');
-
-		$this->assertSame('"given"', $response->headers('etag'));
-		$this->assertSame('max-age=60, must-revalidate', $response->headers('cache-control'));
 	}
 
 	/**
-	 * @test
+	 * @return array
 	 */
-	public function test_check_cache_answers_a_matching_etag_with_not_modified()
+	public function provider_check_cache_control()
 	{
-		$request = Request::factory('/')->headers('if-none-match', '"given"');
+		return [
+			'no lifetime: stored, checked before every use' => [NULL, 'no-cache'],
+			'a lifetime: checked once it runs out'          => ['max-age=60', 'max-age=60, must-revalidate'],
+		];
+	}
+
+	/**
+	 * @dataProvider provider_check_cache_control
+	 *
+	 * @param string|null $cache_control
+	 * @param string      $expected
+	 */
+	public function test_check_cache_sets_cache_control($cache_control, $expected)
+	{
+		$response = Response::factory();
+
+		if ($cache_control !== NULL)
+		{
+			$response->headers('cache-control', $cache_control);
+		}
+
+		HTTP::check_cache(Request::factory('/'), $response, '"given"');
+
+		$this->assertSame($expected, $response->headers('cache-control'));
+	}
+
+	/**
+	 * @dataProvider provider_check_cache_control
+	 *
+	 * @param string|null $cache_control
+	 * @param string      $expected
+	 */
+	public function test_check_cache_answers_a_matching_etag_with_not_modified($cache_control, $expected)
+	{
+		$response = Response::factory();
+
+		if ($cache_control !== NULL)
+		{
+			$response->headers('cache-control', $cache_control);
+		}
 
 		$this->assertInstanceOf('Response', HTTP::check_cache(Request::factory('/')->headers('if-none-match', '"other"'), Response::factory(), '"given"'));
 
 		try
 		{
-			HTTP::check_cache($request, Response::factory(), '"given"');
+			HTTP::check_cache(Request::factory('/')->headers('if-none-match', '"given"'), $response, '"given"');
 			$this->fail('HTTP_Exception_304 not thrown');
 		}
 		catch (HTTP_Exception_304 $e)
 		{
+			$this->assertSame(304, $e->get_response()->status());
 			$this->assertSame('"given"', $e->get_response()->headers('etag'));
+			$this->assertSame($expected, $e->get_response()->headers('cache-control'));
 		}
 	}
 
