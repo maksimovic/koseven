@@ -98,3 +98,9 @@ To prevent cookies from being accessed using Javascript, you can change the [Coo
 
     // Make cookies inaccessible to Javascript
     Cookie::$httponly = TRUE;
+
+To control whether browsers send cookies with requests from other sites, use the [Cookie::$samesite] setting. It also applies to the native session cookie. Left at `NULL`, cookies are set without it and the session cookie follows PHP's `session.cookie_samesite` setting, which is `Lax` from PHP 8.6.
+
+    // Send cookies with cross-site requests too, which needs a secure connection
+    Cookie::$samesite = 'None';
+    Cookie::$secure = TRUE;

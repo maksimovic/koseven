@@ -120,6 +120,30 @@ class Kohana_Session_NativeTest extends Unittest_TestCase
 	/**
 	 * @test
 	 */
+	public function test_session_cookie_uses_the_samesite_setting()
+	{
+		$this->setEnvironment(['Cookie::$samesite' => 'Strict']);
+
+		new Session_Native(['name' => 'unittest_session']);
+
+		$this->assertSame('Strict', session_get_cookie_params()['samesite']);
+	}
+
+	/**
+	 * @test
+	 */
+	public function test_session_cookie_keeps_php_samesite_setting_without_one()
+	{
+		ini_set('session.cookie_samesite', 'Lax');
+
+		new Session_Native(['name' => 'unittest_session']);
+
+		$this->assertSame('Lax', session_get_cookie_params()['samesite']);
+	}
+
+	/**
+	 * @test
+	 */
 	public function test_session_data_that_cannot_be_read_starts_a_new_session()
 	{
 		$id = 'unittestcorrupt'.uniqid();
