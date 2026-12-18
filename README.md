@@ -22,7 +22,9 @@ To start a new application, clone the repository instead and build on its `appli
 
     git clone https://github.com/maksimovic/koseven.git
 
-The package replaces `koseven/koseven` and `kohana/core`, so modules that require either of them install with it.
+The package replaces `koseven/koseven` and `kohana/core` 3.3.*, so modules that require either of them install with it.
+
+Coming from Koseven 3.3.10? The [changelog](CHANGELOG.md) lists what changed, with the breaking changes and what to check before upgrading at the top.
 
 ## Documentation
 
