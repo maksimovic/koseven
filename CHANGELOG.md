@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.5.0
+## 3.5.0 (2026-12-18)
 
 The first release of `maksimovic/koseven`, which continues Koseven from its last release, 3.3.10, and runs on PHP 7.4 to 8.6. Before upgrading, read the breaking changes and the PHP 8.6 session defaults.
 
@@ -17,8 +17,6 @@ The first release of `maksimovic/koseven`, which continues Koseven from its last
 
 ### PHP 8.6 session defaults
 
-PHP 8.6 changes the default of two session settings, and both affect native sessions:
-
 - `session.cookie_samesite` defaults to `Lax`: the native session cookie is no longer sent with cross-site POST requests. Where you need that, set `Cookie::$samesite` to `None` together with `Cookie::$secure`.
 - `session.use_strict_mode` defaults to on: `Session::instance('native', $id)` with an id the server does not know gets a new id. Set `session.use_strict_mode` to 0 to keep the old behaviour.
 
@@ -34,6 +32,7 @@ PHP 8.6 changes the default of two session settings, and both affect native sess
 - `Security::token()` and the OpenSSL encryption engine take random bytes from `random_bytes()` only, and throw where PHP has no source of randomness instead of falling back to weaker ones.
 - The file and SQLite caches no longer stop the application when they cannot read or write: the error is logged, reads return the default and writes return FALSE. A cache that is set up wrong and data that cannot be serialized still throw.
 - The install page asks for PHP 7.4 and the mbstring extension, drops the checks that no longer apply (SPL, Reflection, iconv, URI determination, pecl_http), and adds optional checks for Imagick and OpenSSL.
+- `Kohana::VERSION` is `3.5.0` and `Kohana::CODENAME` is `octave`; 3.3.10 still reported 3.3.9.
 
 ### Bug fixes
 
