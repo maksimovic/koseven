@@ -16,11 +16,11 @@ Install it with Composer:
 
     composer require maksimovic/koseven
 
-The package holds the framework (`system/`), the modules (`modules/`) and a sample application (`application/`, `public/`). Point the `$system` and `$modules` paths in your `index.php` at `vendor/maksimovic/koseven/system` and `vendor/maksimovic/koseven/modules`.
+The package holds the framework (`system/`), the modules (`modules/`) and a sample application (`application/`, `public/`). To start a new application, copy the sample application into your project:
 
-To start a new application, clone the repository instead and build on its `application/` and `public/` directories:
+    cp -R vendor/maksimovic/koseven/application vendor/maksimovic/koseven/public .
 
-    git clone https://github.com/maksimovic/koseven.git
+Then point the `$modules` and `$system` paths in `public/index.php` at `vendor/maksimovic/koseven/modules` and `vendor/maksimovic/koseven/system`. An existing application needs only these two paths changed in its `index.php`. The [installation guide](system/guide/kohana/install.md) has the rest of the setup.
 
 The package replaces `koseven/koseven` and `kohana/core` 3.3.*, so modules that require either of them install with it.
 
