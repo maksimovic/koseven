@@ -8,6 +8,27 @@
  - [PCRE Extension](http://php.net/pcre)
  - [Filters Enabled](http://php.net/filter)
 
+# Install with Composer
+
+~~~
+composer require maksimovic/koseven
+~~~
+
+The package holds the framework (`system/`), the modules (`modules/`) and a sample application (`application/`, `public/`). To start a new application, copy the sample application into your project:
+
+~~~
+cp -R vendor/maksimovic/koseven/application vendor/maksimovic/koseven/public .
+~~~
+
+Then point the `$modules` and `$system` paths in `public/index.php` at the package. An existing application needs only these two paths changed in its `index.php`.
+
+~~~
+$modules = 'vendor/maksimovic/koseven/modules';
+$system = 'vendor/maksimovic/koseven/system';
+~~~
+
+`composer update` then brings in new Koseven releases without touching your application.
+
 # Download
 
 You can download the latest **stable** release from [GitHub](https://github.com/maksimovic/koseven/releases). This will give you a fully functional application with an `application`, `modules`, and `system` directory.
